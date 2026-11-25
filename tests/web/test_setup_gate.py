@@ -17,6 +17,11 @@ from unittest.mock import MagicMock, patch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+# Turnstone 393: mutating requests are origin-checked, so the shared helper
+# sends this server's own Origin. These tests prove the R9 gate, so the setup
+# gate bypass stays OFF (bypass_setup_gate=False).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_client_helper import make_test_client  # noqa: E402
 
 
 def _client():
@@ -33,8 +38,10 @@ def _client():
 
     import mentar.web.app as app_mod
     app_mod = importlib.reload(app_mod)
-    app_mod._llm_call_cached = lambda messages: "stub tutor reply"
-    return app_mod, app_mod.app.test_client()
+    # No _llm_call_cached stub and NO _SETUP_GATE_BYPASS: these tests exist to
+    # prove the gate works. The Origin header (same-origin) still applies, so
+    # POSTs reach the gate rather than being 403'd before it.
+    return app_mod, make_test_client(app_mod, bypass_setup_gate=False)
 
 
 def _reachable_openai_mock():

@@ -21,6 +21,10 @@ import tempfile
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+# Turnstone 393: mutating requests are origin-checked, so the shared helper
+# sends this server's own Origin. See tests/web/test_client_helper.py.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_client_helper import make_test_client  # noqa: E402
 
 
 def _client(enabled=None, disabled=None):
@@ -45,7 +49,7 @@ def _client(enabled=None, disabled=None):
     app_mod = importlib.reload(app_mod)  # discovery now reads scratch_state
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = True
-    return app_mod, app_mod.app.test_client(), scratch_state
+    return app_mod, make_test_client(app_mod), scratch_state
 
 
 def _skip_if_no_flask():

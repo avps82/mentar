@@ -30,6 +30,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from markupsafe import escape
@@ -791,6 +792,43 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+
+# Turnstone 393: state-changing requests must come from THIS server's own page.
+# A plain form POST carries no token, so the origin IS the check: `Origin` --
+# or `Referer` when `Origin` is absent -- must point at this server itself.
+# Neither header present: reject. A state-changing request from any OTHER site
+# (a cross-site form POST -- "CSRF") is a 403, no matter how valid its form
+# fields or session cookie are.
+#
+# Compared by SCHEME + HOST, not the full URL: a browser's `Origin` header is
+# origin-form (no trailing slash), while a `Referer` carries the full path of
+# the page that submitted -- and request.host_url is origin-form. Comparing
+# the whole strings would reject the family's own pages.
+#
+# `--lan` clients are unaffected: a tablet on the home network opens the page
+# on the server's LAN address, so its Origin/Referer scheme+host IS this
+# server's. No new dependency -- two header reads and a scheme+host compare.
+
+@app.before_request
+def _reject_cross_origin_mutation():
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return None
+    own_host_url = request.host_url.rstrip("/")
+
+    def _deny():
+        return ("Cross-origin state-changing requests are not allowed. "
+                "Open Mentar directly (it runs on this device)."), 403
+
+    origin = request.headers.get("Origin")
+    if origin:
+        return None if origin.rstrip("/") == own_host_url else _deny()
+    referer = request.headers.get("Referer")
+    if not referer:
+        return _deny()
+    parts = urlsplit(referer)
+    own = f"{parts.scheme}://{parts.netloc}"
+    return None if own.rstrip("/") == own_host_url else _deny()
+
 
 @app.before_request
 def _require_setup():

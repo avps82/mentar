@@ -20,6 +20,10 @@ import time
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+# Turnstone 393: mutating requests are origin-checked, so the shared helper
+# sends this server's own Origin. See tests/web/test_client_helper.py.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_client_helper import make_test_client  # noqa: E402
 
 
 def _client():
@@ -36,8 +40,11 @@ def _client():
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     # R9: bypass the setup gate -- these tests aren't testing setup/first-run,
     # and a live reachability probe per test would be slow/flaky/network-bound.
+    # The shared helper sets this too (bypass_setup_gate defaults to True);
+    # kept here because this file's own reload-reuse below (the c2 clients) is
+    # part of the same contract.
     app_mod._SETUP_GATE_BYPASS = True
-    return app_mod, app_mod.app.test_client()
+    return app_mod, make_test_client(app_mod)
 
 
 def test_trust_strip_on_child_and_parent_screens():
@@ -208,7 +215,7 @@ def test_learner_id_survives_server_restart():
     app_mod = importlib.reload(app_mod)
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = True  # R9: reload resets this too -- not testing setup here
-    c2 = app_mod.app.test_client()
+    c2 = make_test_client(app_mod)
     c2.set_cookie(domain="localhost", key="session", value=session_cookie.value)
 
     c2.post("/choose", data={"subject": "fractions"})
@@ -260,7 +267,7 @@ def test_session_resumes_same_topic_after_server_restart():
     app_mod = importlib.reload(app_mod)
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = True
-    c2 = app_mod.app.test_client()
+    c2 = make_test_client(app_mod)
     c2.set_cookie(domain="localhost", key="session", value=session_cookie.value)
 
     c2.post("/choose", data={"subject": "fractions"})
@@ -304,7 +311,7 @@ def test_frozen_session_resumes_frozen_after_server_restart():
     app_mod = importlib.reload(app_mod)
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = True
-    c2 = app_mod.app.test_client()
+    c2 = make_test_client(app_mod)
     c2.set_cookie(domain="localhost", key="session", value=session_cookie.value)
 
     # Reopening the SAME subject after the "restart" must land back on /frozen,
@@ -549,7 +556,7 @@ def test_mc4_choices_render_as_radio_buttons():
     # Fraction widget path: unit_fractions is a fraction-answer node. Force it
     # via a fresh fractions session and check the current answer_type drives
     # the widget when it's a fraction question.
-    c2 = app_mod.app.test_client()
+    c2 = make_test_client(app_mod)
     c2.post("/choose", data={"subject": "fractions"})
     body = c2.get("/learn").get_data(as_text=True)
     with c2.session_transaction() as sess:
@@ -1452,7 +1459,7 @@ def test_one_learners_slow_turn_does_not_block_another_learner():
     import threading
 
     app_mod, c1 = _client()
-    c2 = app_mod.app.test_client()
+    c2 = make_test_client(app_mod)
     for c in (c1, c2):
         c.post("/choose", data={"subject": "fractions"})
         c.get("/learn")

@@ -23,6 +23,10 @@ import tempfile
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+# Turnstone 393: mutating requests are origin-checked, so the shared helper
+# sends this server's own Origin. See tests/web/test_client_helper.py.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_client_helper import make_test_client  # noqa: E402
 
 _CHILD_PAGES = ("/", "/choose", "/learn", "/progress")
 _GROWN_UP_PAGES = ("/parent", "/settings", "/setup")
@@ -104,9 +108,13 @@ def test_the_guard_covers_sub_paths_not_just_the_landing_pages():
     _skip_without_flask()
     app_mod = _app()
     app_mod.set_lan_mode(True)
-    client = app_mod.app.test_client()
+    client = make_test_client(app_mod)
     remote = {"REMOTE_ADDR": "192.168.1.55"}
     assert client.get("/settings/curricula", environ_overrides=remote).status_code == 403
+    # make_test_client gives the client the same-origin Origin header, so the
+    # POSTs below reach the LAN guard (not the Turnstone-393 origin guard, which
+    # would 403 first for a different reason). Both routes must still 403 from
+    # the LAN guard when the request comes from another device on the network.
     assert client.post("/settings/curricula/fractions/disable",
                        environ_overrides=remote).status_code == 403
     assert client.post("/parent/ack", environ_overrides=remote).status_code == 403

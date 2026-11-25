@@ -23,6 +23,10 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
+# Turnstone 393: mutating requests are origin-checked, so the shared helper
+# sends this server's own Origin. See tests/web/test_client_helper.py.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from test_client_helper import make_test_client  # noqa: E402
 
 
 def _skip_if_no_flask():
@@ -39,7 +43,7 @@ def _client():
     app_mod = importlib.reload(app_mod)
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = True
-    return app_mod, app_mod.app.test_client()
+    return app_mod, make_test_client(app_mod)
 
 
 def _start_a_lesson(app_mod, c):
