@@ -37,12 +37,66 @@
 set -uo pipefail
 
 # Nothing to check on a branch deletion (local sha is all zeros).
+# stdin is read ONCE into a variable: both loops below parse it, and a second
+# `while read` on the real stdin would find it already consumed.
+push_lines=$(cat)
 only_deletes=1
 while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [ -n "$local_sha" ] || continue          # a here-string of "" still yields one empty line
   case "$local_sha" in
     ''|*[!0]*) only_deletes=0 ;;
   esac
-done
+done <<<"$push_lines"
+# ── The public GitHub repo: publish only through release.sh ───────────────────
+# Mentar publishes to GitHub (the public remote) as ONE atomic push per release:
+# main + the release tag, together, never a push per card (scripts/release.sh
+# --publish, card 410). A hand-typed push to it -- a branch, main alone, a tag
+# alone, or a delete -- breaks that model, so it is refused here. This runs BEFORE
+# the delete-only early exit above, otherwise `git push github :main` would pass.
+#
+# git hands a pre-push hook the remote's NAME as $1 and its URL as $2; stdin has
+# four fields per line (local ref, local sha, remote ref, remote sha). The URL is
+# NOT on stdin. Forgejo pushes are untouched.
+#
+# "Is this the public repo": MENTAR_PUBLIC_REMOTE (the variable release.sh uses),
+# or ANY GitHub spelling of avps82/mentar -- https, git@github.com:, and
+# ssh://git@ssh.github.com:443/ (the only SSH form this network allows), so
+# switching protocol cannot slip past the guard.
+PUBLIC_REMOTE="${MENTAR_PUBLIC_REMOTE:-https://github.com/avps82/mentar.git}"
+remote_url="${2:-}"
+is_public=0
+case "$remote_url" in
+  "$PUBLIC_REMOTE"|"${PUBLIC_REMOTE%.git}"|"${PUBLIC_REMOTE%.git}/") is_public=1 ;;
+esac
+if printf '%s\n' "$remote_url" | grep -qiE '(^|[/@])(ssh\.)?github\.com(:[0-9]+)?[:/]avps82/mentar(\.git)?/?$'; then
+  is_public=1
+fi
+if [ "$is_public" -eq 1 ]; then
+  pub_main_sha=""; pub_tags=(); pub_other=()
+  while IFS=$' \t' read -r _local_ref local_sha remote_ref _remote_sha; do
+    [ -n "$remote_ref" ] || continue
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+      pub_main_sha="$local_sha"
+    elif printf '%s\n' "$remote_ref" | grep -qE '^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+'; then
+      pub_tags+=("$remote_ref:$local_sha")
+    else
+      pub_other+=("$remote_ref")
+    fi
+  done <<<"$push_lines"
+  msg="Push blocked: the public GitHub repo takes main + ONE release tag in a single push -- cut it with scripts/release.sh --publish."
+  [ "${#pub_other[@]}" -eq 0 ] \
+    || { echo "$msg (got ref ${pub_other[*]})" >&2; exit 1; }
+  { [ -n "$pub_main_sha" ] && [ "${#pub_tags[@]}" -eq 1 ]; } \
+    || { echo "$msg (got main: ${pub_main_sha:-no}, tags: ${#pub_tags[@]})" >&2; exit 1; }
+  case "$pub_main_sha" in *[!0]*) ;; *) echo "$msg (a delete of main)" >&2; exit 1 ;; esac
+  # The main being pushed is this clone's main, and the tag points at it.
+  [ "$pub_main_sha" = "$(git rev-parse refs/heads/main 2>/dev/null)" ] \
+    || { echo "$msg (the main being pushed is not this clone's main)" >&2; exit 1; }
+  tag_ref="${pub_tags[0]%%:*}"
+  tag_target=$(git rev-parse "$tag_ref^{commit}" 2>/dev/null || echo "")
+  [ "$tag_target" = "$pub_main_sha" ] \
+    || { echo "$msg (the tag ${tag_ref#refs/tags/} does not point at the main being pushed)" >&2; exit 1; }
+fi
 [ "$only_deletes" -eq 1 ] && exit 0
 
 PY=""
