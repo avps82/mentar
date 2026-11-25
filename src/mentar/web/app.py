@@ -24,6 +24,7 @@ Config via environment (never commit values):
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -716,30 +717,27 @@ def _set_lan_addresses() -> set[str]:
 
 
 def _own_lan_addresses() -> set[str]:
-    """This machine's own non-loopback IPv4/IPv6 addresses plus its hostname
-    (best effort). Local-only lookups; any failure is silently skipped, so the
-    allowlist can only end up smaller, never broader.
+    """This machine's own NAMES for the --lan Host allowlist: its hostname, that
+    name with ``.local`` (how an iPad finds it over mDNS), and its FQDN.
+
+    Deliberately NOT a list of IP addresses. The stdlib cannot enumerate a
+    machine's interfaces portably -- on the dev box ``getaddrinfo(hostname)``
+    returned only 127.0.1.1 and missed the real LAN address -- and a list taken at
+    startup goes stale the moment the router hands out a new lease. IP literals
+    are accepted under --lan by ``_host_is_own`` instead, which is safe against
+    DNS rebinding (see there). Local-only lookups; a failure only shrinks the set.
     """
     out: set[str] = set()
     try:
-        host = socket.gethostname()
-        out.add(host.lower())
-        for entry in socket.getaddrinfo(host, None):
-            out.add(entry[4][0].lower())
+        host = socket.gethostname().lower()
+        if host:
+            out.add(host)
+            if "." not in host:
+                out.add(host + ".local")
+        fqdn = socket.getfqdn().lower()
+        if fqdn and fqdn != "localhost":
+            out.add(fqdn)
     except (OSError, UnicodeError):
-        pass
-    try:
-        for addr in socket.getaddrinfo("", None, type=socket.SOCK_STREAM):
-            ip = addr[4][0]
-            if ip in ("127.0.0.1", "::1") or ip.startswith("fe80"):
-                continue
-            try:
-                socket.getaddrinfo(
-                    ip, 0, family=socket.AF_INET6,
-                    flags=socket.AI_NUMERICHOST, proto=socket.IPPROTO_TCP)
-            except OSError:
-                out.add(ip.lower())
-    except OSError:
         pass
     return out
 
@@ -913,9 +911,9 @@ def _host_is_own(req) -> bool:
     attacker domain to this server's IP, which makes 393's origin check see a
     same-origin request -- but the Host header still carries the attacker
     domain, and only this machine's own loopback names (any port) may ever be
-    served. Under --lan the machine's own LAN address(es) and hostname join
-    the allowlist, so a tablet opening the page on the server's LAN address
-    keeps working. Shared by the two Host guards below -- one helper, not two.
+    served. Under --lan the machine's own hostname (and its .local form) and any
+    IP literal join the allowlist, so a tablet opening the page on the server's
+    LAN address keeps working. Shared by the two Host guards below -- one helper, not two.
 
     ``req`` is a request (or test-request) context: we only need its ``host``
     property, so the 393 origin guard can pass its own ``request`` too.
@@ -928,7 +926,21 @@ def _host_is_own(req) -> bool:
     host = host.lower()
     if host in ("localhost", "127.0.0.1", "::1"):
         return True
-    return bool(_LAN_MODE) and host in _LAN_ADDRESSES
+    if not _LAN_MODE:
+        return False
+    if host in _LAN_ADDRESSES:
+        return True
+    # Under --lan a client reaches this server by typing its address, so an IP
+    # LITERAL Host is allowed. DNS rebinding cannot produce one: it works by making
+    # the browser resolve an ATTACKER'S DOMAIN NAME to this machine, so the Host
+    # header is that name. Allowing literals keeps "http://192.168.1.50:5000" on a
+    # tablet working however the router numbers the network, with no address list to
+    # go stale. Any other name that is not this machine's own is still a 400.
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
 
 
 @app.before_request

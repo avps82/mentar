@@ -8,7 +8,7 @@ one thing a rebinding page cannot forge is the ``Host`` header: it still
 carries the attacker domain. So the app serves only its own addresses:
 
     localhost / 127.0.0.1 / [::1], any port  (always)
-    the machine's own LAN address(es) + hostname  (under --lan only)
+    the machine's own hostname (+ .local) and any IP literal  (under --lan only)
 
 Anything else is a 400, on GET and POST alike. The session cookie is also
 SameSite=Lax, so a cross-site request cannot ride the family's session even
@@ -120,10 +120,47 @@ def test_a_lan_address_is_accepted_only_under_lan_mode():
     assert r.status_code != 400, \
         f"LAN hostname must be served under --lan, got {r.status_code}"
 
-    # A NEIGHBOUR's address is never in the allowlist, lan mode or not.
-    r = client.get("/parent", headers={"Host": "192.168.1.51:8000"})
+    # A DOMAIN NAME that is not this machine's own is refused even under --lan:
+    # that is the DNS-rebinding shape (an attacker's name resolving to us).
+    r = client.get("/parent", headers={"Host": "rebind.evil.example:8000"})
     assert r.status_code == 400, \
-        f"another device's address must 400 even under --lan, got {r.status_code}"
+        f"a foreign domain name must 400 even under --lan, got {r.status_code}"
+
+
+def test_an_ip_literal_host_is_served_under_lan_mode_whatever_the_address():
+    """The real-machine regression found in review: the dev box's LAN address was
+    192.168.1.124 but the discovery function returned only 127.0.1.1 + the hostname,
+    so a tablet on http://192.168.1.124:5000 would have been refused. IP literals
+    cannot be a rebinding Host (rebinding needs a NAME), so under --lan they are
+    served -- IPv4 and IPv6 -- and WITHOUT --lan they are not (only loopback is)."""
+    _skip_if_no_flask()
+    app_mod = _app()
+    client = make_test_client(app_mod)
+    hosts = ("192.168.1.124:5000", "100.98.206.22:5000", "[fd7a:115c:a1e0::8b29:ce17]:5000")
+    for host in hosts:
+        r = client.get("/parent", headers={"Host": host})
+        assert r.status_code == 400, f"{host} must 400 WITHOUT --lan, got {r.status_code}"
+    app_mod.set_lan_mode(True)
+    for host in hosts:
+        r = client.get("/parent", headers={"Host": host})
+        assert r.status_code != 400, f"{host} must be served under --lan, got {r.status_code}"
+    # an IP-looking NAME is still a name: not an address, so not allowed
+    r = client.get("/parent", headers={"Host": "192.168.1.124.evil.example:5000"})
+    assert r.status_code == 400
+
+
+def test_own_names_are_the_hostname_and_its_dot_local_form():
+    """--lan names: an iPad finds the machine as <hostname>.local over mDNS."""
+    _skip_if_no_flask()
+    from unittest.mock import patch
+
+    app_mod = _app()
+    with patch.object(app_mod.socket, "gethostname", lambda: "Gaming-PC"), \
+         patch.object(app_mod.socket, "getfqdn", lambda: "Gaming-PC.localdomain"):
+        names = app_mod._own_lan_addresses()
+    assert {"gaming-pc", "gaming-pc.local", "gaming-pc.localdomain"} <= names, names
+    # never loopback aliases, and no IP address is ever invented
+    assert "localhost" not in names and not any(n[0].isdigit() for n in names)
 
 
 def test_the_session_cookie_carries_samesite_lax():
