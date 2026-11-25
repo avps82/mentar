@@ -135,6 +135,8 @@ as a reminder — it does not run the eval itself (eval is run-only/off-CI, per 
 - **UI work:** read `DESIGN.md` first — the token contract, contrast floors, the
   computed-vs-model-prose rendering split, and the guardrails that each shipped as
   a bug. Its token table is CI-checked against `style.css`, so it cannot go stale.
+- **Releases:** never push to the public GitHub repo except through `scripts/release.sh --publish` — a release
+  is one atomic push of `main` + a tag, defined by its feature cards; fixes ride along (`docs/RELEASING.md`).
 - **Secrets:** never commit endpoints/tokens (a pre-commit hook guards this). Commit messages use a
   `Co-Authored-By` trailer but **no `Claude-Session` URL trailer**.
 

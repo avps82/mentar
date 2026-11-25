@@ -32,6 +32,7 @@ Start with the [project README](../README.md). This page maps everything under `
 | [TESTS.md](TESTS.md) | The test plan (T1.x–T7.x), incl. the model-eval tests. |
 | [TESTING_NOTES.md](TESTING_NOTES.md) | Raw, unprocessed maintainer testing notes (triage log). |
 | [RUNNING.md](RUNNING.md) | Cross-platform quick-start guide (Windows/macOS/Linux). |
+| [RELEASING.md](RELEASING.md) | How a public release is defined, cut and published (feature-driven, one atomic push). |
 
 ## Model evaluation (W1)
 | Doc | What it is |
