@@ -7,7 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,web]"
+pip install -c constraints.txt -e ".[dev,web]"
 
 # Activate the secret-scan pre-commit hook (scripts/git-hooks/pre-commit) --
 # previously documented in CONTRIBUTING.md but never auto-wired, so a fresh
