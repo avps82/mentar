@@ -18,7 +18,8 @@ Config via environment (never commit values):
     MENTAR_PROMPT_DIR     prompts/ directory        (default: auto-detected from repo root)
     MENTAR_CURRICULUM     Curriculum YAML           (default: auto-detected pilot fractions.md)
     MENTAR_SESSION_ITEMS  R11 micro-session length  (default: 10 completed items; 0 = uncapped)
-    SECRET_KEY            Flask session secret      (default: dev-only insecure key)
+    SECRET_KEY            Flask session secret      (default: generated per install and
+                        persisted under the data dir -- never a shared public key)
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import threading
 import time
 import uuid
@@ -61,12 +63,57 @@ from mentar.inference import (
     upsert_dotenv_value,
     write_inference_config,
 )
-from mentar.paths import bundle_root, config_path, data_dir, db_path
+from mentar.paths import bundle_root, config_path, data_dir, db_path, session_key_path
 from mentar.tools.validate_template import validate_or_raise
 from mentar.web.answer_modes import mode_for
 
 app = Flask(__name__, template_folder="templates")
-app.secret_key = os.environ.get("SECRET_KEY", "mentar-dev-insecure-change-in-prod")
+
+
+def _resolve_session_key(path=None) -> str:
+    """The Flask session signing key: the SECRET_KEY environment variable when it
+    is set, otherwise a per-install key generated on first run and persisted in a
+    0600 file under the data dir (paths.session_key_path()).
+
+    The default used to be a public string committed to the repo, so every
+    install -- the packaged binaries included -- signed sessions with a key
+    anyone could read from the source: on a LAN bind (`serve --lan`) that let
+    any visitor forge a session cookie for any learner. A key generated per
+    install closes that; persisting it (instead of re-rolling per process)
+    keeps existing session cookies valid across restarts. The file is never
+    logged or echoed -- only ever read and written by this function.
+
+    ``path`` exists for tests only: it redirects the key file so a test never
+    writes into a checkout's real data dir. Production calls it bare.
+    """
+    override = os.environ.get("SECRET_KEY")
+    if override:
+        return override
+    key_path = Path(path) if path is not None else session_key_path()
+    if key_path.exists():
+        key = key_path.read_text(encoding="utf-8").strip()
+        if key:
+            return key
+    key = secrets.token_hex(32)
+    # Write the key in one temp-rename step: a plain write_text leaves a
+    # 0644 window before the chmod, and this file is the one whose 0600
+    # mode is the whole point.
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    # A per-process tmp name: a crashed run must not leave a stale
+    # session_key.tmp behind that the next first-run then fails to overwrite.
+    tmp = key_path.with_name(f".{key_path.name}.{os.getpid()}.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        os.chmod(tmp, 0o600)
+        f.write(key + "\n")
+    os.replace(tmp, key_path)
+    try:
+        os.chmod(key_path, 0o600)
+    except OSError:  # pragma: no cover - filesystem may not support POSIX modes
+        pass
+    return key
+
+
+app.secret_key = _resolve_session_key()
 
 # ── Config ────────────────────────────────────────────────────────────────────
 

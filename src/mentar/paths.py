@@ -27,7 +27,15 @@ import os
 import sys
 from pathlib import Path
 
-__all__ = ["bundle_root", "config_path", "data_dir", "db_path", "is_frozen", "models_dir"]
+__all__ = [
+    "bundle_root",
+    "config_path",
+    "data_dir",
+    "db_path",
+    "is_frozen",
+    "models_dir",
+    "session_key_path",
+]
 
 
 def is_frozen() -> bool:
@@ -76,6 +84,16 @@ def data_dir() -> Path:
 def config_path() -> Path:
     """`inference.yaml` — written by setup and the backend switch, read by both."""
     return data_dir() / "config" / "inference.yaml"
+
+
+def session_key_path() -> Path:
+    """The per-install web session key (gitignored, mode 0600).
+
+    One file per INSTALL, not per process: it must survive a server restart
+    (a rotated key would invalidate every browser's session cookie) and live
+    next to the family's other writable state, never in the read-only bundle.
+    """
+    return data_dir() / "session_key"
 
 
 def dotenv_path() -> Path:
