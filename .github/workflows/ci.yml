@@ -77,13 +77,25 @@ jobs:
 
       - name: Provide a `chromium` binary
         # test_browser_ui.py discovers the browser with shutil.which("chromium").
-        # Runners ship google-chrome-stable, so alias whatever is present rather
-        # than installing a second browser.
+        # GitHub's runners ship google-chrome-stable, so alias whatever is present
+        # rather than installing a second browser.
+        #
+        # The self-hosted Forgejo runner image (catthehacker/ubuntu:act-24.04) has
+        # no browser at all, and this step used to fail there in 32 s ("no
+        # chromium/chrome on this runner image"). When nothing is found, fetch
+        # Playwright's pinned Chromium plus its system libraries. The tests only
+        # drive it over the DevTools protocol; Playwright itself is never imported.
+        # Never reached on GitHub, where google-chrome is found first.
         run: |
           set -euo pipefail
           bin=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
           if [ -z "$bin" ]; then
-            echo "::error::no chromium/chrome on this runner image"; exit 1
+            echo "no browser on this runner image -- installing Playwright's Chromium"
+            npx --yes playwright@1.49.1 install --with-deps chromium
+            bin=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | tail -1 || true)
+          fi
+          if [ -z "$bin" ] || [ ! -x "$bin" ]; then
+            echo "::error::no chromium/chrome on this runner image and the Playwright fallback did not provide one"; exit 1
           fi
           sudo ln -sf "$bin" /usr/local/bin/chromium
           chromium --version
@@ -127,8 +139,12 @@ jobs:
         run: |
           python3 -c "import json;[print(f\"{f['RuleID']}  {f['File']}:{f['StartLine']}  commit {f['Commit'][:8]}\") for f in json.load(open('gitleaks-report.json'))]"
 
+      # GitHub only. Forgejo's artifact API is not compatible with upload-artifact@v7:
+      # on the Forgejo runner this step failed and turned a clean scan (614 commits,
+      # no leaks) into a red `secrets` job. The report is only a convenience copy of
+      # what the previous step already printed.
       - name: Upload gitleaks report
-        if: always()
+        if: always() && github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v7
         with:
           name: gitleaks-report
@@ -138,8 +154,13 @@ jobs:
   # A18: prompt body-hash changes invalidate the last recorded T1.5 safety-eval
   # claim (docs/EVAL_RESULTS.md). Reminder only — does not run the eval itself
   # (eval is run-only/off-CI, see AGENTS.md).
+  #
+  # GitHub only: it comments through actions/github-script, which is not on the
+  # Forgejo runner's action source (data.forgejo.org), so there the whole job failed
+  # at setup -- a skipped STEP does not help, the action is resolved before any step
+  # runs. A skipped job is reported as success.
   prompt-eval-reminder:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     permissions:
       contents: read
