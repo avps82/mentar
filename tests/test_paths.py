@@ -188,6 +188,23 @@ def test_pack_toggle_creates_its_directory(tmp_path, monkeypatch):
         importlib.reload(app_mod)
 
 
+def test_session_key_path_lives_in_the_data_dir(frozen, monkeypatch):
+    """The per-install session key must sit with the family's writable state --
+    in the data dir, never in the disposable bundle (a key re-rolled on every
+    restart would invalidate every session cookie)."""
+    import importlib
+
+    from mentar import paths as paths_mod
+
+    importlib.reload(paths_mod)
+    try:
+        data = paths_mod.data_dir()
+        assert paths_mod.session_key_path() == data / "session_key"
+        assert not str(paths_mod.session_key_path()).startswith(str(frozen))
+    finally:
+        importlib.reload(paths_mod)
+
+
 def test_no_writable_path_resolves_inside_the_disposable_bundle(frozen, monkeypatch):
     """The class-closing check, rather than one test per known writer.
 
@@ -204,6 +221,7 @@ def test_no_writable_path_resolves_inside_the_disposable_bundle(frozen, monkeypa
         "dotenv_path": paths_mod.dotenv_path(),
         "db_path": paths_mod.db_path(),
         "models_dir": paths_mod.models_dir(),
+        "session_key_path": paths_mod.session_key_path(),
     }
 
     import mentar.inference.backend as backend_mod
