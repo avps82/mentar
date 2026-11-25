@@ -28,6 +28,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import threading
 import time
 import uuid
@@ -114,6 +115,12 @@ def _resolve_session_key(path=None) -> str:
 
 
 app.secret_key = _resolve_session_key()
+
+# Turnstone 394: the session cookie is SameSite=Lax -- a hostile page that
+# opens Mentar in a subframe or via a cross-site navigation never carries the
+# cookie, so cross-site requests cannot ride the family's session even before
+# the Host/Origin guards kick in. (It was unset: Flask ships no SameSite.)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
@@ -686,12 +693,55 @@ _LAN_MODE = False
 _LAN_EXPOSE_ADMIN = False
 _GROWN_UP_PREFIXES = ("/parent", "/settings", "/setup")
 _LOOPBACK = ("127.0.0.1", "::1", "localhost")
+# Turnstone 394: this machine's own LAN addresses -- added to the Host
+# allowlist when --lan turns on (a tablet opens the page on one of these).
+_LAN_ADDRESSES: tuple[str, ...] = ()
 
 
 def set_lan_mode(enabled: bool, expose_admin: bool = False) -> None:
     """Called by `mentar serve --lan` before the server starts."""
-    global _LAN_MODE, _LAN_EXPOSE_ADMIN
+    global _LAN_MODE, _LAN_EXPOSE_ADMIN, _LAN_ADDRESSES
     _LAN_MODE, _LAN_EXPOSE_ADMIN = enabled, expose_admin
+    if enabled:
+        _LAN_ADDRESSES = tuple(sorted(_set_lan_addresses()))
+
+
+def _set_lan_addresses() -> set[str]:
+    """The machine's own addresses for the --lan allowlist (``_LAN_ADDRESSES``).
+
+    A function (not a bare call) so the web tests can pin it: a test must
+    never let the machine's real network decide a test's allowlist.
+    """
+    return _own_lan_addresses()
+
+
+def _own_lan_addresses() -> set[str]:
+    """This machine's own non-loopback IPv4/IPv6 addresses plus its hostname
+    (best effort). Local-only lookups; any failure is silently skipped, so the
+    allowlist can only end up smaller, never broader.
+    """
+    out: set[str] = set()
+    try:
+        host = socket.gethostname()
+        out.add(host.lower())
+        for entry in socket.getaddrinfo(host, None):
+            out.add(entry[4][0].lower())
+    except (OSError, UnicodeError):
+        pass
+    try:
+        for addr in socket.getaddrinfo("", None, type=socket.SOCK_STREAM):
+            ip = addr[4][0]
+            if ip in ("127.0.0.1", "::1") or ip.startswith("fe80"):
+                continue
+            try:
+                socket.getaddrinfo(
+                    ip, 0, family=socket.AF_INET6,
+                    flags=socket.AI_NUMERICHOST, proto=socket.IPPROTO_TCP)
+            except OSError:
+                out.add(ip.lower())
+    except OSError:
+        pass
+    return out
 
 
 @app.before_request
@@ -856,6 +906,44 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
 # on the server's LAN address, so its Origin/Referer scheme+host IS this
 # server's. No new dependency -- two header reads and a scheme+host compare.
 
+def _host_is_own(req) -> bool:
+    """Turnstone 394: is this request's Host header an address of THIS server?
+
+    DNS-rebinding defence: a hostile page can make a browser resolve an
+    attacker domain to this server's IP, which makes 393's origin check see a
+    same-origin request -- but the Host header still carries the attacker
+    domain, and only this machine's own loopback names (any port) may ever be
+    served. Under --lan the machine's own LAN address(es) and hostname join
+    the allowlist, so a tablet opening the page on the server's LAN address
+    keeps working. Shared by the two Host guards below -- one helper, not two.
+
+    ``req`` is a request (or test-request) context: we only need its ``host``
+    property, so the 393 origin guard can pass its own ``request`` too.
+    """
+    netloc = req.host
+    if netloc.startswith("["):  # an IPv6 literal: "[::1]" or "[::1]:5000"
+        host = netloc.split("]", 1)[0][1:]
+    else:                        # "name" or "name:port"
+        host = netloc.rsplit(":", 1)[0]
+    host = host.lower()
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return True
+    return bool(_LAN_MODE) and host in _LAN_ADDRESSES
+
+
+@app.before_request
+def _reject_foreign_host():
+    """Turnstone 394: serve only our own addresses (see ``_host_is_own``).
+
+    Runs on every method -- the rebinding read is a GET of /parent -- and the
+    guard order puts it first, so a rebinding GET is a 400 and never a 302
+    into the setup flow or a 200 of transcripts.
+    """
+    if not _host_is_own(request):
+        return ("This server only answers to its own addresses. "
+                "Open Mentar directly (it runs on this device)."), 400
+
+
 @app.before_request
 def _reject_cross_origin_mutation():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
@@ -866,6 +954,8 @@ def _reject_cross_origin_mutation():
         return ("Cross-origin state-changing requests are not allowed. "
                 "Open Mentar directly (it runs on this device)."), 403
 
+    if not _host_is_own(request):
+        return _deny()
     origin = request.headers.get("Origin")
     if origin:
         return None if origin.rstrip("/") == own_host_url else _deny()
