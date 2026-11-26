@@ -29,7 +29,7 @@ token rotation, safeguarding review, consent signing) are OUT of this wave — s
 aside)~~ — **both merged long ago**; the entire wave (A1–A21, B1, B2, PRs #55–#74) is closed. The
 remaining work is either maintainer-only (section C) or post-pilot (see `PHASE0_STATUS.md`'s
 backlog section). Live tracker for the 2026-11-25 repo-review findings: the **Forgejo board,
-cards 392–408** (pinned install, pytest-xdist, ledger refresh, mypy, host allowlist, …).
+cards 392–414** (pinned install, pytest-xdist, ledger refresh, mypy, host allowlist, …).
 
 **Full plan (wave grouping, execution model, key-files map, research checkpoints) is at**
 `<local-plan-file>` **on this machine** — that path is
