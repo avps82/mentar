@@ -104,9 +104,24 @@ RANGE_START="${LAST_TAG:-$(git rev-list --max-parents=0 main)}"
 # the card branches' own commits (those are the cards, already counted via their merge).
 COMMITS=$(git log --first-parent --format='%H %s' "$RANGE_START..main")
 CARDS=$(printf '%s\n' "$COMMITS" | grep -oE 'from ts/[0-9]+-[a-z0-9-]+ into main' | sed -E 's/^from ts\///; s/ into main$//' | sort -u)
-# CARDS now holds BARE ids ("392-mentar-pinned-install"), the same form as the
-# board's `id:` — every comparison below is against that, never against the branch
-# name (which carries the ts/ prefix).
+# CARDS holds the branch id without the ts/ prefix ("392-pinned-install").
+#
+# That is NOT the board's id ("392-mentar-pinned-install"): a branch drops the project,
+# the board id keeps it. The card NUMBER is the key both share (and the one the runner
+# itself uses), so with a board every merged card is re-expressed by its board id and
+# every comparison below -- and the notes -- use that one form. Without a board there is
+# nothing to map to, so the branch id stays. Prefer the project's own id when a number
+# repeats across projects on the shared board.
+if [ -n "$BOARD" ] && [ -f "$BOARD" ] && [ -n "$CARDS" ]; then
+  MAPPED=""
+  for c in $CARDS; do
+    num="${c%%-*}"
+    bid=$(grep -oE "id: *${num}-mentar-[a-z0-9-]+" "$BOARD" | head -1 | sed -E 's/^id: *//')
+    [ -n "$bid" ] || bid=$(grep -oE "id: *${num}-[a-z0-9-]+" "$BOARD" | head -1 | sed -E 's/^id: *//')
+    MAPPED="${MAPPED}${bid:-$c}"$'\n'
+  done
+  CARDS=$(printf '%s' "$MAPPED" | sed '/^$/d' | sort -u)
+fi
 OTHER_SUBJECTS=$(printf '%s\n' "$COMMITS" | grep -vE 'from ts/[0-9]+-[a-z0-9-]+ into main$' | sed -E 's/^[0-9a-f]{40} //' | sed -E 's/^Merge pull request #[0-9]+ from [^ ]+ //')
 if [ -z "$COMMITS" ]; then OTHER_SUBJECTS=""; fi
 

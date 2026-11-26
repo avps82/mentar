@@ -161,6 +161,10 @@ def make_repo(tmp_path: pathlib.Path, *, feature_a: bool = True, feature_b: bool
     subprocess.run(["git", "tag", "v0.1.1-preview", "-m", "v0.1.1"], cwd=r.root, check=True)
     r.commit("chore: post-0.1.1 work", {"src/b.txt": "b\n"})
 
+    # NOTE the branch names drop the project ("ts/901-feature-a") while the board ids
+    # carry it ("901-mentar-feature-a"): that is the real shape (ts/392-pinned-install vs
+    # 392-mentar-pinned-install). The first version of these fixtures used the SAME
+    # string for both, which hid a bug that refused the very first real release.
     def card_branch(slug: str, files: dict[str, str]) -> str:
         subprocess.run(["git", "checkout", "-q", "-b", f"ts/{slug}", "main"], cwd=r.root, check=True)
         r.commit(f"feat: {slug}", files)
@@ -168,13 +172,13 @@ def make_repo(tmp_path: pathlib.Path, *, feature_a: bool = True, feature_b: bool
         return f"ts/{slug}"
 
     if feature_a:
-        r.merge(card_branch("901-mentar-feature-a", {"src/fa.txt": "fa\n"}))
+        r.merge(card_branch("901-feature-a", {"src/fa.txt": "fa\n"}))
     if fix_a:
-        r.merge(card_branch("902-mentar-fix-a", {"src/fa-fix.txt": "fa\n"}))
+        r.merge(card_branch("902-fix-a", {"src/fa-fix.txt": "fa\n"}))
     if feature_b:
-        r.merge(card_branch("903-mentar-feature-b", {"src/fb.txt": "fb\n"}))
+        r.merge(card_branch("903-feature-b", {"src/fb.txt": "fb\n"}))
     if fix_only:
-        r.merge(card_branch("904-mentar-fix-only", {"src/fc.txt": "fc\n"}))
+        r.merge(card_branch("904-fix-only", {"src/fc.txt": "fc\n"}))
     if plain:
         r.commit("fix: untracked fix (no card)", {"src/plain.txt": "plain\n"})
 
