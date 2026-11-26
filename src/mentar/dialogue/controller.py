@@ -44,9 +44,7 @@ from mentar.engine.arithmetic_steps import (
     extract_subtraction_operands,
 )
 from mentar.engine.bkt import P_L0, bkt_update, params_for
-from mentar.engine.explain_check import has_verified_failure, realign_algebra_blocks
 from mentar.engine.fringe import DEFAULT_MASTERY_THRESHOLD, is_mastered, select_next
-from mentar.engine.probe_classify import ProbeClass, classify_probe
 from mentar.engine.visual_scaffold import (
     first_diagram,
     first_diagram_is_reference_key,
@@ -55,6 +53,64 @@ from mentar.engine.visual_scaffold import (
 from mentar.eval.verify_numeric import CheckResult, check
 from mentar.grounding import resolve_grounding
 from mentar.safety.credential_guard import redact_credentials
+
+# Card 406: pure-move split of this module. The per-state handler bodies for the
+# Help and probe loops live in help_loop.py / probe_loop.py as module-level
+# functions taking the controller (self -> ctrl); the class below keeps same-name
+# one-line delegating methods so _tick's dispatch and T3.7's AST conformance test
+# are untouched. Persistence and the deterministic text guards moved to
+# persistence.py / text_cleanup.py and are re-exported here so existing imports
+# (tests, web/app.py, tools) keep working.
+from mentar.dialogue.fsm_state import FSMState  # noqa: E402
+
+from mentar.dialogue import persistence, text_cleanup
+from mentar.dialogue.persistence import safe_store as _safe_store
+from mentar.dialogue.persistence import (
+    write_escalation_fallback as _write_escalation_fallback,
+)
+from mentar.dialogue.text_cleanup import (
+    _EXAMPLE_ANSWER_HEADING_RE,
+    _STUMP_LINE_RE,  # noqa: F401  (re-export for parity with the pre-split module)
+    _names_a_live_choice,
+    _normalise_llm_math,
+    _scrub_answer_reveal,
+    _strip_trailing_questions,
+    _trim_truncated_tail,
+)
+
+__all__ = [
+    "SessionController",
+    "FSMState",
+    "HELP_MODALITIES",
+    "STOP_WORDS",
+    "HELP_WORDS",
+    "learner_register",
+    "RECHECK_PROMPT",
+    "STALE_MASTERY_DAYS",
+    "ASSENT_LINE",
+    "TRANSPARENCY_LINE",
+    "PRAISE_VARIANTS",
+    "WRONG_VARIANTS",
+    "HELP_RETRY_CAP",
+    "ELABORATE_WORDS",
+    "ELABORATE_CAP",
+    "UNREADABLE_STREAK_CAP",
+    "PROBE_EVERY_N",
+    "CONCERN_FREEZE_THRESHOLD",
+    "PROBE_DEMOTE_MASTERY",
+    "_is_stop",
+    "_is_help_request",
+    "_is_dont_know_or_question",
+    "_is_stale_mastery",
+    "_raise_on_uncovered_nodes",
+    "_trim_truncated_tail",
+    "_normalise_llm_math",
+    "_scrub_answer_reveal",
+    "_names_a_live_choice",
+    "_strip_trailing_questions",
+    "_EXAMPLE_ANSWER_HEADING_RE",
+    "_STUMP_LINE_RE",
+]
 from mentar.safety.escalation import (
     HANDOFF_MESSAGE_PRIMARY,
     Severity,
@@ -178,182 +234,6 @@ def _is_dont_know_or_question(text: str) -> bool:
     return stripped.startswith(_QUESTION_STARTERS)
 
 
-_SENTENCE_END = ".!?…:"
-# A final line that is ONLY a list marker -- "2.", "A)", "iv.", "-", "*", "•" --
-# is the start of an item the token cap swallowed, not content.
-_STUMP_LINE_RE = re.compile(
-    r"^\s*(?:\d{1,3}[.)]|[A-Za-z][.)]|[ivxIVX]{1,4}[.)]|[-*•])\s*$"
-    # ...and a bare "Answer:" / "Final Answer:" heading with nothing after the
-    # colon (2026-08-19 report: the model announced an answer it never wrote,
-    # leaving the heading dangling above "Now you try it").
-    r"|^\s*(?:final\s+)?answer\s*[:\-]?\s*$",
-    re.IGNORECASE,
-)
-
-
-def _trim_truncated_tail(text: str) -> str:
-    """Drop the stump an output-token cap leaves behind.
-
-    Two stump shapes, applied repeatedly until the tail is clean (the second
-    report's "…🏊\n\n2." needs both: the sentence-cut exposes the bare "2.",
-    which the line rule then removes):
-
-      * a MID-CLAUSE cut -- the text ends in a word character or comma/hyphen
-        ("Because a") -> cut back to the last completed sentence;
-      * a LIST-MARKER-ONLY final line ("2.", "A)", "-") -- the marker ends in
-        "." so the sentence rule alone cannot see it -> drop the line.
-
-    Clean endings (./!/?/:/quote/bracket/emoji) are left alone, so ordinary
-    prose and card-style lines never change. If no earlier sentence boundary
-    exists, the text is returned unchanged -- a stump is still better than
-    nothing at all.
-    """
-    t = text.rstrip()
-    for _ in range(6):                                   # bounded; each pass shrinks t
-        lines = t.split("\n")
-        if len(lines) > 1 and _STUMP_LINE_RE.match(lines[-1]):
-            t = "\n".join(lines[:-1]).rstrip()
-            continue
-        if t and (t[-1].isalnum() or t[-1] in ",-"):
-            cut = max(t.rfind(ch) for ch in _SENTENCE_END)
-            if cut > 0:
-                t = t[: cut + 1]
-                continue
-        break
-    return t if t else text
-
-
-# LaTeX the local models emit despite plain-text prompts. Narrow, additive list.
-_LATEX_SUBS = [
-    ("$\\rightarrow$", "→"), ("\\rightarrow", "→"),
-    ("$\\times$", "×"), ("\\times", "×"),
-    ("$\\div$", "÷"), ("\\div", "÷"),
-    ("$\\cdot$", "·"), ("\\cdot", "·"),
-]
-
-
-# Paired inline-math delimiters: "$2 × 10 × 3 = 60$". Only strips the pair when
-# the CONTENT carries a maths operator, so money survives: "$130 increases by
-# 20%" has no closing pair, and "between $5 and $8" pairs around "5 and ",
-# which has no operator (maintainer, 2026-08-20: the stray "$" read as a
-# broken unit symbol next to "60 Joules").
-_DOLLAR_MATH_RE = re.compile(r"\$([^$\n]{1,80}?)\$")
-
-
-# Python power syntax, which models emit constantly for algebra ("x**2").
-# ONLY when a digit follows, because markdown-lite renders bold with the same
-# characters: "**important**" must survive, while "4x**2 + 3x**2 = 7x**2" must
-# not be parsed as a bold span. It was -- a Year 12 explanation rendered
-# "4x**2 + 3x**2" with "2 + 3x" in BOLD, mangling the maths (seen with a live
-# model, 2026-08-29). Caret, not the prettier superscript, matching the same
-# decision in app.py's _display_expr_text: the verifier ACCEPTS a caret and
-# safe-rejects a superscript, so a child copying the display back is never
-# marked wrong.
-_POWER_STARS_RE = re.compile(r"\*\*(?=\d)")
-
-
-def _normalise_llm_math(text: str) -> str:
-    """Replace the LaTeX tokens models emit ("force $\\rightarrow$ a VECTOR")
-    with the plain characters a child can read. Substring replacement on a
-    fixed list -- never a LaTeX parser."""
-    text = _POWER_STARS_RE.sub("^", text)
-    for src, dst in _LATEX_SUBS:
-        if src in text:
-            text = text.replace(src, dst)
-    def _unwrap(m):
-        inner = m.group(1)
-        if re.search(r"[=×÷+^/−]|\d\s*-\s*\d", inner):
-            return inner
-        # A bare ALGEBRAIC SYMBOL carries no operator, so the operator guard
-        # left it wrapped and a Year 12 child read "The $y$ terms are like the
-        # cars" (seen 2026-08-29 with a live model). Money is always $<digits>,
-        # so a short letter-led token cannot be a price: "$y$", "$x2$", "$ab$"
-        # unwrap; "$5 and $8" (digit-led) and "$130 increases" (unpaired) do not.
-        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_^]{0,3}", inner.strip()):
-            return inner
-        return m.group(0)
-    return _DOLLAR_MATH_RE.sub(_unwrap, text)
-
-
-# An explicit reveal formula: "Final Answer: A", "the answer is C", "Answer - 42".
-_REVEAL_MC_RE = re.compile(
-    r"\b(?:final\s+answer|the\s+answer\s+is|answer)\s*(?:[:\-–—]|\bis\b)\s*\(?([A-Da-d])\b(?![\w'])",
-    re.IGNORECASE,
-)
-
-
-def _scrub_answer_reveal(text: str, answer_type: str, truth: str) -> str:
-    """Cut an LLM Help explanation at the line that announces the final answer.
-
-    The Help loop's contract is scaffold-then-recheck: the child attempts the
-    question again after the explanation, so the explanation must not hand over
-    the live answer (the deterministic card DOES -- but only via the explicit
-    "Show me the working" press, which then hides itself). Everything before
-    the reveal line is kept; if nothing substantial remains, "" is returned so
-    the caller's existing retry/fallback path takes over.
-
-    mc4 scrubs ANY explicit "answer: <letter>" formula -- a wrong letter handed
-    over confidently is as bad as the right one. Other types scrub only a
-    formula naming the LIVE ground truth, because bare numbers appear
-    legitimately throughout worked arithmetic.
-    """
-    if not text:
-        return text
-    lines = text.splitlines()
-    cut = None
-    if answer_type == "mc4":
-        for i, line in enumerate(lines):
-            if _REVEAL_MC_RE.search(line):
-                cut = i
-                break
-    elif truth:
-        needle = re.compile(
-            r"\b(?:final\s+answer|the\s+answer\s+is|answer)\s*(?:[:\-–—]|\bis\b)\s*"
-            + re.escape(truth) + r"(?![\w])",
-            re.IGNORECASE,
-        )
-        for i, line in enumerate(lines):
-            if needle.search(line):
-                cut = i
-                break
-    if cut is None:
-        return text
-    kept = "\n".join(lines[:cut]).rstrip()
-    return kept if len(kept) >= 40 else ""
-
-
-# "Final Answer:" / "Answer:" as a heading (start of line) in HELP PROSE.
-_EXAMPLE_ANSWER_HEADING_RE = re.compile(
-    r"(?m)^[ \t]*(?:final\s+answer|answer)\s*[:：]", re.IGNORECASE
-)
-
-
-def _names_a_live_choice(text: str, item) -> bool:
-    """True when *text* mentions the live mc4 item's CORRECT choice string.
-
-    The correct choice only, deliberately (maintainer, 2026-08-20): naming a
-    DISTRACTOR is legitimate teaching -- an explanation of connectives that may
-    not say "between" while "between" sits among the options would collapse
-    every English help into the canned fallback. Naming the CORRECT text
-    ("methane is covalent" under "which is covalent?") is answering, whether
-    the model saw the options or merely picked the canonical example.
-
-    Word-boundary, case-insensitive; skipped when shorter than 3 characters or
-    already present in the STEM (the stem is deliberately given to the model,
-    so a word it contains cannot be treated as a leak).
-    """
-    if item is None or getattr(item, "answer_type", "") != "mc4":
-        return False
-    choices = getattr(item, "choices", None) or ()
-    letter = str(getattr(item, "answer", "")).strip().upper()
-    idx = "ABCD".find(letter)
-    if idx < 0 or idx >= len(choices):
-        return False
-    c = str(choices[idx]).strip().lower()
-    stem = (getattr(item, "stem", None) or "").lower()
-    if len(c) < 3 or c in stem:
-        return False
-    return re.search(r"(?<![\w])" + re.escape(c) + r"(?![\w])", text.lower()) is not None
 
 
 def _is_stale_mastery(updated_at: str | None, now: datetime | None = None) -> bool:
@@ -412,34 +292,6 @@ CONCERN_FREEZE_THRESHOLD = 2
 # forgetting / slip-after-retry), demote mastery to this so the node returns to
 # normal practice instead of being re-probed endlessly. Below DEFAULT_MASTERY_THRESHOLD.
 PROBE_DEMOTE_MASTERY = 0.6
-
-
-class FSMState(str, Enum):
-    SESSION_START         = "SESSION_START"
-    NODE_SELECT           = "NODE_SELECT"
-    PATTERN_SELECT        = "PATTERN_SELECT"
-    PRESENT               = "PRESENT"
-    AWAIT_ANSWER          = "AWAIT_ANSWER"
-    SCORE                 = "SCORE"
-    BKT_UPDATE            = "BKT_UPDATE"
-    BRANCH_DECISION       = "BRANCH_DECISION"
-    HELP_MODALITY_SELECT  = "HELP_MODALITY_SELECT"
-    HELP_EXPLAIN          = "HELP_EXPLAIN"
-    HELP_ELABORATE        = "HELP_ELABORATE"
-    HELP_RECHECK_PRESENT  = "HELP_RECHECK_PRESENT"
-    HELP_RECHECK_AWAIT    = "HELP_RECHECK_AWAIT"
-    HELP_RECHECK_SCORE    = "HELP_RECHECK_SCORE"
-    HELP_RECHECK_BKT_UPDATE = "HELP_RECHECK_BKT_UPDATE"
-    HELP_RETRY_DECISION   = "HELP_RETRY_DECISION"
-    LINK_BACK             = "LINK_BACK"
-    PROBE_PRESENT         = "PROBE_PRESENT"
-    PROBE_AWAIT_ANSWER    = "PROBE_AWAIT_ANSWER"
-    PROBE_SCORE           = "PROBE_SCORE"
-    PROBE_CLASSIFY        = "PROBE_CLASSIFY"
-    ESCALATION_FREEZE     = "ESCALATION_FREEZE"
-    SESSION_END_COMPLETE  = "SESSION_END_COMPLETE"
-    SESSION_END_BY_LEARNER = "SESSION_END_BY_LEARNER"
-    SESSION_END_BY_PARENT = "SESSION_END_BY_PARENT"
 
 
 _TERMINAL = {
@@ -1046,6 +898,16 @@ class SessionController:
         except OSError:
             logger.error("escalation: fallback log write also failed", exc_info=True)
 
+
+    def _safe_store(self, method: str, *args):
+        return persistence.safe_store(self, method, *args)
+
+    def _write_escalation_fallback(
+        self, trigger_class: str, severity: str, trigger_text_verbatim: str
+    ) -> None:
+        persistence.write_escalation_fallback(
+            self, trigger_class, severity, trigger_text_verbatim
+        )
     def _maybe_create_session(self) -> None:
         if not self._session_created:
             self._session_created = True
@@ -1517,6 +1379,29 @@ class SessionController:
             return self._rng.choice(PRAISE_VARIANTS)
         return self._rng.choice(WRONG_VARIANTS)
 
+
+    # ── Help loop (delegates to help_loop.py, card 406) ─────────────────────
+
+    def _do_help_modality_select(self) -> tuple[str, bool]:
+        return help_loop._do_help_modality_select(self)
+
+    def _do_help_explain(self, elaborate: bool = False) -> tuple[str, bool]:
+        return help_loop._do_help_explain(self, elaborate)
+
+    def _do_help_recheck_present(self) -> tuple[str, bool]:
+        return help_loop._do_help_recheck_present(self)
+
+    def _do_help_recheck_await(self, inp: str | None) -> tuple[str, bool]:
+        return help_loop._do_help_recheck_await(self, inp)
+
+    def _do_help_recheck_score(self) -> tuple[str, bool]:
+        return help_loop._do_help_recheck_score(self)
+
+    def _do_help_retry_decision(self) -> tuple[str, bool]:
+        return help_loop._do_help_retry_decision(self)
+
+    def _do_link_back(self) -> tuple[str, bool]:
+        return help_loop._do_link_back(self)
     def _do_bkt_update(self, hinted: bool) -> tuple[str, bool]:
         ctx = self._ctx
         node = self._curriculum[ctx.current_node_id]
@@ -1575,524 +1460,24 @@ class SessionController:
             ctx.state = FSMState.NODE_SELECT
         return ("", True)
 
-    # ── Help loop ─────────────────────────────────────────────────────────────
-
-    def _do_help_modality_select(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        available = [m for m in HELP_MODALITIES if m not in ctx.help_modalities_used]
-        if not available:
-            ctx.state = FSMState.LINK_BACK
-            return ("", True)
-        modality = self._rng.choice(available)
-        ctx.help_modalities_used.append(modality)
-        ctx.current_pattern = f"help_{modality}"
-        ctx.state = FSMState.HELP_EXPLAIN
-        return ("", True)
-
-    _MAX_EXPLAIN_ATTEMPTS = 2  # A14: bounded regeneration on a verified-wrong claim
-
-    def _do_help_explain(self, elaborate: bool = False) -> tuple[str, bool]:
-        """One Help explanation turn. With elaborate=True (R12.5, HELP_ELABORATE)
-        the child asked to unpack the SAME explanation further — renders
-        help_elaborate.md over the previous explanation instead of a fresh
-        modality template; all the same safety guards apply.
-
-        "Show human working" (2026-07-19): on an ELABORATE press specifically
-        (never the initial Help modality explanations — maintainer's explicit
-        placement ask), a step-eligible node (currently: plain non-negative
-        column addition) skips the LLM entirely and renders a deterministic,
-        provably-correct step grid instead — same reasoning as A14's
-        verified-arithmetic guard below: an LLM asked to "show its steps" is
-        exactly the failure class this project guards against, so the steps
-        are computed, never composed. Non-eligible nodes fall through
-        unchanged to the existing LLM-prose explanation."""
-        ctx = self._ctx
-        # Once the WORKING (which ends in the answer) has been shown for this
-        # question, a further wrong answer must not start another LLM explain
-        # loop -- the child has the answer in front of them, and a fresh prose
-        # explanation buries it (maintainer, 2026-08-19: "it should rehighlight
-        # that the answer again"). Re-show the same deterministic working with a
-        # pointing lead-in instead. Falls through to the normal path only if the
-        # working genuinely cannot be rebuilt (both branches below miss).
-        if not elaborate and ctx.working_shown:
-            elaborate = True
-        if elaborate:
-            ctx.elaborate_steps_grid = self._build_steps_grid_if_eligible()
-            if ctx.elaborate_steps_grid is not None:
-                live_id = getattr(ctx.current_item, "id", None)
-                repeat = ctx.working_shown and ctx.working_shown_item_id == live_id
-                ctx.working_shown = True
-                ctx.working_shown_item_id = live_id
-                explanation = ("Look again at the steps we worked through — the answer "
-                               "is at the bottom. 👇") if repeat else "Let's see the steps! 👇"
-                ctx.last_explanation = explanation
-                ctx.state = FSMState.HELP_RECHECK_PRESENT
-                return (explanation, True)
-            # explain-mode (2026-08-12): same treatment, one tier down -- a node
-            # without a step grid but whose LIVE item carries a computed method
-            # card (Type 2 maths / Type 4 science) also skips the LLM on
-            # Explain-more. Safe to use the LIVE item here specifically (unlike
-            # _worked_example_for's deliberate sibling-draw below): the child has
-            # already answered or is deep in the Help loop, so nothing is
-            # leaked that isn't already resolved.
-            ctx.elaborate_method_card = getattr(ctx.current_item, "method_steps", None)
-            ctx.elaborate_card_diagram_len = 0
-            if ctx.elaborate_method_card is not None:
-                # explain-mode Phase 3a (2026-08-13): fold in the concept's
-                # authored ASCII diagram, when one exists, so the bare card
-                # isn't text-only for topics where a picture genuinely helps
-                # (science's whole reason for this tier -- docs/design/
-                # explain_mode_design.md §3 Type 4). Deterministic, LLM-free
-                # extraction (first_diagram) -- same "computed, not composed"
-                # posture as the card itself. Split into individual lines to
-                # match the one-tuple-element-per-line convention every other
-                # card/grid line already follows.
-                if self._scaffold_dir is not None:
-                    node_for_scaffold = self._curriculum[ctx.current_node_id]
-                    scaffold = load_visual_scaffold(
-                        self._scaffold_dir, self._subject, node_for_scaffold.get("label", "")
-                    )
-                    diagram = first_diagram(scaffold) if scaffold else None
-                    # Only a diagram with NO NUMBERS in it (2026-08-16, maintainer:
-                    # "WHERE did 352 come from??").
-                    #
-                    # The card above is THIS item's worked example. A scaffold is a
-                    # generic authoring instruction for the model -- its file says
-                    # "When writing or explaining this question, use ONE of these
-                    # visual structures" -- so its numbers are placeholders that can
-                    # never match the drawn item. Stapling one to the card showed a
-                    # child asked about 463 a place-value table reading 3|5|2, with
-                    # no hint it was a different example. Every one of the 17 maths
-                    # scaffolds carrying a diagram carries fixed numbers, so this was
-                    # not an edge case: it was every maths node that had a scaffold.
-                    #
-                    # A digit-free diagram cannot contradict the card -- a labelled
-                    # cell, a circuit, a story mountain -- and that is the case this
-                    # tier was built for (explain_mode_design.md §3 Type 4, "science's
-                    # whole reason"). 35 of science's 45 and 32 of english's 36 stay.
-                    if diagram and (
-                        first_diagram_is_reference_key(scaffold)
-                        or not _DIAGRAM_HAS_NUMBER_RE.search(diagram)
-                    ):
-                        diagram_lines = diagram.splitlines()
-                        ctx.elaborate_method_card = (
-                            *ctx.elaborate_method_card, "", *diagram_lines
-                        )
-                        ctx.elaborate_card_diagram_len = len(diagram_lines)
-                live_id = getattr(ctx.current_item, "id", None)
-                repeat = ctx.working_shown and ctx.working_shown_item_id == live_id
-                ctx.working_shown = True
-                ctx.working_shown_item_id = live_id
-                explanation = ("Look again at how it's solved — the answer is on "
-                               "the last line. 👇") if repeat else "Let's see how it's solved! 👇"
-                ctx.last_explanation = explanation
-                ctx.state = FSMState.HELP_RECHECK_PRESENT
-                return (explanation, True)
-        else:
-            ctx.elaborate_steps_grid = None  # a fresh Help round -- clear any stale grid
-            ctx.elaborate_method_card = None
-            ctx.elaborate_card_diagram_len = 0
-        node = self._curriculum[ctx.current_node_id]
-        passage = resolve_grounding(node.get("grounding", {}), self._grounding_cfg)
-        system_text = self._render_system_prompt(node["label"], passage)
-        template_name = "help_elaborate" if elaborate else ctx.current_pattern
-        help_text = self._render_template(
-            template_name, node, passage,
-            worked_example=self._worked_example_for(ctx.current_node_id),
-            # STEM ONLY for choice questions (2026-08-19, third leak report).
-            # The full problem text carries "A) velocity B) mass ..." -- and a
-            # model that can see the options will identify the right one in
-            # unlimited phrasings no scrub can enumerate ("Velocity: ... It is
-            # a Vector."). Withhold the options and that whole failure CLASS is
-            # structurally impossible: the model teaches the concept and works
-            # the sibling, but cannot point at a choice it has never seen.
-            question=(
-                getattr(ctx.current_item, "stem", None) or ctx.current_question or ""
-            ),
-            previous_explanation=ctx.last_explanation,
-        )
-        messages = [
-            {"role": "system", "content": system_text},
-            {"role": "user", "content": help_text},
-        ]
-
-        explanation = ""
-        for attempt in range(self._MAX_EXPLAIN_ATTEMPTS):
-            candidate = self._llm(messages)
-            # Deterministic guard: small models tack a question onto the explanation
-            # (e.g. "10 ÷ 5 = ? ⭐"), which collides with the FSM's single practice
-            # question. Strip trailing question lines so only ONE question is live.
-            candidate = self._strip_trailing_questions(candidate or "")
-            candidate = realign_algebra_blocks(candidate)
-            # A backend that hits its output-token cap returns prose cut mid-
-            # sentence ("Because a") with no error signal -- the maintainer saw
-            # exactly that reach a child (2026-08-19). Deterministic guard: when
-            # the text ends mid-word/mid-clause, trim back to the last complete
-            # sentence rather than displaying the stump.
-            candidate = _trim_truncated_tail(candidate)
-            candidate = _normalise_llm_math(candidate)
-            # No-reveal contract (SPEC/pattern templates: "do NOT give the
-            # answer" -- the child must attempt the re-check themselves). The
-            # model sees the live question in {{question}} and, given budget,
-            # will happily finish with "Final Answer: A" (maintainer report,
-            # 2026-08-19; masked while max_tokens=400 cut it off). Deterministic
-            # scrub, not prompt surgery -- prompts are A18-gated.
-            candidate = _scrub_answer_reveal(
-                candidate,
-                self._ctx.current_item.answer_type if self._ctx.current_item else "",
-                str(self._ctx.current_item.answer) if self._ctx.current_item else "",
-            )
-            # Choice-name guard (maintainer, CRITICAL, 2026-08-20): for a choice
-            # question, prose that NAMES any live option is classifying it --
-            # "methane is covalent" answers "which is covalent?" whether the
-            # model saw the options or merely picked the canonical example.
-            # Deterministic: WE know the live choices even though the model does
-            # not. Reject and retry; the existing fallback hint catches
-            # exhaustion. Only for mc4 -- numeric answers appear legitimately
-            # throughout worked arithmetic.
-            # Relabel (maintainer, 2026-08-20: "the answer says iron.. when it
-            # is not... maybe example's answer is a better wording"): the model
-            # works the SIBLING example to its answer, and a bare
-            # "Final Answer:" / "Answer:" heading reads as the answer to the
-            # child's own question. Deterministic rewording, prose path only --
-            # the live item's own card keeps its true "Answer:" line.
-            candidate = _EXAMPLE_ANSWER_HEADING_RE.sub("The example's answer:", candidate)
-            if candidate and _names_a_live_choice(candidate, self._ctx.current_item):
-                logger.warning(
-                    "help explanation: discarded -- names a live answer choice (attempt %d)",
-                    attempt + 1,
-                )
-                continue
-            if not (candidate and candidate.strip()):
-                break  # empty/unavailable — no point retrying, go to fallback
-            # A14 / SAFETY §6.2 Level 2: verify arithmetic claims in the explanation
-            # before it can reach the child — discard + regenerate on a verified FAIL.
-            # SAFE_REJECT/EXTRACT_FAIL (unparseable) is not a failure — prose passes.
-            if has_verified_failure(candidate):
-                logger.warning(
-                    "help explanation: discarded a verified-wrong arithmetic claim (attempt %d)",
-                    attempt + 1,
-                )
-                continue
-            explanation = candidate
-            break
-
-        if not (explanation and explanation.strip()):
-            # LLM unavailable/empty, or every attempt had a verified-wrong claim —
-            # never leave the child with no hint, and never with a wrong one.
-            explanation = self._fallback_hint(ctx.current_node_id)
-        # R12.4/12.5: remember what was shown — the variety line in the help
-        # templates and the elaborate flow both build on the previous explanation.
-        ctx.last_explanation = explanation
-        # (No "Q) {question}" recap prefix any more — the pending question is carried
-        # structurally in TurnResult.question and stays visible in its own display
-        # block; the recap prefix was what broke the old string-split display.)
-        ctx.state = FSMState.HELP_RECHECK_PRESENT
-        return (explanation, True)
-
-    def _do_help_recheck_present(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        # ONE question at a time: re-try the SAME question the child is on (kept
-        # visible via TurnResult.question), rather than posing a new, different one.
-        # Show the expected answer SHAPE so the child knows how to reply.
-        answer_type, _, _ = self._answer_spec(self._curriculum[ctx.current_node_id])
-        hint = self._answer_format_hint(answer_type)
-        if ctx.current_item is not None or ctx.current_question:
-            ctx.state = FSMState.HELP_RECHECK_AWAIT
-            ctx.question_display = f"{ctx.current_question} {hint}".rstrip()
-            return (RECHECK_PROMPT, False)
-        ctx.current_item = None
-        node = self._curriculum[ctx.current_node_id]
-        passage = resolve_grounding(node.get("grounding", {}), self._grounding_cfg)
-        system_text = self._render_system_prompt(node["label"], passage)
-        transfer_text = self._render_template(
-            "transfer_question_gen", node, passage,
-            worked_example=self._worked_example_for(ctx.current_node_id),
-        )
-        recheck_q = self._llm([
-            {"role": "system", "content": system_text},
-            {"role": "user", "content": transfer_text},
-        ])
-        ctx.current_question = recheck_q
-        ctx.state = FSMState.HELP_RECHECK_AWAIT
-        ctx.question_display = f"{recheck_q} {hint}".rstrip()
-        return (RECHECK_PROMPT, False)
-
-    def _do_help_recheck_await(self, inp: str | None) -> tuple[str, bool]:
-        ctx = self._ctx
-        if inp is None:
-            return ("", False)
-        stripped = inp.strip()
-        if _is_stop(stripped):
-            ctx.state = FSMState.SESSION_END_BY_LEARNER
-            return ("OK, see you next time!", False)
-        # R12.5: "explain more" — unpack the SAME explanation one level deeper.
-        # Only meaningful while an explanation is live; bounded per Help chain so
-        # a child typing "more" forever still reaches the question.
-        if stripped.lower() in ELABORATE_WORDS and ctx.last_explanation:
-            if ctx.elaborate_count >= ELABORATE_CAP:
-                return ("Let's give the question a try now — you can do it! ✏️", False)
-            ctx.elaborate_count += 1
-            ctx.state = FSMState.HELP_ELABORATE
-            return ("", True)
-        # A help request at the re-check must NOT be scored as an answer — give
-        # another Help round instead (HELP_MODALITY_SELECT self-limits once all
-        # modalities are exhausted -> LINK_BACK). A21: "I don't know" / a
-        # clarifying question are treated the same way.
-        if _is_help_request(stripped) or _is_dont_know_or_question(stripped):
-            ctx.help_by_node[ctx.current_node_id] = True
-            ctx.state = FSMState.HELP_MODALITY_SELECT
-            return ("", True)
-        if not stripped:
-            # Skip attempt rejected — keep the question on screen (web shows last msg).
-            return ("Please give it a try — even a guess is OK!", False)
-        ctx.help_answer = stripped
-        ctx.state = FSMState.HELP_RECHECK_SCORE
-        return ("", True)
-
-    def _do_help_recheck_score(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        node = self._curriculum[ctx.current_node_id]
-        answer_type, checker, ground_truth = self._answer_spec(node)
-        outcome = check(
-            answer_type=answer_type,
-            checker=checker,
-            llm_output=ctx.help_answer or "",
-            ground_truth=ground_truth,
-        )
-        if outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
-            # E2.4: an unreadable re-check answer must get the same "couldn't read
-            # that" re-ask the first ask gets — previously it scored flatly WRONG
-            # against mastery/retry-count (the only scoring site with that branch
-            # was _do_score; recheck and probe silently lacked it).
-            nudge, cap_hit = self._handle_unreadable(answer_type)
-            if cap_hit:
-                ctx.state = FSMState.HELP_MODALITY_SELECT
-                return ("", True)
-            ctx.state = FSMState.HELP_RECHECK_AWAIT
-            return (nudge, False)
-        ctx.help_scored_correct = (outcome.result is CheckResult.PASS)
-        rid = self._log_response(
-            ctx.current_node_id, ctx.help_answer,
-            scored=ctx.help_scored_correct, hinted=True, outcome=outcome,
-        )
-        if rid is not None and ctx.help_modalities_used:
-            # Link the Help round's modality to the response it produced.
-            self._safe_store(
-                "write_help_event", self._session_id, ctx.current_node_id,
-                ctx.help_modalities_used[-1], rid,
-            )
-        if not ctx.help_scored_correct and ctx.item_observed:
-            # W3.3 §3.3: a hinted WRONG on an item that already produced an
-            # observation is logged (hinted=1, above) but is NOT a second BKT
-            # observation -- the child is on the same problem, one hint further
-            # in, so it is not independent evidence. A hinted CORRECT always
-            # updates (the resolution), and so does the first attempt on an item
-            # even when hinted (Help pressed before answering).
-            ctx.state = FSMState.HELP_RETRY_DECISION
-        else:
-            ctx.state = FSMState.HELP_RECHECK_BKT_UPDATE
-        return ("", True)
-
-    def _do_help_retry_decision(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        if ctx.help_scored_correct:
-            ctx.state = FSMState.BRANCH_DECISION
-            return ("Great job! Let's keep going.", True)
-        if ctx.help_n >= HELP_RETRY_CAP:
-            ctx.state = FSMState.LINK_BACK
-            return ("", True)
-        ctx.help_n += 1
-        ctx.state = FSMState.HELP_MODALITY_SELECT
-        return ("", True)
-
-    def _do_link_back(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        # 2026-08-20 (maintainer): after the retry cap, REVEAL the answer
-        # directly instead of "ask your teacher" -- a child who has genuinely
-        # tried deserves the resolution, and outsourcing it taught nothing. The
-        # wording names it as the PREVIOUS question explicitly, because this
-        # message renders above the NEXT question and read as if it referred to
-        # it (the maintainer's own confusion, reported before a child hit it).
-        item = ctx.current_item
-        node = self._curriculum[ctx.current_node_id]
-        reveal = ""
-        if item is not None and getattr(item, "checker", "none") != "none":
-            ans = str(item.answer)
-            if item.answer_type == "mc4" and item.choices:
-                idx = "ABCD".find(ans.strip().upper())
-                if 0 <= idx < len(item.choices):
-                    ans = f"{ans}) {item.choices[idx]}"
-            why = ""
-            steps = getattr(item, "method_steps", None)
-            if steps and len(steps) > 2:
-                why = " " + str(steps[2]).strip()
-            reveal = f"The answer to that last one was: {ans}.{why}\n\n"
-        elif node.get("expected_answer") and node.get("checker", "none") != "none":
-            # Legacy bank-less nodes carry the truth on the node itself.
-            reveal = f"The answer to that last one was: {node['expected_answer']}.\n\n"
-        text = (
-            f"That was a tough one — good on you for sticking with it! "
-            f"{reveal}"
-            "We'll practise that idea again another time. Here's a different one:"
-        )
-        ctx.state = FSMState.BRANCH_DECISION
-        return (text, True)
-
     # ── Probe loop ────────────────────────────────────────────────────────────
-
-    def _do_probe_present(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        # W3.3 §3.3: a probe item is a NEW item. If the child asks for help on it,
-        # the Help loop's first re-check is the first scored attempt on this item
-        # and must be observed; without this reset the flag left by the previous
-        # item would skip it.
-        ctx.item_observed = False
-        item = self._sample_item(ctx.current_node_id)
-        if item is not None:
-            ctx.current_item = item
-            ctx.current_question = item.problem
-            ctx.state = FSMState.PROBE_AWAIT_ANSWER
-            hint = item.format_hint or self._answer_format_hint(item.answer_type)
-            ctx.question_display = f"{item.problem} {hint}".rstrip()
-            return ("", False)
-        ctx.current_item = None
-        node = self._curriculum[ctx.current_node_id]
-        passage = resolve_grounding(node.get("grounding", {}), self._grounding_cfg)
-        system_text = self._render_system_prompt(node["label"], passage)
-        transfer_text = self._render_template(
-            "transfer_question_gen", node, passage,
-            worked_example=self._worked_example_for(ctx.current_node_id),
-        )
-        probe_q = self._llm([
-            {"role": "system", "content": system_text},
-            {"role": "user", "content": transfer_text},
-        ])
-        ctx.current_question = probe_q
-        ctx.state = FSMState.PROBE_AWAIT_ANSWER
-        hint = self._answer_format_hint(node.get("answer_type", ""))
-        ctx.question_display = f"{probe_q} {hint}".rstrip()
-        return ("", False)
-
-    def _do_probe_await_answer(self, inp: str | None) -> tuple[str, bool]:
-        ctx = self._ctx
-        if inp is None:
-            return ("", False)
-        stripped = inp.strip()
-        if _is_stop(stripped):
-            ctx.state = FSMState.SESSION_END_BY_LEARNER
-            return ("OK, see you next time!", False)
-        # Child wants help on the probe — GIVE it (enter the Help loop) rather than
-        # dead-ending with a re-prompt. The probe is abandoned, but a child needing
-        # help is itself useful signal, and help must never be refused. A21: "I
-        # don't know" / a clarifying question route the same way.
-        if _is_help_request(stripped) or _is_dont_know_or_question(stripped):
-            ctx.help_n = 1
-            ctx.help_modalities_used = []
-            ctx.help_by_node[ctx.current_node_id] = True
-            ctx.state = FSMState.HELP_MODALITY_SELECT
-            return ("", True)
-        if not stripped:
-            # Keep the question on screen (the web view shows the last message).
-            return ("Give it a go — what do you think?", False)
-        ctx.probe_answer = stripped
-        ctx.state = FSMState.PROBE_SCORE
-        return ("", True)
-
-    def _do_probe_score(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        node = self._curriculum[ctx.current_node_id]
-        answer_type, checker, ground_truth = self._answer_spec(node)
-        outcome = check(
-            answer_type=answer_type,
-            checker=checker,
-            llm_output=ctx.probe_answer or "",
-            ground_truth=ground_truth,
-        )
-        if outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
-            # E2.4: same re-ask treatment as _do_score/_do_help_recheck_score — an
-            # unreadable probe answer must not count as a failed probe (it would
-            # feed the false-confidence classifier a phantom miss).
-            nudge, cap_hit = self._handle_unreadable(answer_type)
-            if cap_hit:
-                ctx.state = FSMState.HELP_MODALITY_SELECT
-                return ("", True)
-            ctx.state = FSMState.PROBE_AWAIT_ANSWER
-            return (nudge, False)
-        ctx.probe_scored_correct = (outcome.result is CheckResult.PASS)
-        rid = self._log_response(
-            ctx.current_node_id, ctx.probe_answer,
-            scored=ctx.probe_scored_correct, hinted=False, outcome=outcome,
-        )
-        if ctx.probe_variant == 0:
-            ctx.probe_first_correct = ctx.probe_scored_correct
-            ctx.probe_response_log_id = rid
-        else:
-            ctx.probe_retry_response_log_id = rid
-        ctx.state = FSMState.PROBE_CLASSIFY
-        return ("", True)
-
-    def _do_probe_classify(self) -> tuple[str, bool]:
-        ctx = self._ctx
-        mastery = ctx.mastery.get(ctx.current_node_id, 0.0)
-        stale = _is_stale_mastery(ctx.mastery_updated_at.get(ctx.current_node_id))
-        probe_class = classify_probe(
-            first_correct=ctx.probe_first_correct or False,
-            retry_correct=ctx.probe_scored_correct if ctx.probe_variant > 0 else None,
-            mastery=mastery,
-            # A5: child-initiated help on THIS node only — not stale from a
-            # previous node, not polluted by the system's own auto-help.
-            help_pressed=ctx.help_by_node.get(ctx.current_node_id, False),
-            mastery_is_stale=stale,
-        )
-        if probe_class is ProbeClass.CLEAN_PASS:
-            # Mastery confirmed -> ADVANCE (NODE_SELECT drops the mastered node from
-            # the fringe). Must NOT return to BRANCH_DECISION: with mastery >= the
-            # threshold, probe_due would re-fire forever (the endless-silent-probe bug).
-            self._log_probe_event(ctx.current_node_id, probe_class)
-            ctx.state = FSMState.NODE_SELECT
-            return (self._rng.choice(PRAISE_VARIANTS), True)
-        if ctx.probe_variant == 0:
-            # SPEC §14: "The FSM runs EXACTLY ONE retry variant on a first
-            # failure", and both false_confidence and forgetting_suspect are
-            # asserted "only when slip is ruled out (BOTH variants failed)".
-            # CLEAN_PASS returned above, so reaching here on variant 0 means the
-            # first probe failed -- which is precisely when the retry is owed.
-            #
-            # This used to also require the provisional class to be SLIP_SUSPECT,
-            # which inverted the intent (2026-08-16): the retry was given only
-            # when the verdict was already benign, and SKIPPED for the two
-            # serious ones. A child with mastery 0.95 and no Help who slipped
-            # once was demoted 0.95 -> 0.60 and logged false_confidence on a
-            # single wrong answer -- the exact "a single wrong answer can be a
-            # slip" case the retry exists to disambiguate, and most likely in
-            # high-mastery learners. It also corrupted the pilot's
-            # false-confidence baseline (SPEC pilot goals).
-            #
-            # The probe_event is still written after the retry, as before.
-            ctx.probe_variant = 1
-            ctx.state = FSMState.PROBE_PRESENT
-            return ("", True)
-        # false_confidence / forgetting_suspect / slip after retry: the probe revealed
-        # mastery was OVERESTIMATED. Demote below threshold so the node returns to
-        # NORMAL practice (with feedback) instead of being re-probed endlessly, then
-        # advance through NODE_SELECT.
-        self._log_probe_event(ctx.current_node_id, probe_class)
-        demoted = min(ctx.mastery.get(ctx.current_node_id, P_L0), PROBE_DEMOTE_MASTERY)
-        ctx.mastery[ctx.current_node_id] = demoted
-        node = self._curriculum[ctx.current_node_id]
-        bkt_params = params_for(node.get("answer_type", "numeric"), node.get("bkt_priors"))
-        try:
-            self._store.update_skill_state(
-                self._learner_id, ctx.current_node_id, demoted, params=bkt_params
-            )
-        except Exception:
-            logger.warning("probe demote: db persist failed", exc_info=True)
-        ctx.state = FSMState.NODE_SELECT
-        return ("Let's practise that one a bit more.", True)
 
     # ── Parent ack ────────────────────────────────────────────────────────────
 
+
+    # ── Probe loop (delegates to probe_loop.py, card 406) ───────────────────
+
+    def _do_probe_present(self) -> tuple[str, bool]:
+        return probe_loop._do_probe_present(self)
+
+    def _do_probe_await_answer(self, inp: str | None) -> tuple[str, bool]:
+        return probe_loop._do_probe_await_answer(self, inp)
+
+    def _do_probe_score(self) -> tuple[str, bool]:
+        return probe_loop._do_probe_score(self)
+
+    def _do_probe_classify(self) -> tuple[str, bool]:
+        return probe_loop._do_probe_classify(self)
     def _handle_parent_ack(self, inp: str) -> TurnResult:
         ctx = self._ctx
         if inp.strip().lower() in ("end", "stop", "finish"):
@@ -2270,3 +1655,8 @@ class SessionController:
             # send the model a literal "{{learner_register}}".
             .replace("{{learner_register}}", learner_register(self._year_level))
         )
+
+# Deferred imports: help_loop and probe_loop import FSMState (and other constants)
+# from this module, so they cannot be imported at the top of this file without a
+# cycle. They are only needed at call time inside the delegating methods above.
+from mentar.dialogue import help_loop, probe_loop  # noqa: E402

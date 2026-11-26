@@ -30,6 +30,8 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
 CONTROLLER_PATH = REPO / "src" / "mentar" / "dialogue" / "controller.py"
+HELP_LOOP_PATH = REPO / "src" / "mentar" / "dialogue" / "help_loop.py"
+PROBE_LOOP_PATH = REPO / "src" / "mentar" / "dialogue" / "probe_loop.py"
 DOC_PATH = REPO / "docs" / "SESSION_FSM.md"
 
 
@@ -75,10 +77,32 @@ def _code_edges() -> set[tuple[str, str]]:
         state_to_methods.setdefault(sn, []).extend(extra_methods)
 
     edges: set[tuple[str, str]] = set()
+    # Card 406: help/probe handlers moved to sibling modules as delegating one-liners.
+    # Parse those modules too so the AST edge walk follows the delegation.
+    split_funcs: dict[str, ast.FunctionDef] = {}
+    for pth in (HELP_LOOP_PATH, PROBE_LOOP_PATH):
+        if pth.exists():
+            split_tree = ast.parse(pth.read_text(encoding="utf-8"))
+            for n in split_tree.body:
+                if isinstance(n, ast.FunctionDef):
+                    split_funcs[n.name] = n
+
     for from_state, method_names in state_to_methods.items():
         for method_name in method_names:
             fn = methods[method_name]
-            for node in ast.walk(fn):
+            # If the method body has no FSMState assignments but IS in the split
+            # modules, follow the delegation one level.
+            body_has_state = any(
+                isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Attribute) and node.targets[0].attr == "state"
+                and isinstance(node.value, ast.Attribute)
+                and isinstance(node.value.value, ast.Name) and node.value.value.id == "FSMState"
+                for node in ast.walk(fn)
+            )
+            target_fn = fn if body_has_state else split_funcs.get(method_name)
+            if target_fn is None:
+                continue
+            for node in ast.walk(target_fn):
                 if (isinstance(node, ast.Assign) and len(node.targets) == 1
                         and isinstance(node.targets[0], ast.Attribute) and node.targets[0].attr == "state"
                         and isinstance(node.value, ast.Attribute)
