@@ -207,7 +207,12 @@ def test_a_lan_address_origin_is_accepted():
     app_mod = _app()
     # --lan sets the app's SERVER_NAME to the LAN address; Flask then uses it
     # for request.host_url. The Origin header from the tablet's browser is
-    # the SAME string, so the guard accepts it.
+    # the SAME string, so the origin guard accepts it. Turnstone 394: the
+    # Host allowlist joins in too, so the machine's LAN address must be in
+    # _LAN_ADDRESSES as well (pinned -- a test must not probe the real
+    # network).
+    app_mod._LAN_MODE = True
+    app_mod._LAN_ADDRESSES = ("192.168.1.50",)
     app_mod.app.config["SERVER_NAME"] = "192.168.1.50:8000"
     client = app_mod.app.test_client()
     client.environ_base["HTTP_ORIGIN"] = "http://192.168.1.50:8000"
