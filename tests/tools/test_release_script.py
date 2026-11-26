@@ -104,8 +104,8 @@ BOARD = """projects:
     state: active
 backlog:
   mentar:
-    - {id: 901-mentar-feature-a, title: "901 feature A", type: review, status: ready, release: v0.2.0-preview}
-    - {id: 902-mentar-fix-a, title: "902 fix A", type: fix, status: ready}
+    - {id: 901-mentar-feature-a, title: "901 release: feature A", type: review, status: ready, release: v0.2.0-preview}
+    - {id: 902-mentar-fix-a, title: "902 fix A, release: soon (with a comma)", type: fix, status: ready}
     - {id: 903-mentar-feature-b, title: "903 feature B", type: review, status: idea, release: v0.2.1-preview}
     - {id: 904-mentar-fix-only, title: "904 fix only", type: fix, status: ready, release: v0.2.2-preview}
 """
@@ -327,6 +327,7 @@ def test_unmarked_merged_fix_listed_not_refused(tmp_path):
     res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
     assert res.returncode == 0, res.stderr
     assert "902-mentar-fix-a" in (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text()
+    assert "902 fix A, release: soon (with a comma)" in (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text(), "a title with a comma was cut"
 
 def test_fix_only_without_security_patch_refused(tmp_path):
     r = make_repo(tmp_path, feature_a=False, fix_a=False, fix_only=True)  # only 904, type fix
