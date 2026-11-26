@@ -3,10 +3,10 @@ type: Mentar Status Doc
 title: "Mentar — Remainder Build Plan v2 (post-G0-validation)"
 version: living-doc
 status: "Active"
-updated: 2026-07-22
+updated: 2026-11-26
 ---
 
-# Release Wave — pilot-ready main (status as of 2026-07-22)
+# Release Wave — pilot-ready main (status as of 2026-07-22; refreshed 2026-11-26)
 
 **A1–A21 + B1 + B2 are ALL merged to `main`** (PRs #55–#74, all human-reviewed and merged by
 the maintainer). B1 (re-pointed pilot grounding to Khan Academy — see B1's row below) merged
@@ -25,9 +25,11 @@ defaults, it doesn't add to them) — fixed by adding `contents: read` alongside
 stays private; going public is a separate later step. Maintainer-only C-rows (AGPL text paste,
 token rotation, safeguarding review, consent signing) are OUT of this wave — see section C.
 
-**Next actions for whoever picks this up:** (1) review/merge PR #73 (B1) and PR #74 (README
-aside); (2) after that, this wave's local backlog is exhausted — remaining work is either
-maintainer-only (section C) or post-pilot (see `PHASE0_STATUS.md`'s backlog section).
+**Next actions for whoever picks this up:** (1) ~~review/merge PR #73 (B1) and PR #74 (README
+aside)~~ — **both merged long ago**; the entire wave (A1–A21, B1, B2, PRs #55–#74) is closed. The
+remaining work is either maintainer-only (section C) or post-pilot (see `PHASE0_STATUS.md`'s
+backlog section). Live tracker for the 2026-11-25 repo-review findings: the **Forgejo board,
+cards 392–408** (pinned install, pytest-xdist, ledger refresh, mypy, host allowlist, …).
 
 **Full plan (wave grouping, execution model, key-files map, research checkpoints) is at**
 `<local-plan-file>` **on this machine** — that path is
