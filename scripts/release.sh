@@ -140,11 +140,14 @@ DEFINING_MERGED=0
 DEFINING_IDS=""
 if [ -n "$BOARD" ]; then
   [ -f "$BOARD" ] || die "board file not found: $BOARD"
+  # The KEY is `, release: v<version>` -- preceded by a comma and shaped like a version.
+  # A card TITLE can contain the words "release: something" (card 410's own title does),
+  # and matching those as the key made the script refuse its own first release.
   # Defining cards: board lines with `release: <version>`.
   # One card per board line: capture the id, then require release: <version>
   # before the end of that card's fields (a greedy match here would run past
   # the card's closing brace into a later card's release: key).
-  DEFINING_IDS=$(grep -oE 'id: *[0-9]+-[a-z0-9-]+[},].*release: *'"$VERSION"'([^A-Za-z0-9.-]|$)' "$BOARD" | sed -E 's/^id: *//' | sed -E 's/[ ,}.].*//')
+  DEFINING_IDS=$(grep -oE 'id: *[0-9]+-[a-z0-9-]+[},].*, release: *'"$VERSION"'([^A-Za-z0-9.-]|$)' "$BOARD" | sed -E 's/^id: *//' | sed -E 's/[ ,}.].*//')
   if [ -z "$DEFINING_IDS" ]; then
     die "no board lines carry release: $VERSION — nothing defines this release"
   fi
@@ -153,11 +156,11 @@ if [ -n "$BOARD" ]; then
   for id in $DEFINING_IDS; do
     if printf '%s\n' "$CARDS" | grep -qx "$id"; then
       DEFINING_MERGED=$((DEFINING_MERGED + 1))
-      title=$(grep -oE "id: *$id[^}]*" "$BOARD" | sed -E 's/^id: *[^,]+, *//' | grep -oE 'title: *"?[^",]+' | sed -E 's/^title: *"//')
+      title=$(grep -oE "id: *$id[^}]*" "$BOARD" | sed -E 's/^id: *[^,]+, *//' | grep -oE 'title: *"[^"]*"' | sed -E 's/^title: *"//; s/"$//')
       FEATURES="${FEATURES}- ${id}${title:+ — ${title}}
 "
     else
-      title=$(grep -oE "id: *$id[^}]*" "$BOARD" | grep -oE 'title: *"?[^",]+' | sed -E 's/^title: *"//')
+      title=$(grep -oE "id: *$id[^}]*" "$BOARD" | grep -oE 'title: *"[^"]*"' | sed -E 's/^title: *"//; s/"$//')
       MISSING="${MISSING}card ${id} (${title:-untitled}) "
     fi
   done
@@ -168,7 +171,7 @@ if [ -n "$BOARD" ]; then
   for id in $(printf '%s\n' "$CARDS" | while read -r c; do [ -n "$c" ] && echo "$c"; done); do
     line=$(grep -oE "id: *$id[^}]*" "$BOARD" || true)
     if [ -n "$line" ]; then
-      other=$(printf '%s' "$line" | grep -oE 'release: *[A-Za-z0-9.-]+' | sed -E 's/^release: *//')
+      other=$(printf '%s' "$line" | grep -oE ', release: *v[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9.-]*' | head -1 | sed -E 's/^, release: *//')
       if [ -n "$other" ] && [ "$other" != "$VERSION" ]; then
         WRONG_VERSION="${WRONG_VERSION}card ${id} belongs to ${other} "
       fi
@@ -219,7 +222,7 @@ fi
       # stdin, so guard with -f and skip the lookup when there is no board.
       title=""
       if [ -n "$BOARD" ] && [ -f "$BOARD" ]; then
-        title=$(grep -oE "id: *$id[^}]*" "$BOARD" | grep -oE 'title: *"?[^",]+' | sed -E 's/^title: *"//' || true)
+        title=$(grep -oE "id: *$id[^}]*" "$BOARD" | grep -oE 'title: *"[^"]*"' | sed -E 's/^title: *"//; s/"$//' || true)
       fi
       echo "- ${id}${title:+ — ${title}}"
     done
