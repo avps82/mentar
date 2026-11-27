@@ -11,6 +11,7 @@ Deeper design decisions and build contracts behind specific workstreams. Point-i
 * [W3.3_bkt](W3.3_bkt.md) — BKT cold-start + hinted-win design.
 * [W3.5_build_vs_adopt](W3.5_build_vs_adopt.md) — Open-TutorAI build-vs-adopt verdict.
 * [W5.6_decision_prep](W5.6_decision_prep.md) — Kill-criteria decisions (distress threshold + personal runway).
+* [PHASE1_ESTIMATES](PHASE1_ESTIMATES.md) — W5.5: draft Phase 1 (OSS Local Edition) effort estimates, G2 input.
 * [W6.3_pilot_interface](W6.3_pilot_interface.md) — Pilot interface decision.
 * [W7_grounding_reader](W7_grounding_reader.md) — Grounding / ZIM-reader design & build contract.
 * [grounding_zim_reference_hermit](grounding_zim_reference_hermit.md) — Grounding reference scan (Hermit-AI + OpenZIM MCP).
