@@ -129,13 +129,31 @@ def test_unknown_subject_redirects_to_the_picker():
     assert r.status_code == 302
 
 
-def _drive_to_completion(app_mod, c, ctrl, tries=60):
+def _drive_to_completion(app_mod, c, ctrl, tries=200):
+    """Answer correctly until the session ends; True when it does.
+
+    `tries` was 60. A session ends after MENTAR_SESSION_ITEMS completed items, but how many
+    /answer posts that takes depends on which items the (random) bank serves, and 60 was
+    sometimes not enough: on 2026-11-27 this test failed "precondition: session must end"
+    in 7 of 48 local runs, and CI went red on PRs #32 and #34 (docs only, Python 3.13 only,
+    while 3.11/3.12 passed on the same commits). The cause was never captured, so on
+    failure this now RAISES with what the session was doing instead of returning False:
+    the next red CI run then carries the trace.
+    """
+    trace = []
     for _ in range(tries):
         item = getattr(ctrl._ctx, "current_item", None)
         c.post("/answer", data={"answer": str(item.answer) if item else "1/2"}, headers=H)
+        trace.append((str(ctrl._ctx.state).split(".")[-1], str(getattr(item, "prompt", "-"))[:40],
+                      str(item.answer) if item else "(no item)", ctrl._ctx.items_completed))
         if "END" in str(ctrl._ctx.state):
             return True
-    return False
+    from collections import Counter
+    rows = "\n".join(f"    {r}" for r in trace[:4] + [("...",)] + trace[-8:])
+    raise AssertionError(
+        f"session did not end in {tries} answers (items_completed={ctrl._ctx.items_completed}, "
+        f"pinned={getattr(ctrl, '_pinned_node', None)}); states "
+        f"{Counter(r[0] for r in trace).most_common(6)}\n  (state, prompt, answer sent, items_completed):\n{rows}")
 
 
 def test_rechoosing_the_same_topic_after_completion_starts_fresh():
