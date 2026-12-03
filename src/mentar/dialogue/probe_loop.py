@@ -19,16 +19,15 @@ from __future__ import annotations
 
 import logging
 
+from mentar.dialogue.fsm_state import FSMState
 from mentar.engine.bkt import P_L0, params_for
 from mentar.engine.probe_classify import ProbeClass, classify_probe
 from mentar.eval.verify_numeric import CheckResult, check
 from mentar.grounding import resolve_grounding
-from mentar.dialogue import persistence, text_cleanup
-from mentar.dialogue.fsm_state import FSMState
 
 from .controller import (
-    PROBE_DEMOTE_MASTERY,
     PRAISE_VARIANTS,
+    PROBE_DEMOTE_MASTERY,
     _is_dont_know_or_question,
     _is_help_request,
     _is_stale_mastery,

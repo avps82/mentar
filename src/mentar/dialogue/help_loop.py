@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import logging
 
+from mentar.dialogue import persistence, text_cleanup
+from mentar.dialogue.fsm_state import FSMState
 from mentar.engine.bkt import params_for  # noqa: F401  (re-export for parity; used by callers importing from here)
 from mentar.engine.explain_check import has_verified_failure, realign_algebra_blocks
 from mentar.engine.probe_classify import ProbeClass  # noqa: F401  (re-export)
@@ -31,17 +33,15 @@ from mentar.engine.visual_scaffold import (
 )
 from mentar.eval.verify_numeric import CheckResult, check
 from mentar.grounding import resolve_grounding
-from mentar.dialogue import persistence, text_cleanup
-from mentar.dialogue.fsm_state import FSMState
 
 from .controller import (
+    _DIAGRAM_HAS_NUMBER_RE,
+    _EXAMPLE_ANSWER_HEADING_RE,
     ELABORATE_CAP,
     ELABORATE_WORDS,
     HELP_MODALITIES,
     HELP_RETRY_CAP,
     RECHECK_PROMPT,
-    _DIAGRAM_HAS_NUMBER_RE,
-    _EXAMPLE_ANSWER_HEADING_RE,
     _is_dont_know_or_question,
     _is_help_request,
     _is_stop,

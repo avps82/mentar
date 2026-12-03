@@ -23,9 +23,27 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
 from pathlib import Path
 
+from mentar.dialogue import persistence
+
+# Card 406: pure-move split of this module. The per-state handler bodies for the
+# Help and probe loops live in help_loop.py / probe_loop.py as module-level
+# functions taking the controller (self -> ctrl); the class below keeps same-name
+# one-line delegating methods so _tick's dispatch and T3.7's AST conformance test
+# are untouched. Persistence and the deterministic text guards moved to
+# persistence.py / text_cleanup.py and are re-exported here so existing imports
+# (tests, web/app.py, tools) keep working.
+from mentar.dialogue.fsm_state import FSMState  # noqa: E402
+from mentar.dialogue.text_cleanup import (
+    _EXAMPLE_ANSWER_HEADING_RE,
+    _STUMP_LINE_RE,
+    _names_a_live_choice,
+    _normalise_llm_math,
+    _scrub_answer_reveal,
+    _strip_trailing_questions,
+    _trim_truncated_tail,
+)
 from mentar.engine.arithmetic_steps import (
     StepGrid,
     build_addition_steps,
@@ -45,38 +63,11 @@ from mentar.engine.arithmetic_steps import (
 )
 from mentar.engine.bkt import P_L0, bkt_update, params_for
 from mentar.engine.fringe import DEFAULT_MASTERY_THRESHOLD, is_mastered, select_next
-from mentar.engine.visual_scaffold import (
-    first_diagram,
-    first_diagram_is_reference_key,
-    load_visual_scaffold,
-)
+from mentar.engine.probe_classify import ProbeClass
+from mentar.engine.visual_scaffold import load_visual_scaffold
 from mentar.eval.verify_numeric import CheckResult, check
 from mentar.grounding import resolve_grounding
 from mentar.safety.credential_guard import redact_credentials
-
-# Card 406: pure-move split of this module. The per-state handler bodies for the
-# Help and probe loops live in help_loop.py / probe_loop.py as module-level
-# functions taking the controller (self -> ctrl); the class below keeps same-name
-# one-line delegating methods so _tick's dispatch and T3.7's AST conformance test
-# are untouched. Persistence and the deterministic text guards moved to
-# persistence.py / text_cleanup.py and are re-exported here so existing imports
-# (tests, web/app.py, tools) keep working.
-from mentar.dialogue.fsm_state import FSMState  # noqa: E402
-
-from mentar.dialogue import persistence, text_cleanup
-from mentar.dialogue.persistence import safe_store as _safe_store
-from mentar.dialogue.persistence import (
-    write_escalation_fallback as _write_escalation_fallback,
-)
-from mentar.dialogue.text_cleanup import (
-    _EXAMPLE_ANSWER_HEADING_RE,
-    _STUMP_LINE_RE,  # noqa: F401  (re-export for parity with the pre-split module)
-    _names_a_live_choice,
-    _normalise_llm_math,
-    _scrub_answer_reveal,
-    _strip_trailing_questions,
-    _trim_truncated_tail,
-)
 
 __all__ = [
     "SessionController",
