@@ -175,7 +175,7 @@ per-learner in `/settings` within those bounds: under-13 can be on or off *only 
 parent chooses off is disallowed for under-13* — per §5.2 the parent may lower, not raise,
 the independence threshold, so an under-13 learner's PIN default stays on and the *hard
 floor* is that an under-13 session is never reachable without the PIN. (Encoding detail for
-the implementer: `gate_required(learner) = (age_mode == "parent_mediated") OR
+the implementer: gate required = `(age_mode == "parent_mediated") OR
 (pin_enabled_override)`, where `pin_enabled_override` is the parent's explicit "keep a 13+
 child mediated" choice.)
 
@@ -386,7 +386,7 @@ data-dir file name, YAML record shape, whether `pin_read_review` is on or off by
    implementing card should confirm they are not so lax as to allow a determined child to
    brute a 4-digit PIN in a sitting (4 digits = 10 000 guesses; 5 per 15 min is ~1 day,
    comfortably safe) nor so tight as to lock a parent out for an unreasonable time.
-4. **Where the `gate_required(learner)` check lives.** Recommend a single helper in
+4. **Where the gate-required check lives.** Recommend a single helper in
    `web/app.py` (next to `set_lan_mode`) so every gated route calls one function — but that
    is an implementation detail, not a safety decision.
 
