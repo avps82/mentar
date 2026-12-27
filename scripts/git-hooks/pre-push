@@ -123,7 +123,7 @@ if [ -z "$stamped" ]; then
 
 Push blocked: no local gate result found.
 
-  Run the full gate first (~22 min), then push:
+  Run the full gate first, then push:
       ./scripts/release_gate.sh && git push
 
   It runs everything CI runs on a push: ruff, doc paths, the whole suite, the
