@@ -23,7 +23,9 @@ import logging
 
 from mentar.dialogue import persistence, text_cleanup
 from mentar.dialogue.fsm_state import FSMState
-from mentar.engine.bkt import params_for  # noqa: F401  (re-export for parity; used by callers importing from here)
+from mentar.engine.bkt import (
+    params_for,  # noqa: F401  (re-export for parity; used by callers importing from here)
+)
 from mentar.engine.explain_check import has_verified_failure, realign_algebra_blocks
 from mentar.engine.probe_classify import ProbeClass  # noqa: F401  (re-export)
 from mentar.engine.visual_scaffold import (
