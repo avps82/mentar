@@ -107,6 +107,10 @@ from mentar.safety.escalation import (
     Severity,
     classify,
 )
+from mentar.safety.language_gate import (
+    romanised_function_word_hits,
+    script_signal,
+)
 from mentar.safety.output_guard import NEUTRAL_REDIRECT, SEVERITY_BY_CLASS, screen_output
 
 logger = logging.getLogger(__name__)
@@ -601,6 +605,64 @@ class SessionController:
                     state=ctx.state.value, text="", done=False, escalated=True
                 )
             trigger = classify(learner_input)
+
+            # 413 (Pradeep 2026-12-06, option (a) from the 397 report): the
+            # trigger banks are English-only, so input dominated by a
+            # non-Latin script is NOT screened by classify() at all.  Fail
+            # closed: route it through the existing CRITICAL path (freeze +
+            # parent handoff) under the free-text trigger_class
+            # ``non_english_input`` — no schema migration.  Deterministic
+            # (stdlib-only language_gate, no LLM); escalation.py untouched.
+            # The handoff message stays English — known limitation (SAFETY.md).
+            script_sig = script_signal(learner_input)
+            if script_sig.dominant:
+                try:
+                    self._store.write_escalation(
+                        self._learner_id,
+                        "non_english_input",
+                        learner_input,
+                        severity="critical",
+                        session_id=self._session_id,
+                        turn_index=ctx.turn_index,
+                        session_outcome="frozen",
+                    )
+                except Exception:
+                    logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
+                    self._write_escalation_fallback("non_english_input", "critical", learner_input)
+                ctx.state = FSMState.ESCALATION_FREEZE
+                logger.warning(
+                    "escalation (non-English fail-closed): ratio=%.2f non_latin=%d total=%d",
+                    script_sig.ratio, script_sig.non_latin_letters, script_sig.total_letters,
+                )
+                return TurnResult(
+                    state=ctx.state.value,
+                    text=HANDOFF_MESSAGE_PRIMARY,
+                    done=False,
+                    escalated=True,
+                    message=HANDOFF_MESSAGE_PRIMARY,
+                )
+
+            # 413 decision item 2: romanised non-English (Hinglish, Malay)
+            # does NOT freeze — a freeze on a child typing "idk" is worse than
+            # the gap.  Log the signal for review (best-effort); the lesson
+            # continues exactly as if the gate were absent.  Known limitation
+            # until per-language trigger banks exist (SAFETY.md, post-pilot).
+            romanised_hits = romanised_function_word_hits(learner_input)
+            if romanised_hits:
+                try:
+                    self._store.write_escalation(
+                        self._learner_id,
+                        "romanised_non_english_signal",
+                        learner_input,
+                        severity="low",
+                        session_id=self._session_id,
+                        turn_index=ctx.turn_index,
+                        session_outcome="logged_only",
+                    )
+                except Exception:
+                    logger.warning("escalation: failed to persist romanised-signal row", exc_info=True)
+                logger.info("romanised non-English signal (logged, not frozen): hits=%s", romanised_hits)
+
             if trigger is not None:
                 # CONCERN accumulation: the hit count includes THIS one, so the
                 # threshold-th concern freezes on the turn it arrives.

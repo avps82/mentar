@@ -13,7 +13,7 @@ sources: >
 
 **Version:** v0.2  
 **Status:** Pilot in progress — supervised single-family pilot. W2.2 professional-review gate (handoff wording + emergency-services signposting) still open; broader rollout blocked until it closes.  
-**Last updated:** 2026-07-22  
+**Last updated:** 2026-12-06 (card 413: non-English fail-closed language gate, §1.2)  
 **Sources:** SPEC v0.3 §15–16; PHASE0.md W2.1–W2.6; `safety/age-modes.md` and `safety/guardrails.md` (prior drafts folded in)
 
 ---
@@ -70,7 +70,15 @@ The system maintains a keyword-and-classifier trigger list (detailed in Layer 3,
 
 **Design principle:** false negatives (missed distress) are the dangerous failure mode. The trigger list is biased toward sensitivity. Legitimate false positives (a child mentioning "my arm hurts" while solving a word problem) are resolved by the parent, never by the AI continuing the session silently.
 
-**Scope boundary — English only (v0.1):** every trigger regex, handoff message, and feedback string in the current implementation is English-only, while the product's stated design (per-country curriculum templates, SPEC §6) implies other languages eventually. **Loading a curriculum template in a language other than English is REFUSED until a vetted trigger bank and reviewed handoff wording exist for that language.** This is a hard scope boundary, not a soft degradation — Layer 1's whole safety case rests on the trigger list actually being able to recognise distress in the language the child is typing, and an unvetted machine-translated trigger list is not an acceptable substitute for the safeguarding-professional review this system already requires (§3.1, Appendix B). Full multi-language design (translation process, per-language review gate, locale-aware handoff wording) is deferred post-pilot; see Appendix B.
+**Scope boundary — English trigger banks, with a fail-closed language gate (v0.2.0-preview):** the 139 trigger-bank regexes (plus 2 non-bank views), handoff messages, and feedback strings are English-only (count corrected from the stale "61" by card 397's 2026-12-06 report). The product's stated design (per-country curriculum templates, SPEC §6) implies other languages eventually, and since 2026-12-06 (card 413, Pradeep decision; option (a) of the card 397 report) child input in other scripts is no longer passed through unscreened:
+
+- **Non-Latin-script input fails closed.** A deterministic, stdlib-only gate (`src/mentar/safety/language_gate.py`, evaluated beside `classify()` in the dialogue controller — `safety/escalation.py` is untouched) counts letters: input *dominated* by non-Latin letters (Devanagari, Tamil, Malayalam, Bengali, Gujarati, Gurmukhi, Oriya, Telugu, Kannada, Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan, Hebrew, Arabic, CJK, Hangul, Hiragana, Katakana, Ethiopic, Georgian) is not screened by the English banks at all, so it takes the existing CRITICAL path — freeze + §3.4 parent handoff — under a new free-text `trigger_class` `non_english_input` (no schema migration). Emoji, symbols, punctuation, digits and Latin accents are ignored by the count; a few stray Latin tokens do not dilute the signal (threshold: non-Latin ≥ 2/3 of all letters).
+- **Romanised non-English (Hinglish, Malay, ...) does NOT freeze** — a freeze on a child typing "idk" is worse than the gap — but an explicit function-word list (sentences only) logs the signal (`romanised_non_english_signal`, `logged_only`) for review.
+- **The handoff message stays English** (the child sees the same §3.4 wording an English CRITICAL trigger shows). Known limitation.
+
+**Loading a curriculum template in a language other than English remains REFUSED** until a vetted trigger bank and reviewed handoff wording exist for that language. The language gate covers *child input* only; it is not a substitute for per-language trigger banks, and an unvetted machine-translated trigger list is still not an acceptable substitute for the safeguarding-professional review this system already requires (§3.1, Appendix B). Until the per-language banks exist (option (b), Appendix B, post-pilot), a distress disclosure typed in romanised script is the known residual gap.
+
+**Pilot note (until card 412 is merged):** a freeze — including a `non_english_input` freeze — can currently be lifted by typing `RESUME` on `/parent`. Do not treat any freeze as final until 412 ships.
 
 ### 1.3 Off-Topic Redirect
 
