@@ -53,11 +53,11 @@ command -v "$RUFF" >/dev/null 2>&1 || [ -x "$RUFF" ] || fail "ruff not installed
 echo "== 2/6 doc paths"
 "$PY" src/mentar/tools/check_doc_paths.py || fail "a doc references a path not in the repo"
 
-echo "== 3/6 test suite (~22 min)"
+echo "== 3/6 test suite (parallel)"
 set +e
-# --durations: the suite takes ~22 min on this 2-core box and recorded no
-# per-test timings, so "why so long" could only be guessed at. Costs nothing.
-out=$("$PY" -m pytest tests/ -q -rs --durations=15 2>&1); rc=$?
+# -n auto: one worker per core (pytest-xdist, in the dev extras); serially the
+# suite took 13-22 min. --durations keeps the slowest tests visible.
+out=$("$PY" -m pytest tests/ -q -rs -n auto --durations=15 2>&1); rc=$?
 set -e
 # tail -45, not -25: the durations block is ~17 lines and would otherwise push
 # the -rs skip reasons out of view.
