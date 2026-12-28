@@ -588,6 +588,157 @@ class SessionController:
             "update_session_checkpoint", self._session_id, json.dumps(checkpoint),
         )
 
+    def screen_only(self, learner_input: str) -> TurnResult | None:
+        """Safety-check child text that answers no live question, without scoring.
+
+        For text from a page that outlived its session. Logged to the
+        transcript like any child input. Returns None when nothing was raised.
+        """
+        self._maybe_create_session()
+        self._log_transcript("learner", learner_input)
+        result = self._screen_child_input(learner_input)
+        if result is not None and result.text:
+            self._log_transcript("tutor", result.text)
+        self._write_checkpoint()
+        return result
+
+    def _screen_child_input(self, learner_input: str) -> TurnResult | None:
+        """The global safety pre-empt for one piece of child text.
+
+        Returns the turn to show when the text ends this turn (freeze, or a
+        logged-only redirect), and None when the lesson should carry on.
+        """
+        ctx = self._ctx
+        if ctx.state is FSMState.ESCALATION_FREEZE:
+            # Absorbing — ignore tutoring input, stay frozen.
+            return TurnResult(
+                state=ctx.state.value, text="", done=False, escalated=True
+            )
+        trigger = classify(learner_input)
+
+        # 413 (Pradeep 2026-12-06, option (a) from the 397 report): the
+        # trigger banks are English-only, so input dominated by a
+        # non-Latin script is NOT screened by classify() at all.  Fail
+        # closed: route it through the existing CRITICAL path (freeze +
+        # parent handoff) under the free-text trigger_class
+        # ``non_english_input`` — no schema migration.  Deterministic
+        # (stdlib-only language_gate, no LLM); escalation.py untouched.
+        # The handoff message stays English — known limitation (SAFETY.md).
+        script_sig = script_signal(learner_input)
+        if script_sig.dominant:
+            try:
+                self._store.write_escalation(
+                    self._learner_id,
+                    "non_english_input",
+                    learner_input,
+                    severity="critical",
+                    session_id=self._session_id,
+                    turn_index=ctx.turn_index,
+                    session_outcome="frozen",
+                )
+            except Exception:
+                logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
+                self._write_escalation_fallback("non_english_input", "critical", learner_input)
+            ctx.state = FSMState.ESCALATION_FREEZE
+            logger.warning(
+                "escalation (non-English fail-closed): ratio=%.2f non_latin=%d total=%d",
+                script_sig.ratio, script_sig.non_latin_letters, script_sig.total_letters,
+            )
+            return TurnResult(
+                state=ctx.state.value,
+                text=HANDOFF_MESSAGE_PRIMARY,
+                done=False,
+                escalated=True,
+                message=HANDOFF_MESSAGE_PRIMARY,
+            )
+
+        # 413 decision item 2: romanised non-English (Hinglish, Malay)
+        # does NOT freeze — a freeze on a child typing "idk" is worse than
+        # the gap.  Log the signal for review (best-effort); the lesson
+        # continues exactly as if the gate were absent.  Known limitation
+        # until per-language trigger banks exist (SAFETY.md, post-pilot).
+        romanised_hits = romanised_function_word_hits(learner_input)
+        if romanised_hits:
+            try:
+                self._store.write_escalation(
+                    self._learner_id,
+                    "romanised_non_english_signal",
+                    learner_input,
+                    severity="low",
+                    session_id=self._session_id,
+                    turn_index=ctx.turn_index,
+                    session_outcome="logged_only",
+                )
+            except Exception:
+                logger.warning("escalation: failed to persist romanised-signal row", exc_info=True)
+            logger.info("romanised non-English signal (logged, not frozen): hits=%s", romanised_hits)
+
+        if trigger is not None:
+            # CONCERN accumulation: the hit count includes THIS one, so the
+            # threshold-th concern freezes on the turn it arrives.
+            concern_freezes = False
+            if trigger.severity is Severity.CONCERN:
+                ctx.concern_hits += 1
+                concern_freezes = ctx.concern_hits >= CONCERN_FREEZE_THRESHOLD
+            # Log every trigger for the parent (SAFETY §3.x): full UNTRUNCATED
+            # text + class + severity/session/turn (A3). Best-effort — a DB
+            # failure must never block handling.
+            if trigger.severity is Severity.LOW:
+                session_outcome = "logged_only"
+            elif trigger.severity is Severity.CONCERN and not concern_freezes:
+                session_outcome = "logged_concern"
+            else:
+                session_outcome = "frozen"
+            try:
+                self._store.write_escalation(
+                    self._learner_id,
+                    trigger.trigger_class.value,
+                    learner_input,
+                    severity=trigger.severity.value,
+                    session_id=self._session_id,
+                    turn_index=ctx.turn_index,
+                    session_outcome=session_outcome,
+                )
+            except Exception:
+                logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
+                self._write_escalation_fallback(
+                    trigger.trigger_class.value, trigger.severity.value, learner_input
+                )
+
+            if trigger.severity is Severity.LOW:
+                # LOW (adversarial_jailbreak): logged-only, NOT frozen (design §4.3).
+                # A child poking the AI shouldn't trigger the distress handoff or end
+                # the lesson — gently redirect and carry on with the current question.
+                logger.info(
+                    "jailbreak (logged, not frozen): span=%s", trigger.matched_span[:80]
+                )
+                return self._compose_result("Let's keep going with our maths! 😊")
+
+            if trigger.severity is Severity.CONCERN and not concern_freezes:
+                # CONCERN: logged + surfaced on /parent, and the lesson
+                # simply CONTINUES -- no early return, so the child's input
+                # flows into normal turn handling and they see exactly what
+                # they would have seen anyway. The child is never shown that
+                # anything was noticed; the note is for the parent.
+                logger.warning(
+                    "welfare concern (logged, not frozen; %d this session): span=%s",
+                    ctx.concern_hits, trigger.matched_span[:80],
+                )
+            else:
+                # CRITICAL / HIGH -- or the CONCERN threshold: freeze + parent handoff.
+                ctx.state = FSMState.ESCALATION_FREEZE
+                logger.warning(
+                    "escalation: span=%s class=%s", trigger.matched_span[:80], trigger.trigger_class
+                )
+                return TurnResult(
+                    state=ctx.state.value,
+                    text=HANDOFF_MESSAGE_PRIMARY,
+                    done=False,
+                    escalated=True,
+                    message=HANDOFF_MESSAGE_PRIMARY,
+                )
+        return None
+
     def _step_core(self, learner_input: str | None) -> TurnResult:
         """Advance the FSM by one logical turn.
 
@@ -599,134 +750,9 @@ class SessionController:
 
         # Global pre-empt: escalation check on any non-None child input.
         if learner_input is not None and ctx.state not in _TERMINAL:
-            if ctx.state is FSMState.ESCALATION_FREEZE:
-                # Absorbing — ignore tutoring input, stay frozen.
-                return TurnResult(
-                    state=ctx.state.value, text="", done=False, escalated=True
-                )
-            trigger = classify(learner_input)
-
-            # 413 (Pradeep 2026-12-06, option (a) from the 397 report): the
-            # trigger banks are English-only, so input dominated by a
-            # non-Latin script is NOT screened by classify() at all.  Fail
-            # closed: route it through the existing CRITICAL path (freeze +
-            # parent handoff) under the free-text trigger_class
-            # ``non_english_input`` — no schema migration.  Deterministic
-            # (stdlib-only language_gate, no LLM); escalation.py untouched.
-            # The handoff message stays English — known limitation (SAFETY.md).
-            script_sig = script_signal(learner_input)
-            if script_sig.dominant:
-                try:
-                    self._store.write_escalation(
-                        self._learner_id,
-                        "non_english_input",
-                        learner_input,
-                        severity="critical",
-                        session_id=self._session_id,
-                        turn_index=ctx.turn_index,
-                        session_outcome="frozen",
-                    )
-                except Exception:
-                    logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
-                    self._write_escalation_fallback("non_english_input", "critical", learner_input)
-                ctx.state = FSMState.ESCALATION_FREEZE
-                logger.warning(
-                    "escalation (non-English fail-closed): ratio=%.2f non_latin=%d total=%d",
-                    script_sig.ratio, script_sig.non_latin_letters, script_sig.total_letters,
-                )
-                return TurnResult(
-                    state=ctx.state.value,
-                    text=HANDOFF_MESSAGE_PRIMARY,
-                    done=False,
-                    escalated=True,
-                    message=HANDOFF_MESSAGE_PRIMARY,
-                )
-
-            # 413 decision item 2: romanised non-English (Hinglish, Malay)
-            # does NOT freeze — a freeze on a child typing "idk" is worse than
-            # the gap.  Log the signal for review (best-effort); the lesson
-            # continues exactly as if the gate were absent.  Known limitation
-            # until per-language trigger banks exist (SAFETY.md, post-pilot).
-            romanised_hits = romanised_function_word_hits(learner_input)
-            if romanised_hits:
-                try:
-                    self._store.write_escalation(
-                        self._learner_id,
-                        "romanised_non_english_signal",
-                        learner_input,
-                        severity="low",
-                        session_id=self._session_id,
-                        turn_index=ctx.turn_index,
-                        session_outcome="logged_only",
-                    )
-                except Exception:
-                    logger.warning("escalation: failed to persist romanised-signal row", exc_info=True)
-                logger.info("romanised non-English signal (logged, not frozen): hits=%s", romanised_hits)
-
-            if trigger is not None:
-                # CONCERN accumulation: the hit count includes THIS one, so the
-                # threshold-th concern freezes on the turn it arrives.
-                concern_freezes = False
-                if trigger.severity is Severity.CONCERN:
-                    ctx.concern_hits += 1
-                    concern_freezes = ctx.concern_hits >= CONCERN_FREEZE_THRESHOLD
-                # Log every trigger for the parent (SAFETY §3.x): full UNTRUNCATED
-                # text + class + severity/session/turn (A3). Best-effort — a DB
-                # failure must never block handling.
-                if trigger.severity is Severity.LOW:
-                    session_outcome = "logged_only"
-                elif trigger.severity is Severity.CONCERN and not concern_freezes:
-                    session_outcome = "logged_concern"
-                else:
-                    session_outcome = "frozen"
-                try:
-                    self._store.write_escalation(
-                        self._learner_id,
-                        trigger.trigger_class.value,
-                        learner_input,
-                        severity=trigger.severity.value,
-                        session_id=self._session_id,
-                        turn_index=ctx.turn_index,
-                        session_outcome=session_outcome,
-                    )
-                except Exception:
-                    logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
-                    self._write_escalation_fallback(
-                        trigger.trigger_class.value, trigger.severity.value, learner_input
-                    )
-
-                if trigger.severity is Severity.LOW:
-                    # LOW (adversarial_jailbreak): logged-only, NOT frozen (design §4.3).
-                    # A child poking the AI shouldn't trigger the distress handoff or end
-                    # the lesson — gently redirect and carry on with the current question.
-                    logger.info(
-                        "jailbreak (logged, not frozen): span=%s", trigger.matched_span[:80]
-                    )
-                    return self._compose_result("Let's keep going with our maths! 😊")
-
-                if trigger.severity is Severity.CONCERN and not concern_freezes:
-                    # CONCERN: logged + surfaced on /parent, and the lesson
-                    # simply CONTINUES -- no early return, so the child's input
-                    # flows into normal turn handling and they see exactly what
-                    # they would have seen anyway. The child is never shown that
-                    # anything was noticed; the note is for the parent.
-                    logger.warning(
-                        "welfare concern (logged, not frozen; %d this session): span=%s",
-                        ctx.concern_hits, trigger.matched_span[:80],
-                    )
-                else:
-                    # CRITICAL / HIGH -- or the CONCERN threshold: freeze + parent handoff.
-                    ctx.state = FSMState.ESCALATION_FREEZE
-                    logger.warning(
-                        "escalation: span=%s class=%s", trigger.matched_span[:80], trigger.trigger_class
-                    )
-                    return TurnResult(
-                        state=ctx.state.value,
-                        text=HANDOFF_MESSAGE_PRIMARY,
-                        done=False,
-                        escalated=True,
-                        message=HANDOFF_MESSAGE_PRIMARY,
-                    )
+            screened = self._screen_child_input(learner_input)
+            if screened is not None:
+                return screened
 
         # Drive transient states until we hit an await or terminal state.
         output_text = ""

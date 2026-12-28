@@ -779,6 +779,33 @@ _done_messages: dict[str, str] = {}         # learner_uuid -> final completion t
 _last_messages: dict[str, str] = {}         # learner_uuid -> last TurnResult.message (transient prose)
 
 
+def _checkpoint_of(row) -> dict | None:
+    try:
+        cp = json.loads(row["checkpoint_state"] or "")
+    except (ValueError, TypeError):
+        return None
+    return cp if isinstance(cp, dict) else None
+
+
+def _frozen_session(store: LearnerStore, db_id: int, subject: str) -> tuple[str, dict] | None:
+    """The unacknowledged frozen session that applies to ``subject``, if any.
+
+    Looks at EVERY open session, not only the newest. A frozen topic that no
+    curriculum holds any more (pack switched off, template changed) applies to
+    whatever is opened: a freeze is never dropped because its topic moved.
+    """
+    for row in store.get_open_sessions(db_id):
+        cp = _checkpoint_of(row)
+        if not cp or not cp.get("frozen"):
+            continue
+        node_id = cp.get("current_node_id")
+        if node_id in _SUBJECT_CURRICULA[subject] or not any(
+            node_id in curriculum for curriculum in _SUBJECT_CURRICULA.values()
+        ):
+            return row["id"], cp
+    return None
+
+
 def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionController:
     # Switching subject starts a fresh session for that subject (new controller +
     # turn log + session_id). The DB store/learner is shared (skill_state is keyed
@@ -838,12 +865,14 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
             else None
         )
         resume_session_id, resume_checkpoint = None, None
+        frozen = _frozen_session(store, db_id, subject)
         open_session = store.get_open_session(db_id)
-        if open_session is not None and open_session["checkpoint_state"]:
-            try:
-                cp = json.loads(open_session["checkpoint_state"])
-            except (ValueError, TypeError):
-                cp = None
+        if frozen is not None:
+            # Ahead of everything below: neither a newer session in another
+            # subject nor a topic pin may lift a freeze.
+            resume_session_id, resume_checkpoint = frozen
+        elif open_session is not None and open_session["checkpoint_state"]:
+            cp = _checkpoint_of(open_session)
             # An explicit topic jump BEATS a resume checkpoint (2026-08-21). The
             # membership test below is what made this subtle: jumping to another
             # topic in the SAME subject leaves the previous session open
@@ -991,7 +1020,14 @@ def _require_setup():
     # (measured 2026-08-28; masked in isolation because the test's own config
     # made setup "complete").
     if request.endpoint in ("setup", "setup_save", "setup_chatgpt_login",
-                            "setup_curriculum", "static"):
+                            "setup_curriculum", "static",
+                            # The handoff screen is fixed text: it must show
+                            # whether or not a model is reachable.
+                            "frozen"):
+        return None
+    # An answer left over from before a restart is only safety-screened, which
+    # needs no model -- and the model server may not be back up yet.
+    if request.endpoint == "answer" and session.get("learner_uuid", "") not in _controllers:
         return None
     if not _setup_is_complete():
         return redirect(url_for("setup"))
@@ -1407,10 +1443,12 @@ def answer():
     hx = request.headers.get("HX-Request") == "true"
 
     learner_uuid = session.get("learner_uuid")
-    if not learner_uuid or learner_uuid not in _controllers:
+    if not learner_uuid:
         if hx:
             return "", 200, {"HX-Redirect": url_for("index")}
         return redirect(url_for("index"))
+    if learner_uuid not in _controllers:
+        return _answer_after_restart(learner_uuid, hx)
 
     ctrl = _controllers[learner_uuid]
 
@@ -1460,6 +1498,52 @@ def answer():
     if hx:
         return _render_turn_fragment(learner_uuid, ctrl)
     return redirect(url_for("learn"))
+
+
+def _answer_after_restart(learner_uuid: str, hx: bool):
+    """An answer from a page that outlived its controller (server restart).
+
+    The question it answers is gone, so it is never scored. It is still the
+    child's own words, so it goes through the safety check like any other turn.
+    """
+    subject = session.get("subject")
+    if subject not in SUBJECTS:
+        # Switched off since the page was loaded: screen it anyway.
+        subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
+
+    # Not composed by answer mode: the fresh question may want a different
+    # widget from the one the child filled in, and nothing typed may be lost.
+    typed = "/".join(
+        v for v in (request.form.get(k, "").strip()
+                    for k in ("answer", "answer_num", "answer_den")) if v
+    )
+
+    with _turn_lock(learner_uuid):
+        ctrl = _get_or_create_controller(learner_uuid, subject)
+        if ctrl.state == FSMState.SESSION_START.value:
+            opening = ctrl.step(None)
+            _log_turn(learner_uuid, "Mentar", opening.text)
+            _last_messages[learner_uuid] = opening.message
+        if typed:
+            _log_turn(learner_uuid, "Child", typed)
+            if typed.lower() in STOP_WORDS:
+                result = ctrl.step(typed)
+            else:
+                result = ctrl.screen_only(typed)
+            if result is not None and result.text:
+                _log_turn(learner_uuid, "Mentar", result.text)
+                _last_messages[learner_uuid] = result.message
+
+    if ctrl.state == FSMState.ESCALATION_FREEZE.value:
+        target = url_for("frozen")
+    elif ctrl.is_terminal:
+        _done_messages.setdefault(learner_uuid, _last_messages.get(learner_uuid) or "Session ended.")
+        target = url_for("done")
+    else:
+        target = url_for("learn")
+    if hx:
+        return "", 200, {"HX-Redirect": target}
+    return redirect(target)
 
 
 @app.route("/done")
