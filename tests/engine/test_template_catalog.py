@@ -36,6 +36,39 @@ _EXPECTED = {
     "curriculum/templates/_pilot/science.md": {
         "key": "science", "label": "Science", "item_source": "science",
     },
+    # NAPLAN-style practice (2026-12): a `section: naplan` pack, own group in the picker.
+    "curriculum/templates/AU_NAPLAN/year3_numeracy.md": {
+        "key": "au_naplan_year3_numeracy", "label": "NAPLAN practice: Numeracy — Year 3",
+        "item_source": "naplan_y3_numeracy",
+    },
+    "curriculum/templates/AU_NAPLAN/year3_conventions.md": {
+        "key": "au_naplan_year3_conventions", "label": "NAPLAN practice: Conventions of language — Year 3",
+        "item_source": "naplan_y3_conventions",
+    },
+    "curriculum/templates/AU_NAPLAN/year5_numeracy.md": {
+        "key": "au_naplan_year5_numeracy", "label": "NAPLAN practice: Numeracy — Year 5",
+        "item_source": "naplan_y5_numeracy",
+    },
+    "curriculum/templates/AU_NAPLAN/year5_conventions.md": {
+        "key": "au_naplan_year5_conventions", "label": "NAPLAN practice: Conventions of language — Year 5",
+        "item_source": "naplan_y5_conventions",
+    },
+    "curriculum/templates/AU_NAPLAN/year7_numeracy.md": {
+        "key": "au_naplan_year7_numeracy", "label": "NAPLAN practice: Numeracy — Year 7",
+        "item_source": "naplan_y7_numeracy",
+    },
+    "curriculum/templates/AU_NAPLAN/year7_conventions.md": {
+        "key": "au_naplan_year7_conventions", "label": "NAPLAN practice: Conventions of language — Year 7",
+        "item_source": "naplan_y7_conventions",
+    },
+    "curriculum/templates/AU_NAPLAN/year9_numeracy.md": {
+        "key": "au_naplan_year9_numeracy", "label": "NAPLAN practice: Numeracy — Year 9",
+        "item_source": "naplan_y9_numeracy",
+    },
+    "curriculum/templates/AU_NAPLAN/year9_conventions.md": {
+        "key": "au_naplan_year9_conventions", "label": "NAPLAN practice: Conventions of language — Year 9",
+        "item_source": "naplan_y9_conventions",
+    },
     "curriculum/templates/AU_ACARA/year3_maths.md": {
         "key": "au_acara_year3_maths", "label": "Maths — Year 3", "item_source": "au_year3",
     },

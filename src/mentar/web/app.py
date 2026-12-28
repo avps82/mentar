@@ -318,7 +318,14 @@ def _scan_enabled_templates() -> None:
                 "engine/item_sources.py or fix the template's item_source: field."
             )
         _source = _ITEM_SOURCE_REGISTRY[_source_name]
+        if _meta["section"] is not None and _meta["section"] not in KNOWN_SECTIONS:
+            raise RuntimeError(
+                f"template {_path} names section={_meta['section']!r}, which is not in "
+                f"KNOWN_SECTIONS ({sorted(KNOWN_SECTIONS)}) — add it in web/app.py or fix the template."
+            )
         SUBJECTS[_key] = {
+            "section": _meta["section"],
+            "naplan_domain": _meta["naplan_domain"],
             "label": _meta["label"] or _key,
             "icon": _meta["icon"] or "",
             "description": _meta["description"] or "",
@@ -400,12 +407,36 @@ def country_name(code: str | None) -> str:
 app.jinja_env.globals["country_name"] = country_name
 
 
+# Optional template `section:` values -> the group name shown in the child picker.
+# A sectioned pack leaves the plain "Year N" groups and forms its own group, so a
+# timed-test style section (NAPLAN practice) reads as a separate thing.
+KNOWN_SECTIONS: dict[str, str] = {"naplan": "NAPLAN practice"}
+# Order of packs inside a section group, from the template's `naplan_domain:` key.
+_SECTION_DOMAIN_ORDER = {"numeracy": 0, "conventions": 1, "reading": 2, "writing": 3}
+# Shown under a section group's heading in the child picker (subjects.html).
+SECTION_NOTES: dict[str, str] = {
+    "naplan": ("Practice in the style of Australia's NAPLAN tests. Written by Mentar. "
+               "Not official NAPLAN material, and not affiliated with or endorsed by ACARA."),
+}
+# The target icon marks exams/tests (maintainer request 2026-12-29).
+SECTION_ICONS: dict[str, str] = {"naplan": "\U0001F3AF"}
+app.jinja_env.globals["section_note_for"] = lambda label: next(
+    (SECTION_NOTES[k] for k, v in KNOWN_SECTIONS.items() if label.startswith(v)), "")
+app.jinja_env.globals["section_icon_for"] = lambda label: next(
+    (SECTION_ICONS.get(k, "") for k, v in KNOWN_SECTIONS.items() if label.startswith(v)), "")
+
+
 def _subject_groups() -> list[tuple[str, list[str]]]:
     """R3.1: Year > Subject grouping for the picker/progress switcher (R3.2) —
     computed from the scan, not hand-maintained. Real years sort ascending;
     "pilot" (no fixed year level) sorts last as a "Try-out topics" group."""
     by_year: dict[str, list[str]] = {}
+    # A pack with a `section:` forms its own group instead of joining its year's.
+    by_section: dict[str, list[str]] = {}
     for key, cfg in SUBJECTS.items():
+        if cfg.get("section"):
+            by_section.setdefault(cfg["section"], []).append(key)
+            continue
         by_year.setdefault(cfg["year_level"] or "pilot", []).append(key)
 
     def _sort_key(year: str) -> tuple[int, str, int]:
@@ -427,7 +458,20 @@ def _subject_groups() -> list[tuple[str, list[str]]]:
             f"{year} ({country_name(country)})" if country else year
         )
         groups.append((label, keys))
-    return groups
+    # Section groups come after the numbered years and BEFORE "Try-out topics" (the
+    # last group), in KNOWN_SECTIONS order; inside one: grade, then domain.
+    tryout = [g for g in groups if g[0] == "Try-out topics"]
+    groups = [g for g in groups if g[0] != "Try-out topics"]
+    for section in KNOWN_SECTIONS:
+        keys = by_section.get(section)
+        if not keys:
+            continue
+        keys.sort(key=lambda k: (_grade_sort_key(SUBJECTS[k]["year_level"]),
+                                 _SECTION_DOMAIN_ORDER.get(SUBJECTS[k].get("naplan_domain") or "", 9), k))
+        country = next((SUBJECTS[k]["country"] for k in keys if SUBJECTS[k]["country"]), None)
+        label = KNOWN_SECTIONS[section] + (f" ({country_name(country)})" if country else "")
+        groups.append((label, keys))
+    return groups + tryout
 
 
 SUBJECT_GROUPS: list[tuple[str, list[str]]] = []
@@ -1170,19 +1214,26 @@ def setup_curriculum():
     already change, so getting it wrong costs nothing. Never a gate.
     """
     choices = _pack_choices()
+    section_years = sorted({f"{p['country'] or 'General'}|{p['year_level']}"
+                            for p in _all_packs_with_state() if p["section"]})
     if request.method == "GET":
-        return render_template("setup_curriculum.html", choices=choices, result=None)
+        return render_template("setup_curriculum.html", choices=choices, result=None,
+                               section_years=section_years)
 
     country = request.form.get("country", "").strip()
     year = request.form.get("year_level", "").strip()
     if not country or not year:
-        return render_template("setup_curriculum.html", choices=choices,
+        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
                                result={"ok": False,
                                        "error": "Pick a country and a year to continue."})
+    # A timed-test section (NAPLAN practice) is the parent's explicit choice, so the
+    # bulk "turn on this year" leaves section packs off unless the box is ticked.
+    with_sections = request.form.get("add_sections") == "1"
     picked = [p["key"] for p in _all_packs_with_state()
-              if (p["country"] or "General") == country and p["year_level"] == year]
+              if (p["country"] or "General") == country and p["year_level"] == year
+              and (with_sections or not p["section"])]
     if not picked:
-        return render_template("setup_curriculum.html", choices=choices,
+        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
                                result={"ok": False,
                                        "error": f"No packs found for {country_name(country)} {year}."})
     # ADD to what is on; never silently switch off the pilot/practice packs a
@@ -1191,7 +1242,7 @@ def setup_curriculum():
         _ENABLED_PACKS.add(key)
     ok, err = _apply_pack_change()
     if not ok:
-        return render_template("setup_curriculum.html", choices=choices,
+        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
                                result={"ok": False, "error": err})
     app.logger.info("first-run curriculum picker enabled %d pack(s) for %s %s",
                     len(picked), country, year)
@@ -1874,6 +1925,7 @@ def _all_packs_with_state() -> list[dict]:
             "country": meta["country"],
             "year_level": meta["year_level"],
             "subject": meta["subject"] or "",
+            "section": meta["section"],
             "enabled": key in _ENABLED_PACKS,
         })
     out.sort(key=lambda p: (p["country"] or "", _grade_sort_key(p["year_level"]), p["subject"], p["key"]))

@@ -71,6 +71,7 @@ from mentar.engine.generic_items import GENERIC_ITEM_SOURCES
 from mentar.engine.generic_science_items import GENERIC_SCIENCE_ITEM_SOURCES
 from mentar.engine.in_generic_items import IN_GENERIC_MATHS_GENERATORS
 from mentar.engine.itemgen import ARITHMETIC_GENERATORS, DEFAULT_GENERATORS
+from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES
 from mentar.engine.practice_items import ENGLISH_PRACTICE_GENERATORS, MATHS_PRACTICE_GENERATORS
 from mentar.engine.science_items import (
     AU_SCIENCE_YEAR3_GENERATORS,
@@ -158,6 +159,11 @@ def build_registry(pilot_itembank_path: Path) -> dict[str, dict]:
         **{
             name: {"generators": gens, "itembank": None}
             for name, gens in GENERIC_ITEM_SOURCES.items()
+        },
+        # NAPLAN practice (2026-12): re-keyed + new generators, see engine/naplan_items.py.
+        **{
+            name: {"generators": gens, "itembank": None}
+            for name, gens in NAPLAN_ITEM_SOURCES.items()
         },
         # Generic English packs — same reuse discipline, mirrored from AU English
         # generators (engine/generic_english_items.py) instead of AU maths.

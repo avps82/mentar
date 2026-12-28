@@ -115,6 +115,24 @@ authoring any new country/authority's templates (R14/R15):
 
 ---
 
+## 2c. NAPLAN practice (Australia) — original items, framework used for topic alignment only
+
+`curriculum/templates/AU_NAPLAN/` and `src/mentar/engine/naplan_items.py` hold Mentar-authored
+practice **in the style of** Australia's NAPLAN tests (Years 3, 5, 7, 9).
+
+| What | Status |
+|------|--------|
+| NAPLAN test questions, answers, and reading-magazine text/images | **Owned by ACARA** (some third-party material licensed to ACARA). **Not used, not copied, not paraphrased.** No item, passage, word list or answer here comes from the public demonstration site or past papers. |
+| NAPLAN Assessment Framework (PDF) | CC BY 4.0 per ACARA; read only to choose which topics/strands belong at each year. Credit: ACARA. No framework text is reproduced. |
+| nap.edu.au web pages | Facts about the test's structure (domains, years, formats) were read; page text is not reproduced. Page licence NOT verified — treat as facts only. |
+| Spelling words and sentences | Original: ordinary English words (not a copied list) with Mentar-written misspellings and sentences. |
+| Name "NAPLAN" | Used descriptively to say what the practice is in the style of. UI wording: "NAPLAN practice", with "Not official NAPLAN material, and not affiliated with or endorsed by ACARA." **Trademark/descriptive-use position is unverified — confirm before any public release.** |
+
+Guard: `tests/fixtures/naplan_no_copy_list.txt` + `tests/engine/test_naplan_items.py` (a tripwire:
+if an item is ever found to match a real test question, add the fragment and it cannot return).
+Sources read 2026-12-29: nap.edu.au "What's in the tests", "Tailored tests"; VCAA/QCAA 2026 handbooks.
+Full plan: kept in the maintainer's handoff repo (NAPLAN plan, 2026-12-29), not in this repo.
+
 ## 3. Hosted-tier / out-of-scope conflicts (logged, NOT resolved here)
 
 | Source | Licence | Conflict | Disposition |
@@ -140,6 +158,7 @@ Khan content format/integration (ZIM vs Kolibri) is a separate open item — SPE
 
 | Date | Change |
 |------|--------|
+| 2026-12-29 | v0.9 — new §2c: NAPLAN practice (AU_NAPLAN). Original items only; ACARA owns the real test questions; framework used for topic alignment; descriptive-use of the name unverified. |
 | 2026-08-11 | v0.8 — §2b: **US decided (maintainer): `US_GENERIC`**, not a code-referencing US_COMMONCORE pack — OSS-release safety (purpose clause + trademark stay out of a public AGPL repo). Same generic pattern as IN_GENERIC/SG_GENERIC. Also this date: Singapore MOE row added (all rights reserved → SG_GENERIC). |
 | 2026-07-19 | v0.7 — R-MC: `curriculum/templates/AU/` renamed to `AU_ACARA/` (MULTI_COUNTRY.md's ratified `country_authority` directory convention, done now while zero external users exist); §2b's ACARA row path updated. New §2c: the licence-onboarding checklist from MULTI_COUNTRY.md §3, to run before any R14/R15 template is authored. |
 | 2026-07-16 | v0.6 — §2b: US Common Core (NGA/CCSSO) logged as a candidate for a future US pack. NOT clean CC BY like ACARA — a "in support of the Initiative" purpose clause + "Common Core" trademark make a branded/aligned pack a maintainer judgement call, not an auto-clear. Code-referencing (CCSS codes as identifiers, Mentar-authored text) is the ACARA-cleared pattern but still needs a considered read of those two catches. Deliberately NOT actioned autonomously; flagged with facts ready for the maintainer to decide. |

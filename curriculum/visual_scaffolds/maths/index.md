@@ -117,6 +117,12 @@ Visual scaffold hints for mathematics topics.
 * [j_range](j_range.md) — Visual scaffold for range of a data set
 * [j_compare_means](j_compare_means.md) — Visual scaffold for comparing two data sets
 
+* [naplan_elapsed_time](naplan_elapsed_time.md) — Elapsed time and 24-hour time (NAPLAN practice)
+* [naplan_tables_graphs](naplan_tables_graphs.md) — Reading values from a column graph or table (NAPLAN practice)
+* [naplan_units](naplan_units.md) — Converting metric units (NAPLAN practice)
+* [naplan_ratio](naplan_ratio.md) — Ratios and rates (NAPLAN practice)
+* [naplan_index_laws](naplan_index_laws.md) — Index laws (NAPLAN practice)
+
 <!-- One topic per file: visual_scaffold.first_diagram() shows a scaffold's
      FIRST fenced block to a child, so a file holding two topics hands the
      second one the wrong picture. Keep topic_keywords distinctive too --
