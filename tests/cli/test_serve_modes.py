@@ -39,6 +39,7 @@ def _run(args, with_waitress=True):
     fake_app = types.SimpleNamespace(run=lambda **kw: calls.append(("flask", kw)))
     fake_web = types.ModuleType("mentar.web.app")
     fake_web.app = fake_app
+    fake_web.prepare_database = lambda: None
     # --lan tells the app which pages may leave this computer; capture that too,
     # so the test proves the CLI actually arms the guard rather than only printing
     # a reassuring line about it.

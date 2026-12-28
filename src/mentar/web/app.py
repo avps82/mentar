@@ -809,6 +809,11 @@ def _shared_store() -> LearnerStore:
     return _shared_stores[path]
 
 
+def prepare_database() -> None:
+    """Upgrade or refuse the database before any page is served."""
+    LearnerStore(DB_PATH).close()
+
+
 def _db_learner_id(learner_uuid: str) -> int | None:
     """This browser's learner row, without creating one."""
     if learner_uuid in _db_learner_ids:
