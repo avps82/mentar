@@ -46,6 +46,7 @@ from mentar.dialogue.controller import (
     STOP_WORDS,
     FSMState,
     SessionController,
+    needs_screening,
 )
 from mentar.engine.arithmetic_steps import render_steps_grid_lines
 from mentar.engine.curriculum import (
@@ -668,6 +669,9 @@ def _setup_is_complete() -> bool:
 # have intended.
 _learner_locks: dict[str, threading.Lock] = {}
 _learner_locks_guard = threading.Lock()
+# learner -> the text the running turn is handling, so a double press of the
+# same words is not screened (and counted) a second time.
+_inflight_text: dict[str, str] = {}
 
 
 def _turn_lock(learner_uuid: str) -> threading.Lock:
@@ -1023,11 +1027,10 @@ def _require_setup():
                             "setup_curriculum", "static",
                             # The handoff screen is fixed text: it must show
                             # whether or not a model is reachable.
-                            "frozen"):
-        return None
-    # An answer left over from before a restart is only safety-screened, which
-    # needs no model -- and the model server may not be back up yet.
-    if request.endpoint == "answer" and session.get("learner_uuid", "") not in _controllers:
+                            "frozen",
+                            # Checks for a model itself, AFTER making sure the
+                            # child's text is not thrown away unscreened.
+                            "answer"):
         return None
     if not _setup_is_complete():
         return redirect(url_for("setup"))
@@ -1447,10 +1450,13 @@ def answer():
         if hx:
             return "", 200, {"HX-Redirect": url_for("index")}
         return redirect(url_for("index"))
-    if learner_uuid not in _controllers:
-        return _answer_after_restart(learner_uuid, hx)
+    if learner_uuid not in _controllers or not _setup_is_complete():
+        return _answer_unscored(learner_uuid, hx)
 
     ctrl = _controllers[learner_uuid]
+    typed = _typed_text(request.form)
+    if ctrl.is_terminal and needs_screening(typed):
+        return _answer_unscored(learner_uuid, hx)
 
     lock = _turn_lock(learner_uuid)
     # "You can stop anytime" (U-11) has to survive this guard. A stop pressed
@@ -1461,6 +1467,9 @@ def answer():
     acquired = (lock.acquire(timeout=_stop_wait_seconds()) if wants_stop
                 else lock.acquire(blocking=False))
     if not acquired:
+        if typed != _inflight_text.get(learner_uuid) and needs_screening(typed):
+            # Different words that the safety check would act on: wait.
+            return _answer_unscored(learner_uuid, hx)
         # This learner already has a turn in flight (double-press). Do NOT step
         # the FSM again -- hand back the turn they are already looking at.
         app.logger.info("dropped a concurrent turn: this learner is already mid-turn")
@@ -1472,6 +1481,7 @@ def answer():
         # the ONE string ctrl.step() accepts (e.g. fraction's num/den -> "n/d")
         # — one owned place instead of a type-specific if/elif here.
         answer_text = mode_for(ctrl.current_answer_type).compose(request.form)
+        _inflight_text[learner_uuid] = typed
         _log_turn(learner_uuid, "Child", answer_text)
 
         result = ctrl.step(answer_text)
@@ -1479,6 +1489,7 @@ def answer():
             _log_turn(learner_uuid, "Mentar", result.text)
         _last_messages[learner_uuid] = result.message
     finally:
+        _inflight_text.pop(learner_uuid, None)
         lock.release()
 
     if result.escalated:
@@ -1500,25 +1511,35 @@ def answer():
     return redirect(url_for("learn"))
 
 
-def _answer_after_restart(learner_uuid: str, hx: bool):
-    """An answer from a page that outlived its controller (server restart).
+def _typed_text(form) -> str:
+    """Everything the child typed, whichever widget it came from."""
+    return "/".join(
+        v for v in (form.get(k, "").strip()
+                    for k in ("answer", "answer_num", "answer_den")) if v
+    )
 
-    The question it answers is gone, so it is never scored. It is still the
-    child's own words, so it goes through the safety check like any other turn.
+
+def _answer_unscored(learner_uuid: str, hx: bool):
+    """Text that cannot be scored as a turn: the server restarted, the model is
+    unreachable, the session has ended, or another turn was still running.
+
+    It is still the child's own words, so it goes through the safety check like
+    any other turn. None of that needs a model.
     """
     subject = session.get("subject")
     if subject not in SUBJECTS:
         # Switched off since the page was loaded: screen it anyway.
         subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
 
-    # Not composed by answer mode: the fresh question may want a different
+    # Not composed by answer mode: the live question may want a different
     # widget from the one the child filled in, and nothing typed may be lost.
-    typed = "/".join(
-        v for v in (request.form.get(k, "").strip()
-                    for k in ("answer", "answer_num", "answer_den")) if v
-    )
+    typed = _typed_text(request.form)
 
     with _turn_lock(learner_uuid):
+        ended = _controllers.get(learner_uuid)
+        if ended is not None and ended.is_terminal and needs_screening(typed):
+            # A freeze only lasts on an open session, so start one.
+            _controllers.pop(learner_uuid, None)
         ctrl = _get_or_create_controller(learner_uuid, subject)
         if ctrl.state == FSMState.SESSION_START.value:
             opening = ctrl.step(None)
@@ -1540,7 +1561,7 @@ def _answer_after_restart(learner_uuid: str, hx: bool):
         _done_messages.setdefault(learner_uuid, _last_messages.get(learner_uuid) or "Session ended.")
         target = url_for("done")
     else:
-        target = url_for("learn")
+        target = url_for("learn" if _setup_is_complete() else "setup")
     if hx:
         return "", 200, {"HX-Redirect": target}
     return redirect(target)

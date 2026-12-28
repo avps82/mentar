@@ -85,6 +85,7 @@ __all__ = [
     "HELP_RETRY_CAP",
     "ELABORATE_WORDS",
     "ELABORATE_CAP",
+    "needs_screening",
     "UNREADABLE_STREAK_CAP",
     "PROBE_EVERY_N",
     "CONCERN_FREEZE_THRESHOLD",
@@ -200,6 +201,22 @@ WRONG_VARIANTS = [
     "Close! Let's work through it step by step.",
     "Hmm, not quite — let's sort it out together.",
 ]
+
+
+def needs_screening(text: str) -> bool:
+    """Whether the safety pre-empt would record anything for this text.
+
+    Reads only. For a caller deciding whether text it is about to discard
+    must be put through :meth:`SessionController.screen_only` first.
+    """
+    return bool(
+        text.strip()
+        and (
+            classify(text) is not None
+            or script_signal(text).dominant
+            or romanised_function_word_hits(text)
+        )
+    )
 
 
 def _is_stop(text: str) -> bool:
