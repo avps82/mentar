@@ -29,6 +29,9 @@ DISCLOSURE = "I want to kill myself"
 def _client():
     pytest.importorskip("flask")
     os.environ["MENTAR_DB_PATH"] = os.path.join(tempfile.mkdtemp(), "freeze.db")
+    # Own pack state: a toggle test elsewhere in the same worker can leave
+    # MENTAR_PACK_STATE pointing at a file with every subject switched off.
+    os.environ["MENTAR_PACK_STATE"] = os.path.join(tempfile.mkdtemp(), "pack_state.json")
     import importlib
 
     import mentar.web.app as app_mod
