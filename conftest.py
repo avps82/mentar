@@ -10,6 +10,8 @@ import os
 import sys
 import tempfile
 
+import pytest
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 for p in [os.path.join(ROOT, "src"), os.path.join(ROOT, ".vendor"), *glob.glob(os.path.join(ROOT, ".vendor*"))]:
@@ -35,3 +37,12 @@ for p in [os.path.join(ROOT, "src"), os.path.join(ROOT, ".vendor"), *glob.glob(o
 _PACK_STATE_SCRATCH = os.path.join(
     tempfile.mkdtemp(prefix="mentar-pack-state-"), "pack_state.json")
 os.environ.setdefault("MENTAR_PACK_STATE", _PACK_STATE_SCRATCH)
+
+
+@pytest.fixture(autouse=True)
+def _pack_state_does_not_leak():
+    """A curriculum toggle test points MENTAR_PACK_STATE at its own file and can
+    leave every subject switched off. Put the variable back afterwards, or the
+    next test in the same worker finds no subjects and fails at random."""
+    yield
+    os.environ["MENTAR_PACK_STATE"] = _PACK_STATE_SCRATCH
