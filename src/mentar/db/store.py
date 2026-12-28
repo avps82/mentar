@@ -20,8 +20,10 @@ Design notes:
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
+from datetime import UTC, datetime
 from pathlib import Path
 
 from mentar.engine.bkt import BktParams
@@ -78,6 +80,15 @@ _MIGRATIONS: dict[int, list[str]] = {
         "ALTER TABLE escalation_log_v5 RENAME TO escalation_log;",
     ],
 }
+
+
+def checkpoint_of(row) -> dict:
+    """A session row's checkpoint, or {} when it has none that can be read."""
+    try:
+        cp = json.loads(row["checkpoint_state"] or "")
+    except (ValueError, TypeError):
+        return {}
+    return cp if isinstance(cp, dict) else {}
 
 
 class LearnerStore:
@@ -137,8 +148,20 @@ class LearnerStore:
     # ── Schema management ────────────────────────────────────────────────────
 
     def _apply_schema_if_needed(self) -> None:
-        """Apply schema.sql if the DB is uninitialised (user_version == 0)."""
+        """Create a new database, or upgrade an old one.
+
+        A database from a NEWER Mentar is refused untouched: older code would
+        ignore whatever the newer version recorded. An upgrade is backed up
+        first and runs in one transaction.
+        """
         version = self._user_version()
+        if version > _EXPECTED_VERSION:
+            raise RuntimeError(
+                f"Database {self._path} is schema version {version}, newer than this "
+                f"Mentar understands ({_EXPECTED_VERSION}). Nothing was changed. Run the "
+                "newer Mentar, or restore the .bak copy next to the database (anything "
+                "recorded since that copy will be lost)."
+            )
         if version == 0:
             ddl = _SCHEMA_PATH.read_text(encoding="utf-8")
             self._conn.executescript(ddl)
@@ -149,18 +172,47 @@ class LearnerStore:
             # _MIGRATIONS) is a genuinely stale DB we don't know how to upgrade —
             # that stays a loud RuntimeError (T3.6(d): no silent corruption).
             for v in range(version, _EXPECTED_VERSION):
-                statements = _MIGRATIONS.get(v)
-                if statements is None:
+                if _MIGRATIONS.get(v) is None:
                     raise RuntimeError(
                         f"Database schema version {version} is older than expected "
                         f"{_EXPECTED_VERSION} and has no migration path from v{v}. "
                         "Run the migration script."
                     )
-                for stmt in statements:
-                    self._conn.execute(stmt)
-            self._conn.execute(f"PRAGMA user_version = {_EXPECTED_VERSION};")
-            self._conn.commit()
+            self._backup(version)
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                # Another process may have upgraded while this one waited.
+                for v in range(self._user_version(), _EXPECTED_VERSION):
+                    for stmt in _MIGRATIONS[v]:
+                        self._conn.execute(stmt)
+                self._conn.execute(f"PRAGMA user_version = {_EXPECTED_VERSION};")
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
         # version == _EXPECTED_VERSION: nothing to do.
+
+    def _backup(self, version: int) -> None:
+        """Copy the database before an upgrade, keeping only the latest copy.
+
+        SQLite's backup function is safe while the write-ahead log is in use.
+        Raising here stops the upgrade.
+        """
+        stamp = datetime.now(UTC).strftime("%Y%m%d")
+        target = self._path.with_name(f"{self._path.name}.v{version}-{stamp}.bak")
+        partial = target.with_name(target.name + ".partial")
+        partial.unlink(missing_ok=True)
+        copy = sqlite3.connect(str(partial))
+        try:
+            self._conn.backup(copy)
+            if copy.execute("PRAGMA quick_check;").fetchone()[0] != "ok":
+                raise RuntimeError(f"Backup of {self._path} failed its check; not upgrading.")
+        finally:
+            copy.close()
+        partial.replace(target)
+        for old in self._path.parent.glob(f"{self._path.name}.v*.bak"):
+            if old != target:
+                old.unlink()
 
     def _user_version(self) -> int:
         row = self._conn.execute("PRAGMA user_version;").fetchone()
@@ -271,7 +323,7 @@ class LearnerStore:
             """
             SELECT * FROM session
              WHERE learner_id = ? AND ended_at IS NULL
-             ORDER BY started_at DESC;
+             ORDER BY started_at DESC, rowid DESC;
             """,
             (learner_id,),
         ).fetchall()
@@ -284,13 +336,17 @@ class LearnerStore:
             """
             SELECT * FROM session
              WHERE learner_id = ? AND ended_at IS NULL
-             ORDER BY started_at DESC LIMIT 1;
+             ORDER BY started_at DESC, rowid DESC LIMIT 1;
             """,
             (learner_id,),
         ).fetchone()
 
     def end_session(self, learner_id: int, session_id: str, ended_reason: str) -> None:
         """Mark a session as ended."""
+        self._end_uncommitted(learner_id, session_id, ended_reason)
+        self._conn.commit()
+
+    def _end_uncommitted(self, learner_id: int, session_id: str, ended_reason: str) -> None:
         self._conn.execute(
             """
             UPDATE session
@@ -300,7 +356,6 @@ class LearnerStore:
             """,
             (ended_reason, session_id, learner_id),
         )
-        self._conn.commit()
 
     def get_session(self, learner_id: int, session_id: str) -> sqlite3.Row | None:
         """Return a session row, scoped to the given learner."""
@@ -564,6 +619,122 @@ class LearnerStore:
              WHERE id = ?;
             """,
             (esc_id,),
+        )
+        self._conn.commit()
+
+    # ── The freeze, read from the database ───────────────────────────────────
+
+    def open_freeze_alerts(self, learner_id: int) -> list[sqlite3.Row]:
+        """Alerts that froze a lesson and that no parent has acknowledged.
+
+        Alerts kept only for information (logged_only, logged_concern,
+        output_blocked) never freeze."""
+        return self._conn.execute(
+            """
+            SELECT * FROM escalation_log
+             WHERE learner_id = ? AND session_outcome = 'frozen' AND parent_ack_at IS NULL
+             ORDER BY id;
+            """,
+            (learner_id,),
+        ).fetchall()
+
+    def frozen_sessions(self, learner_id: int) -> list[sqlite3.Row]:
+        """Open sessions whose checkpoint says frozen, newest first."""
+        return [
+            row for row in self.get_open_sessions(learner_id)
+            if checkpoint_of(row).get("frozen")
+        ]
+
+    def learner_overview(self) -> list[dict]:
+        """Every learner, frozen ones first: what the parent picks from."""
+        out = []
+        for row in self._conn.execute("SELECT id, name FROM learner_profile ORDER BY id;"):
+            last = self._conn.execute(
+                "SELECT started_at, checkpoint_state FROM session WHERE learner_id = ? "
+                "ORDER BY started_at DESC, rowid DESC LIMIT 1;",
+                (row["id"],),
+            ).fetchone()
+            out.append({
+                "id": row["id"],
+                "name": row["name"],
+                "last_active": last["started_at"] if last else None,
+                "node_id": checkpoint_of(last).get("current_node_id") if last else None,
+                "paused": bool(
+                    self.open_freeze_alerts(row["id"]) or self.frozen_sessions(row["id"])
+                ),
+            })
+        out.sort(key=lambda r: (not r["paused"], r["id"]))
+        return out
+
+    def release_freeze(
+        self, learner_id: int, alert_ids: list[int], session_ids: list[str], action: str,
+    ) -> bool:
+        """A parent releases a freeze: ``resume`` or ``end``. One transaction.
+
+        Only the alerts and sessions the parent was shown are touched. Returns
+        False, leaving every session frozen, if there is a freeze not in them.
+        """
+        outcome = "ended_by_parent" if action == "end" else "resumed"
+        conn = self._conn
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            listed = [a for a in self.open_freeze_alerts(learner_id) if a["id"] in alert_ids]
+            for alert in listed:
+                conn.execute(
+                    "UPDATE escalation_log SET parent_ack_at = "
+                    "strftime('%Y-%m-%dT%H:%M:%SZ', 'now'), session_outcome = ? WHERE id = ?;",
+                    (outcome, alert["id"]),
+                )
+            frozen = {r["id"] for r in self.frozen_sessions(learner_id)}
+            unlisted = self.open_freeze_alerts(learner_id) or frozen - set(session_ids)
+            if not unlisted:
+                theirs = frozen | {a["session_id"] for a in listed}
+                self._close_freeze(learner_id, theirs & set(session_ids), action)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        return not unlisted
+
+    def _close_freeze(self, learner_id: int, session_ids: set[str], action: str) -> None:
+        """Inside release_freeze's transaction: the newest of these sessions is
+        resumed or ended, any older one is closed as superseded."""
+        rows = [r for r in self.get_open_sessions(learner_id) if r["id"] in session_ids]
+        if not rows:
+            return
+        target, older = rows[0], rows[1:]
+        for row in older:
+            self._end_uncommitted(learner_id, row["id"], "superseded_freeze")
+        if action == "end":
+            self._end_uncommitted(learner_id, target["id"], "ended_by_parent")
+        else:
+            checkpoint = checkpoint_of(target)
+            checkpoint["frozen"] = False
+            # Lets this session be found again when its subject is next opened.
+            checkpoint["released"] = True
+            self._conn.execute(
+                "UPDATE session SET checkpoint_state = ? WHERE id = ? AND learner_id = ?;",
+                (json.dumps(checkpoint), target["id"], learner_id),
+            )
+        self._note_release(learner_id, target["id"], action)
+
+    def _note_release(self, learner_id: int, session_id: str, action: str) -> None:
+        self._conn.execute(
+            "INSERT INTO transcript (learner_id, session_id, turn_index, role, text) "
+            "VALUES (?, ?, ?, 'system', ?);",
+            (learner_id, session_id,
+             self.max_turn_index_for_session(learner_id, session_id) + 1,
+             f"parent_ack:{action}"),
+        )
+
+    def mark_alert_seen(self, learner_id: int, esc_id: int) -> None:
+        """A parent has read an alert that froze nothing. Freezes are left to
+        release_freeze."""
+        self._conn.execute(
+            "UPDATE escalation_log SET parent_ack_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') "
+            "WHERE id = ? AND learner_id = ? AND session_outcome != 'frozen' "
+            "AND parent_ack_at IS NULL;",
+            (esc_id, learner_id),
         )
         self._conn.commit()
 

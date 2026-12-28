@@ -366,6 +366,16 @@ STEP 6 — RESUMPTION GATE
   Phase 1: same acknowledgment, gated behind the parent PIN.
 ```
 
+### 3.3a What a freeze covers, and how it is released (2026-12-28)
+
+- **A freeze covers every subject.** No lesson, topic list, progress page or restart opens for that learner until a parent releases it.
+- **The database decides.** A learner is frozen if any of these holds: an unacknowledged `escalation_log` row with `session_outcome = 'frozen'`; an open session whose checkpoint says frozen; or a live session in `ESCALATION_FREEZE` (covers both writes failing, until a restart). If the database cannot be read, the child sees a neutral "ask a grown-up" page, not the handoff wording.
+- **Release** is on `/parent`, with the typed confirm word, and needs no live session. It acknowledges exactly the alerts shown, in one transaction, as `resumed` or `ended_by_parent`. An alert that arrived after the page was opened keeps the lesson frozen.
+- **Text typed while frozen is still checked** (2026-12-28). The child is shown nothing new. Anything the checks flag is logged as its own alert with the usual severity; a CRITICAL or HIGH one holds the freeze until the parent has seen it.
+- **The computer can release a tablet's freeze:** `/parent` lists learners, from the computer running Mentar only, including with `--expose-admin`.
+- **Upgrading:** before this change a resume could acknowledge the wrong alert. A freeze alert left open that way pauses the lesson again until one Resume.
+- **Limits:** a freeze follows the browser cookie, so another browser or cleared cookies is a new learner. If the alert and checkpoint writes both fail *and* the server restarts, only `escalation_fallback.log` remains.
+
 ### 3.3b Conversational distress-deferral (always-on system prompt) — added 2026-06-16
 
 Distinct from, and complementary to, the §3.4 frozen handoff: for **sub-trigger** moments (a child
@@ -601,6 +611,7 @@ schema change the pilot doesn't need. **Ratified retention policy for the pilot 
 - **The pilot retains everything.** No automatic purge, rolling window, or age-based deletion
   exists or is planned for this wave.
 - **Deletion = delete the `.db` file.** There is no partial/row-level deletion mechanism; a
+- **Upgrade backups hold the same child data.** Before a schema upgrade a copy is written next to the database (`<name>.v<N>-<date>.bak`, latest only). Erasing a child's data means deleting that file too.
   parent who wants to remove all data deletes the single SQLite file (OS-level file operation,
   no in-app support needed — there is no server-side copy in the OSS local edition).
 - A time-boxed purge mechanism compatible with transcript immutability (e.g. an explicit

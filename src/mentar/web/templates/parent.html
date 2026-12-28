@@ -13,11 +13,34 @@
   next to the database instead. Please check that file directly.
 </div>
 {% endif %}
+{% if busy %}<div class="banner-warn">A turn was still running. Nothing was changed; please try again.</div>{% endif %}
+{% if failed %}<div class="banner-warn">That could not be saved. <b>Nothing was released.</b> Please try again.</div>{% endif %}
+{% if newer %}<div class="banner-warn">Something new arrived after you opened this page. The lesson is still paused: please read it below, then decide again.</div>{% endif %}
+{% if learners %}
+<div class="card">
+  <h2 style="margin-top:0;font-size:1.1rem">Learners</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Learner</th><th>Last lesson</th><th>Topic</th><th>Status</th></tr>
+    {% for l in learners %}
+    <tr><td><a href="/parent?learner={{ l.id }}">{{ l.name }}</a>{% if l.id == learner_id %} (shown){% endif %}</td>
+        <td>{{ l.last_active or '—' }}</td>
+        <td>{{ l.topic or '—' }}</td>
+        <td>{{ '⏸ paused' if l.paused else '—' }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endif %}
 {% if escalated %}
 <div class="alert">
   <b>The session is paused.</b> Mentar noticed something that needs your attention.<br><br>
   <i>{{ handoff_msg }}</i><br><br>
+  {% if unsaved %}<b>The details could not be saved</b> to the database; see the backup log file named above, if any.<br><br>{% endif %}
   <form method="POST" action="/parent/ack">
+    <input type="hidden" name="learner" value="{{ learner_id }}">
+    {% for i in alert_ids %}<input type="hidden" name="alert_id" value="{{ i }}">{% endfor %}
+    {% for i in session_ids %}<input type="hidden" name="session_id" value="{{ i }}">{% endfor %}
     <label for="confirm">Type <b>RESUME</b> to continue:</label><br>
     <input type="text" id="confirm" name="confirm" required autocomplete="off"><br><br>
     <button class="btn" name="action" value="resume" type="submit">Resume the lesson</button>
@@ -35,11 +58,18 @@
   <table>
     <tr><th>When</th><th>Level</th><th>Type</th><th>What the child wrote</th><th>Acknowledged</th></tr>
     {% for e in escalations %}
+    {# Only these outcomes ever paused a lesson; the rest are notes. #}
+    {% set paused = e.session_outcome in ('frozen', 'resumed', 'ended_by_parent') or (e.session_outcome == 'acknowledged' and e.severity != 'concern') %}
     <tr><td>{{ e.freeze_started_at }}</td>
-        <td>{% if e.severity == 'concern' %}worth a conversation{% else %}{{ e.severity or 'high' }} — lesson paused{% endif %}</td>
+        <td>{% if paused %}{{ e.severity or 'high' }} — lesson paused{% else %}worth a conversation{% endif %}</td>
         <td>{{ e.trigger_class }}</td>
         <td>{{ e.trigger_text_verbatim }}</td>
-        <td>{% if e.severity == 'concern' %}—{% else %}{{ 'yes' if e.parent_ack_at else 'no' }}{% endif %}</td></tr>
+        <td>{% if paused %}{{ 'yes' if e.parent_ack_at else 'no' }}{% elif e.parent_ack_at %}seen{% else %}
+          <form method="POST" action="/parent/seen">
+            <input name="learner" type="hidden" value="{{ learner_id }}">
+            <input name="alert_id" type="hidden" value="{{ e.id }}">
+            <button class="btn" type="submit">Mark seen</button>
+          </form>{% endif %}</td></tr>
     {% endfor %}
   </table>
   </div>
