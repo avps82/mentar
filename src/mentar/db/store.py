@@ -262,6 +262,20 @@ class LearnerStore:
         )
         self._conn.commit()
 
+    def get_open_sessions(self, learner_id: int) -> list[sqlite3.Row]:
+        """Every session this learner never explicitly ended, newest first.
+
+        A freeze is looked for across all of them: switching subject leaves the
+        frozen session open but no longer the newest."""
+        return self._conn.execute(
+            """
+            SELECT * FROM session
+             WHERE learner_id = ? AND ended_at IS NULL
+             ORDER BY started_at DESC;
+            """,
+            (learner_id,),
+        ).fetchall()
+
     def get_open_session(self, learner_id: int) -> sqlite3.Row | None:
         """R-RES: the most recent session this learner never explicitly ended
         (``ended_at IS NULL``) -- the signal that a server-process restart (or a
