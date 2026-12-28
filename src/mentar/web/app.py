@@ -1095,6 +1095,9 @@ def _require_setup():
                             # The handoff screen is fixed text: it must show
                             # whether or not a model is reachable.
                             "frozen",
+                            # A parent must be able to see and lift a freeze
+                            # while the model is down.
+                            "parent", "parent_ack", "parent_alert_seen",
                             # Checks for a model itself, AFTER making sure the
                             # child's text is not thrown away unscreened.
                             "answer"):
@@ -1547,8 +1550,8 @@ def answer():
         if hx:
             return _render_turn_fragment(learner_uuid, ctrl)
         return redirect(url_for("learn"))
-    if _controllers.get(learner_uuid) is not ctrl:
-        # Replaced or released while this request waited for the lock.
+    if _controllers.get(learner_uuid) is not ctrl or _freeze_status(learner_uuid) != "clear":
+        # Frozen, replaced or released while this request waited for the lock.
         lock.release()
         return _answer_unscored(learner_uuid, hx)
     try:
@@ -2429,6 +2432,12 @@ def parent():
     for learner in learners:
         node = learner["node_id"]
         learner["topic"] = _display_name(node) if node else None
+        # A freeze whose writes both failed exists only in memory.
+        learner["paused"] = learner["paused"] or any(
+            _learner_name(u) == learner["name"]
+            and c.state == FSMState.ESCALATION_FREEZE.value
+            for u, c in list(_controllers.items())
+        )
 
     return render_template(
         "parent.html",
@@ -2479,6 +2488,13 @@ def parent_ack():
     if not lock.acquire(timeout=_RELEASE_WAIT_SECONDS):
         return redirect(url_for("parent", learner=db_id, busy=1))
     try:
+        live_freeze = any(
+            u in _controllers and _controllers[u].state == FSMState.ESCALATION_FREEZE.value
+            for u in _uuids_for(db_id)
+        )
+        if not (live_freeze or _db_frozen(store, db_id)):
+            # An old form sent again: nothing to release, so touch nothing.
+            return redirect(url_for("parent", learner=db_id))
         released = store.release_freeze(
             db_id,
             request.form.getlist("alert_id", type=int),

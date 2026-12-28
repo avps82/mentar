@@ -397,3 +397,55 @@ def test_serve_refuses_to_start_on_a_newer_database(capsys):
     db.close()
     assert _serve(argparse.Namespace(port=5999, lan=False)) == 1
     assert "newer" in capsys.readouterr().err
+
+
+def test_the_parent_can_release_while_the_model_is_unreachable():
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _freeze(c, a)
+    app_mod._setup_is_complete = lambda: False
+    assert c.get("/parent").status_code == 200
+    _release(c)
+    assert _escalations(app_mod, c)[0]["parent_ack_at"]
+
+
+def test_a_release_form_sent_twice_leaves_the_running_lesson_alone():
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _freeze(c, a)
+    shown = _form(c)
+    _release(c, data=shown)
+    c.get("/learn")
+    ctrl = next(iter(app_mod._controllers.values()))
+    _release(c, "end", data=shown)
+    assert next(iter(app_mod._controllers.values()), None) is ctrl
+
+
+def test_a_freeze_held_only_in_memory_is_marked_in_the_learner_list(monkeypatch):
+    app_mod, computer = _client()
+    a, _ = _two_subjects(app_mod)
+    _open(computer, a)
+    tablet = app_mod.app.test_client()
+    tablet.environ_base.update(computer.environ_base)
+    _open(tablet, a)
+    monkeypatch.setattr(app_mod.LearnerStore, "write_escalation", _fail)
+    monkeypatch.setattr(app_mod.LearnerStore, "update_session_checkpoint", _fail)
+    tablet.post("/answer", data={"answer": DISCLOSURE})
+    monkeypatch.undo()
+    assert "paused</td>" in computer.get("/parent").get_data(as_text=True)
+
+
+def test_sessions_started_in_the_same_second_resume_the_later_one(tmp_path):
+    store = LearnerStore(tmp_path / "tie.db")
+    learner = store.create_learner("x", "pilot", "GB", "parent_mediated")
+    for name in ("first", "second"):
+        store.create_session(learner, name)
+    store._conn.execute("UPDATE session SET started_at = '2026-01-01T00:00:00Z'")
+    assert store.get_open_session(learner)["id"] == "second"
+
+
+def test_a_nonsense_learner_number_is_ignored():
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _open(c, a)
+    assert c.get("/parent?learner=abc").status_code == 200

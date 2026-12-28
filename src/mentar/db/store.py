@@ -336,7 +336,7 @@ class LearnerStore:
             """
             SELECT * FROM session
              WHERE learner_id = ? AND ended_at IS NULL
-             ORDER BY started_at DESC LIMIT 1;
+             ORDER BY started_at DESC, rowid DESC LIMIT 1;
             """,
             (learner_id,),
         ).fetchone()
