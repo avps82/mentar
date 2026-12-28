@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -131,9 +132,20 @@ class LearnerStore:
         conn.row_factory = sqlite3.Row
         # Per-connection pragmas (FK enforcement + busy timeout are not shared
         # across connections; WAL is DB-level but cheap+idempotent to re-set).
-        conn.execute("PRAGMA foreign_keys = ON;")
-        conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA busy_timeout = 5000;")
+        conn.execute("PRAGMA foreign_keys = ON;")
+        # Changing the journal mode ignores busy_timeout, so wait here when
+        # several requests open a new database at once. Bounded by time: an
+        # attempt can itself block for the whole busy_timeout.
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                conn.execute("PRAGMA journal_mode = WAL;")
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc) or time.monotonic() > deadline:
+                    raise
+                time.sleep(0.05)
         return conn
 
     @property
@@ -163,9 +175,15 @@ class LearnerStore:
                 "recorded since that copy will be lost)."
             )
         if version == 0:
+            # One transaction: schema.sql sets user_version before it creates the
+            # tables, so another opener (or a restart after a crash) would
+            # otherwise find "up to date" and no tables.
             ddl = _SCHEMA_PATH.read_text(encoding="utf-8")
-            self._conn.executescript(ddl)
-            self._conn.commit()
+            try:
+                self._conn.executescript(f"BEGIN IMMEDIATE;\n{ddl}\nCOMMIT;")
+            except Exception:
+                self._conn.rollback()
+                raise
         elif version < _EXPECTED_VERSION:
             # Run each incremental migration in order, then bump user_version.
             # A version with no registered migration (i.e. older than any key in
