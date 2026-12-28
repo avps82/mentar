@@ -371,12 +371,11 @@ def test_an_upgrade_is_refused_when_the_backup_fails(tmp_path, monkeypatch):
 
 
 def test_a_failed_upgrade_changes_nothing(tmp_path, monkeypatch):
-    from mentar.db import store as store_mod
-
     path = tmp_path / "old.db"
     _old_database(path)
-    monkeypatch.setitem(store_mod._MIGRATIONS, 4,
-                        ["CREATE TABLE half_done (x);", "THIS IS NOT SQL;"])
+    # The list this class actually reads: another test can re-import the module.
+    migrations = LearnerStore._apply_schema_if_needed.__globals__["_MIGRATIONS"]
+    monkeypatch.setitem(migrations, 4, ["CREATE TABLE half_done (x);", "THIS IS NOT SQL;"])
     with pytest.raises(sqlite3.OperationalError):
         LearnerStore(path)
     db = sqlite3.connect(path)
