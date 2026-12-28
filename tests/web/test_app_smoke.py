@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -170,14 +171,19 @@ def test_parent_view_reads_db_and_persists_ack():
     assert ack_at is None, "ack must not persist without the correct confirm word"
 
     # Parent acknowledges via the parent view, typing the confirm word.
-    c.post("/parent/ack", data={"action": "end", "confirm": "RESUME"})
+    shown = re.findall(r'type="hidden" name="(alert_id|session_id)" value="([^"]*)"',
+                       c.get("/parent").get_data(as_text=True))
+    ids: dict = {}
+    for name, value in shown:
+        ids.setdefault(name, []).append(value)
+    c.post("/parent/ack", data={"action": "end", "confirm": "RESUME", **ids})
     db = sqlite3.connect(dbp)
     ack_at, outcome = db.execute(
         "SELECT parent_ack_at, session_outcome FROM escalation_log"
     ).fetchone()
     db.close()
     assert ack_at is not None, "parent_ack_at not persisted"
-    assert outcome == "acknowledged", f"session_outcome={outcome!r}"
+    assert outcome == "ended_by_parent", f"session_outcome={outcome!r}"
 
 
 def test_learner_id_survives_server_restart():

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -97,7 +98,7 @@ def test_freeze_survives_opening_another_subject(restart):
     a, b = _two_subjects(app_mod)
     _freeze(c, a)
     _next_second()
-    assert _open(c, b).status_code == 200   # the freeze is per subject
+    _assert_frozen(_open(c, b))             # the freeze covers every subject
     if restart:
         _restart(app_mod)
     _assert_frozen(_open(c, a))
@@ -113,16 +114,25 @@ def test_freeze_survives_a_restart_and_another_topic_pin():
     _assert_frozen(_open(c, a, topic=other))
 
 
+def _parent_form(c):
+    """The ids the parent page is showing, as its form would post them."""
+    page = c.get("/parent").get_data(as_text=True)
+    data: dict = {"confirm": "RESUME"}
+    for name, value in re.findall(
+            r'type="hidden" name="(alert_id|session_id)" value="([^"]*)"', page):
+        data.setdefault(name, []).append(value)
+    return data
+
+
 def test_parent_resume_still_lifts_the_freeze_for_good():
     app_mod, c = _client()
     a, b = _two_subjects(app_mod)
     _freeze(c, a)
     _next_second()
-    _open(c, b)
-    _open(c, a)
-    c.post("/parent/ack", data={"action": "resume", "confirm": "RESUME"})
+    _assert_frozen(_open(c, b))
+    c.post("/parent/ack", data={**_parent_form(c), "action": "resume"})
     assert c.get("/learn").status_code == 200
-    _open(c, b)
+    assert _open(c, b).status_code == 200
     assert _open(c, a).status_code == 200
 
 

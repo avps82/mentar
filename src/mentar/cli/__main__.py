@@ -782,7 +782,15 @@ def _serve(args) -> int:
       and there is no password. That is stated at startup rather than buried in a
       doc, because a parent has to be able to make that choice knowingly.
     """
-    from mentar.web.app import app
+    from mentar.db.store import LearnerStore
+    from mentar.web.app import DB_PATH, app
+
+    # Upgrade (or refuse) the database now, not in the middle of a child's page.
+    try:
+        LearnerStore(DB_PATH).close()
+    except RuntimeError as exc:
+        print(f"Mentar cannot start: {exc}", file=sys.stderr)
+        return 1
 
     port = getattr(args, "port", 5000)
     if not getattr(args, "lan", False):

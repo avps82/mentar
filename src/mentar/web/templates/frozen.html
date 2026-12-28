@@ -1,5 +1,7 @@
 {% extends "_base.html" %}
 {% block title %}Mentar{% endblock %}
+{# A tablet moves on by itself once a parent has acted on the computer. #}
+{% block extra_head %}<meta http-equiv="refresh" content="30">{% endblock %}
 {% block header %}{# U-60: calm, zero-choice screen -- no brand link, no theme toggle, no nav #}{% endblock %}
 {% block content %}
 <div class="calm-card">

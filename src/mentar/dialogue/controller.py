@@ -1144,18 +1144,21 @@ class SessionController:
             # transcript rows already written by the previous server process.
             # If the checkpoint pre-dates turn_index saving, query the DB for
             # the actual max already written (handles old checkpoints gracefully).
-            saved = cp.get("turn_index")
-            if saved is not None:
-                ctx.turn_index = int(saved)
-            else:
-                ctx.turn_index = self._store.max_turn_index_for_session(self._session_id) + 1
+            saved = int(cp.get("turn_index") or 0)
+            # Rows may have been added since the checkpoint (a parent release,
+            # text typed while frozen), so the database can be ahead of it.
+            written = self._safe_store("max_turn_index_for_session", self._session_id)
+            ctx.turn_index = max(saved, written + 1 if written is not None else 0)
+            ctx.concern_hits = int(cp.get("concern_hits") or 0)
         if cp and cp.get("frozen"):
+            # Keep the topic: the next checkpoint must not forget it.
+            if node_id in self._curriculum:
+                ctx.current_node_id = node_id
             ctx.state = FSMState.ESCALATION_FREEZE
         elif cp and node_id in self._curriculum and not is_mastered(ctx.mastery.get(node_id, 0.0)):
             ctx.current_node_id = node_id
             ctx.items_completed = int(cp.get("items_completed") or 0)
             ctx.items_since_probe = int(cp.get("items_since_probe") or 0)
-            ctx.concern_hits = int(cp.get("concern_hits") or 0)
             ctx.state = FSMState.PATTERN_SELECT
         else:
             ctx.state = FSMState.NODE_SELECT

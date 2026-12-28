@@ -36,11 +36,11 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from flask import Flask, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
 from markupsafe import escape
 
 from mentar.db.adapter import _DbStoreAdapter
-from mentar.db.store import LearnerStore
+from mentar.db.store import LearnerStore, checkpoint_of
 from mentar.dialogue.controller import (
     RECHECK_PROMPT,
     STOP_WORDS,
@@ -201,7 +201,6 @@ def _load_pack_state() -> dict[str, set[str]] | None:
     A corrupt or unreadable file must never break startup: treated as "no choice
     made yet", i.e. the General-only default.
     """
-    import json
     if not _PACK_STATE_PATH.exists():
         return None
     try:
@@ -237,7 +236,6 @@ def _pack_is_enabled(state: dict[str, set[str]] | None, key: str, country: str |
 
 
 def _save_enabled_packs(enabled: set[str]) -> None:
-    import json
     # Same empty-data-directory case as upsert_dotenv_value: `curriculum/` exists in
     # a checkout but not in a packaged build's data dir, so the first pack toggle
     # would have raised FileNotFoundError.
@@ -674,9 +672,22 @@ _learner_locks_guard = threading.Lock()
 _inflight_text: dict[str, str] = {}
 
 
+def _learner_name(learner_uuid: str) -> str:
+    return f"pilot-{learner_uuid[:8]}"
+
+
 def _turn_lock(learner_uuid: str) -> threading.Lock:
+    """Held for every change to this learner's controller, and by a parent release."""
+    return _lock_for(_learner_name(learner_uuid))
+
+
+def _lock_for(learner_name: str) -> threading.Lock:
     with _learner_locks_guard:
-        return _learner_locks.setdefault(learner_uuid, threading.Lock())
+        return _learner_locks.setdefault(learner_name, threading.Lock())
+
+
+# How long a parent release waits for a turn in progress.
+_RELEASE_WAIT_SECONDS = 5.0
 
 
 # ── LAN mode: which pages leave this computer ────────────────────────────────
@@ -783,31 +794,50 @@ _done_messages: dict[str, str] = {}         # learner_uuid -> final completion t
 _last_messages: dict[str, str] = {}         # learner_uuid -> last TurnResult.message (transient prose)
 
 
-def _checkpoint_of(row) -> dict | None:
+# ── The freeze ───────────────────────────────────────────────────────────────
+# It covers every subject. The database is the authority; a live controller is
+# only a third source, for when both of its writes failed.
+
+_shared_stores: dict[str, LearnerStore] = {}
+
+
+def _shared_store() -> LearnerStore:
+    """A store not tied to any one learner (parent page, freeze check)."""
+    path = str(DB_PATH)
+    if path not in _shared_stores:
+        _shared_stores[path] = LearnerStore(path)
+    return _shared_stores[path]
+
+
+def _db_learner_id(learner_uuid: str) -> int | None:
+    """This browser's learner row, without creating one."""
+    if learner_uuid in _db_learner_ids:
+        return _db_learner_ids[learner_uuid]
+    row = _shared_store().get_learner_by_name(_learner_name(learner_uuid))
+    return row["id"] if row else None
+
+
+def _db_frozen(store: LearnerStore, db_id: int) -> bool:
+    return bool(store.open_freeze_alerts(db_id) or store.frozen_sessions(db_id))
+
+
+def _freeze_status(learner_uuid: str) -> str:
+    """"frozen", "clear", or "unknown" when the database cannot be read."""
+    ctrl = _controllers.get(learner_uuid)
+    if ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value:
+        return "frozen"
     try:
-        cp = json.loads(row["checkpoint_state"] or "")
-    except (ValueError, TypeError):
-        return None
-    return cp if isinstance(cp, dict) else None
+        db_id = _db_learner_id(learner_uuid)
+        if db_id is not None and _db_frozen(_shared_store(), db_id):
+            return "frozen"
+    except Exception:  # noqa: BLE001 -- not knowing must not open a lesson
+        app.logger.warning("could not read the freeze state", exc_info=True)
+        return "unknown"
+    return "clear"
 
 
-def _frozen_session(store: LearnerStore, db_id: int, subject: str) -> tuple[str, dict] | None:
-    """The unacknowledged frozen session that applies to ``subject``, if any.
-
-    Looks at EVERY open session, not only the newest. A frozen topic that no
-    curriculum holds any more (pack switched off, template changed) applies to
-    whatever is opened: a freeze is never dropped because its topic moved.
-    """
-    for row in store.get_open_sessions(db_id):
-        cp = _checkpoint_of(row)
-        if not cp or not cp.get("frozen"):
-            continue
-        node_id = cp.get("current_node_id")
-        if node_id in _SUBJECT_CURRICULA[subject] or not any(
-            node_id in curriculum for curriculum in _SUBJECT_CURRICULA.values()
-        ):
-            return row["id"], cp
-    return None
+def _ask_a_grown_up():
+    return render_template("ask_grownup.html"), 503
 
 
 def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionController:
@@ -829,7 +859,7 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
             # _db_learner_ids is in-memory and clears on restart, but the Flask
             # session cookie (and so learner_uuid) survives; without this, every
             # restart silently created a new learner and reset mastery/history.
-            learner_name = f"pilot-{learner_uuid[:8]}"
+            learner_name = _learner_name(learner_uuid)
             existing = store.get_learner_by_name(learner_name)
             _db_learner_ids[learner_uuid] = existing["id"] if existing else store.create_learner(
                 name=learner_name,
@@ -869,14 +899,27 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
             else None
         )
         resume_session_id, resume_checkpoint = None, None
-        frozen = _frozen_session(store, db_id, subject)
         open_session = store.get_open_session(db_id)
-        if frozen is not None:
-            # Ahead of everything below: neither a newer session in another
-            # subject nor a topic pin may lift a freeze.
-            resume_session_id, resume_checkpoint = frozen
+        # A lesson a parent has just released is found again even when a newer
+        # session in another subject sits on top of it.
+        released = next(
+            (
+                row for row in store.get_open_sessions(db_id)
+                if checkpoint_of(row).get("released")
+                and checkpoint_of(row).get("current_node_id") in _SUBJECT_CURRICULA[subject]
+            ),
+            None,
+        )
+        if released is not None:
+            open_session = released
+        if _db_frozen(store, db_id):
+            # Callers stop a frozen learner before this point. If one ever does
+            # not, the controller still starts frozen.
+            frozen = store.frozen_sessions(db_id)
+            resume_session_id = frozen[0]["id"] if frozen else None
+            resume_checkpoint = {**(checkpoint_of(frozen[0]) if frozen else {}), "frozen": True}
         elif open_session is not None and open_session["checkpoint_state"]:
-            cp = _checkpoint_of(open_session)
+            cp = checkpoint_of(open_session)
             # An explicit topic jump BEATS a resume checkpoint (2026-08-21). The
             # membership test below is what made this subtle: jumping to another
             # topic in the SAME subject leaves the previous session open
@@ -1010,6 +1053,25 @@ def _reject_cross_origin_mutation():
     parts = urlsplit(referer)
     own = f"{parts.scheme}://{parts.netloc}"
     return None if own.rstrip("/") == own_host_url else _deny()
+
+
+@app.before_request
+def _stop_frozen_learners():
+    """Every child page, checked first. /frozen is where they are sent; /answer
+    does its own check so the child's words are kept."""
+    if request.endpoint in ("static", "frozen", "answer"):
+        return None
+    if request.path.startswith(_GROWN_UP_PREFIXES):
+        return None
+    learner_uuid = session.get("learner_uuid")
+    if not learner_uuid:
+        return None
+    status = _freeze_status(learner_uuid)
+    if status == "frozen":
+        return redirect(url_for("frozen"))
+    if status == "unknown":
+        return _ask_a_grown_up()
+    return None
 
 
 @app.before_request
@@ -1316,7 +1378,13 @@ def learn():
         # No topic chosen (or a stale cookie) -- the picker is the only safe place to send this.
         return redirect(url_for("index"))
 
-    ctrl = _get_or_create_controller(learner_uuid, subject)
+    with _turn_lock(learner_uuid):
+        # Again under the lock: a turn that just finished may have frozen.
+        if _freeze_status(learner_uuid) == "frozen":
+            return redirect(url_for("frozen"))
+        ctrl = _get_or_create_controller(learner_uuid, subject)
+        is_first_turn = ctrl.state == FSMState.SESSION_START.value
+        result = ctrl.step(None) if is_first_turn else None
 
     if ctrl.state == FSMState.ESCALATION_FREEZE.value:
         # Absorbing state — every child-facing render goes to the frozen page,
@@ -1338,11 +1406,7 @@ def learn():
     # U-35: the assent/transparency lines only ever appear on this first turn
     # (session.py bundles them into the SESSION_START->PRESENT text) -- flag it
     # so the template can give them distinct visual treatment.
-    is_first_turn = ctrl.state == FSMState.SESSION_START.value
-
-    # Only call step(None) to initialise — subsequent renders just show the last question.
-    if is_first_turn:
-        result = ctrl.step(None)
+    if result is not None:
         _log_turn(learner_uuid, "Mentar", result.text)
         _last_messages[learner_uuid] = result.message
         if result.done:
@@ -1374,33 +1438,32 @@ def choose():
             pinned = topic if topic in _SUBJECT_CURRICULA[subject] else None
             learner_uuid = session.get("learner_uuid", "")
             ctrl = _controllers.get(learner_uuid)
-            frozen = ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value
-            if frozen:
-                # An escalation freeze must not be escapable by re-choosing with a
-                # topic pin: leave the controller AND the stored pin untouched --
-                # /learn will route to the frozen page as it always does.
-                pass
-            else:
-                # Pop when the pin CHANGES (the live controller was built with the
-                # old pin state) -- and also when a topic is re-chosen after its
-                # session ENDED: the terminal controller would otherwise bounce
-                # /learn straight back to /done, so tapping the same topic again
-                # did nothing (found 2026-08-18, first re-jump after completion).
-                # "Practise it again" is the feature's whole point. A LIVE session
-                # already pinned to the same topic is left alone (a double-tap or
-                # refresh must not reset progress).
-                if pinned != session.get("pinned_node") or (
-                    ctrl is not None and ctrl.is_terminal
-                ):
-                    # Terminal applies to the GUIDED case too: tapping the subject
-                    # card after /done used to bounce straight back to /done (the
-                    # only way onward was the done page's Start-again button). A
-                    # card tap is an explicit "start" intent either way.
+            # A frozen learner never reaches here (_stop_frozen_learners), so
+            # no choice of topic can escape a freeze.
+            #
+            # Pop when the pin CHANGES (the live controller was built with the
+            # old pin state) -- and also when a topic is re-chosen after its
+            # session ENDED: the terminal controller would otherwise bounce
+            # /learn straight back to /done, so tapping the same topic again
+            # did nothing (found 2026-08-18, first re-jump after completion).
+            # "Practise it again" is the feature's whole point. A LIVE session
+            # already pinned to the same topic is left alone (a double-tap or
+            # refresh must not reset progress).
+            if pinned != session.get("pinned_node") or (
+                ctrl is not None and ctrl.is_terminal
+            ):
+                # Terminal applies to the GUIDED case too: tapping the subject
+                # card after /done used to bounce straight back to /done (the
+                # only way onward was the done page's Start-again button). A
+                # card tap is an explicit "start" intent either way.
+                with _turn_lock(learner_uuid):
+                    if _freeze_status(learner_uuid) == "frozen":
+                        return redirect(url_for("frozen"))
                     _controllers.pop(learner_uuid, None)
-                if pinned:
-                    session["pinned_node"] = pinned
-                else:
-                    session.pop("pinned_node", None)
+            if pinned:
+                session["pinned_node"] = pinned
+            else:
+                session.pop("pinned_node", None)
         return redirect(url_for("learn"))
     return render_template(
         "subjects.html", subjects=SUBJECTS, subject_groups=SUBJECT_GROUPS,
@@ -1450,10 +1513,13 @@ def answer():
         if hx:
             return "", 200, {"HX-Redirect": url_for("index")}
         return redirect(url_for("index"))
-    if learner_uuid not in _controllers or not _setup_is_complete():
+    if (_freeze_status(learner_uuid) != "clear"
+            or learner_uuid not in _controllers or not _setup_is_complete()):
         return _answer_unscored(learner_uuid, hx)
 
-    ctrl = _controllers[learner_uuid]
+    ctrl = _controllers.get(learner_uuid)
+    if ctrl is None:
+        return _answer_unscored(learner_uuid, hx)
     typed = _typed_text(request.form)
     if ctrl.is_terminal and needs_screening(typed):
         return _answer_unscored(learner_uuid, hx)
@@ -1476,6 +1542,10 @@ def answer():
         if hx:
             return _render_turn_fragment(learner_uuid, ctrl)
         return redirect(url_for("learn"))
+    if _controllers.get(learner_uuid) is not ctrl:
+        # Replaced or released while this request waited for the lock.
+        lock.release()
+        return _answer_unscored(learner_uuid, hx)
     try:
         # R2.3: the answer-mode registry owns how the posted form composes into
         # the ONE string ctrl.step() accepts (e.g. fraction's num/den -> "n/d")
@@ -1536,26 +1606,20 @@ def _answer_unscored(learner_uuid: str, hx: bool):
     typed = _typed_text(request.form)
 
     with _turn_lock(learner_uuid):
-        ended = _controllers.get(learner_uuid)
-        if ended is not None and ended.is_terminal and needs_screening(typed):
-            # A freeze only lasts on an open session, so start one.
-            _controllers.pop(learner_uuid, None)
-        ctrl = _get_or_create_controller(learner_uuid, subject)
-        if ctrl.state == FSMState.SESSION_START.value:
-            opening = ctrl.step(None)
-            _log_turn(learner_uuid, "Mentar", opening.text)
-            _last_messages[learner_uuid] = opening.message
-        if typed:
-            _log_turn(learner_uuid, "Child", typed)
-            if typed.lower() in STOP_WORDS:
-                result = ctrl.step(typed)
-            else:
-                result = ctrl.screen_only(typed)
-            if result is not None and result.text:
-                _log_turn(learner_uuid, "Mentar", result.text)
-                _last_messages[learner_uuid] = result.message
+        status = _freeze_status(learner_uuid)
+        if status == "frozen":
+            _keep_text_typed_while_frozen(learner_uuid, typed)
+            ctrl = None
+        else:
+            try:
+                ctrl = _screen_unscored(learner_uuid, subject, typed)
+            except Exception:
+                if status != "unknown":
+                    raise
+                app.logger.error("could not screen text: database unreadable", exc_info=True)
+                return _ask_a_grown_up()
 
-    if ctrl.state == FSMState.ESCALATION_FREEZE.value:
+    if ctrl is None or ctrl.state == FSMState.ESCALATION_FREEZE.value:
         target = url_for("frozen")
     elif ctrl.is_terminal:
         _done_messages.setdefault(learner_uuid, _last_messages.get(learner_uuid) or "Session ended.")
@@ -1565,6 +1629,59 @@ def _answer_unscored(learner_uuid: str, hx: bool):
     if hx:
         return "", 200, {"HX-Redirect": target}
     return redirect(target)
+
+
+def _screen_unscored(learner_uuid: str, subject: str, typed: str) -> SessionController:
+    """Under the learner's lock: safety-check ``typed`` without scoring it."""
+    ended = _controllers.get(learner_uuid)
+    if ended is not None and ended.is_terminal and needs_screening(typed):
+        # A freeze only lasts on an open session, so start one.
+        _controllers.pop(learner_uuid, None)
+    ctrl = _get_or_create_controller(learner_uuid, subject)
+    if ctrl.state == FSMState.SESSION_START.value:
+        opening = ctrl.step(None)
+        _log_turn(learner_uuid, "Mentar", opening.text)
+        _last_messages[learner_uuid] = opening.message
+    if typed:
+        _log_turn(learner_uuid, "Child", typed)
+        if typed.lower() in STOP_WORDS:
+            result = ctrl.step(typed)
+        else:
+            result = ctrl.screen_only(typed)
+        if result is not None and result.text:
+            _log_turn(learner_uuid, "Mentar", result.text)
+            _last_messages[learner_uuid] = result.message
+    return ctrl
+
+
+def _keep_text_typed_while_frozen(learner_uuid: str, typed: str) -> None:
+    """A frozen lesson takes no input, but the parent still sees what was typed."""
+    if not typed:
+        return
+    ctrl = _controllers.get(learner_uuid)
+    if ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value:
+        ctrl.step(typed)
+        return
+    try:
+        store = _shared_store()
+        db_id = _db_learner_id(learner_uuid)
+        session_id = _freeze_session_id(store, db_id)
+        if session_id:
+            store.write_transcript(
+                db_id, session_id,
+                store.max_turn_index_for_session(db_id, session_id) + 1, "learner", typed,
+            )
+    except Exception:  # noqa: BLE001 -- the freeze holds either way
+        app.logger.warning("could not keep text typed while frozen", exc_info=True)
+
+
+def _freeze_session_id(store: LearnerStore, db_id: int) -> str | None:
+    """The session a freeze belongs to."""
+    frozen = store.frozen_sessions(db_id)
+    if frozen:
+        return frozen[0]["id"]
+    alerts = store.open_freeze_alerts(db_id)
+    return alerts[-1]["session_id"] if alerts else None
 
 
 @app.route("/done")
@@ -1598,8 +1715,10 @@ def frozen():
     from mentar.safety.escalation import HANDOFF_MESSAGE_PRIMARY, HANDOFF_MESSAGE_SUPPORT
 
     learner_uuid = session.get("learner_uuid", "")
-    ctrl = _controllers.get(learner_uuid)
-    if ctrl is None or ctrl.state != FSMState.ESCALATION_FREEZE.value:
+    status = _freeze_status(learner_uuid) if learner_uuid else "clear"
+    if status == "unknown":
+        return _ask_a_grown_up()
+    if status != "frozen":
         return redirect(url_for("index"))
     return render_template(
         "frozen.html",
@@ -1694,7 +1813,6 @@ def settings_llm_status():
 
 
 def _load_packs_manifest() -> list[dict]:
-    import json
     data = json.loads(_PACKS_MANIFEST_PATH.read_text(encoding="utf-8"))
     return data.get("packs", [])
 
@@ -2181,17 +2299,14 @@ def restart():
     if not learner_uuid:
         return redirect(url_for("index"))
 
-    ctrl = _controllers.get(learner_uuid)
-    if ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value:
+    with _turn_lock(learner_uuid):
         # A freeze is NOT the child's to clear -- it needs a parent (SAFETY §3.3).
-        # Restarting out of it would hand them exactly the escape the freeze exists
-        # to prevent.
-        return redirect(url_for("frozen"))
-
-    _controllers.pop(learner_uuid, None)
-    _turn_logs.pop(learner_uuid, None)
-    _done_messages.pop(learner_uuid, None)
-    _last_messages.pop(learner_uuid, None)
+        if _freeze_status(learner_uuid) == "frozen":
+            return redirect(url_for("frozen"))
+        _controllers.pop(learner_uuid, None)
+        _turn_logs.pop(learner_uuid, None)
+        _done_messages.pop(learner_uuid, None)
+        _last_messages.pop(learner_uuid, None)
 
     # The subject may have been switched off in Settings while they were finishing.
     if session.get("subject") not in SUBJECTS:
@@ -2228,48 +2343,102 @@ def progress():
     )
 
 
+def _on_this_computer() -> bool:
+    """Seeing other learners is for the computer running Mentar only -- even
+    with --expose-admin, which was only ever one browser's own learner."""
+    return (request.remote_addr or "") in _LOOPBACK
+
+
+def _requested_learner(values) -> int | None:
+    """The learner the parent picked, else this browser's own. None if neither,
+    abort(403) for someone else's from another device."""
+    own_uuid = session.get("learner_uuid", "")
+    own = _db_learner_id(own_uuid) if own_uuid else None
+    picked = values.get("learner", type=int)
+    if picked is None or picked == own:
+        return own
+    if not _on_this_computer():
+        abort(403)
+    return picked if _shared_store().get_learner(picked) else None
+
+
+def _uuids_for(db_id: int) -> list[str]:
+    """Browsers with something in memory for this learner."""
+    name = _shared_store().get_learner(db_id)["name"]
+    return [u for u in {*_controllers, *_db_learner_ids} if _learner_name(u) == name]
+
+
 @app.route("/parent")
 def parent():
-    learner_uuid = session.get("learner_uuid", "")
-    ctrl = _controllers.get(learner_uuid)
-    escalated = ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value
     from mentar.safety.escalation import HANDOFF_MESSAGE_PRIMARY
 
-    # Prefer the durable transcript from the DB (survives restarts); fall back to
-    # the in-memory live log only if the store has nothing yet.
-    turns = _persisted_turns(learner_uuid)
-    if turns is None:
-        turns = _turn_logs.get(learner_uuid, [])
+    store = _shared_store()
+    db_id = _requested_learner(request.args)
+    uuids = _uuids_for(db_id) if db_id is not None else []
+    ctrl = next((_controllers[u] for u in uuids if u in _controllers), None)
+    live_freeze = ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value
 
-    # Session summary counts from the DB.
-    store, db_id = _store_and_id(learner_uuid)
+    alerts: list = []
+    frozen_ids: list[str] = []
     session_id = ctrl.session_id if ctrl is not None else None
+    turns: list[dict] = []
     skill_states: list[dict] = []
     session_summary: dict = {}
     answers: list[dict] = []
-    if store and db_id is not None and session_id:
-        skill_states = [dict(r) for r in store.all_skill_states(db_id)]
-        for s in skill_states:
-            s["display_name"] = _display_name(s["skill_id"])
-            s["band"] = mastery_band(s["p_mastery"])
-        responses = store.session_responses(db_id, session_id)
-        help_events = store.session_help_events(db_id, session_id)
-        for r in responses:
-            r["display_name"] = _display_name(r["skill_id"])
-        answers = responses
-        n_correct = sum(1 for r in responses if r.get("scored") == 1)
-        session_summary = {
-            "n_responses": len(responses),
-            "n_correct": n_correct,
-            "n_help": len(help_events),
-        }
+    escalations: list[dict] = []
+    if db_id is not None:
+        alerts = store.open_freeze_alerts(db_id)
+        frozen_ids = [r["id"] for r in store.frozen_sessions(db_id)]
+        # An alert whose checkpoint write failed still names its session.
+        frozen_ids += [
+            a["session_id"] for a in alerts
+            if a["session_id"] and a["session_id"] not in frozen_ids
+        ]
+        if frozen_ids:
+            session_id = frozen_ids[0]
+        elif session_id is None:
+            latest = store.get_open_session(db_id)
+            session_id = latest["id"] if latest else None
+        escalations = store.learner_escalations(db_id)
+        if session_id:
+            turns = [
+                {"role": _ROLE_DISPLAY.get(r["role"], r["role"]), "text": r["text"]}
+                for r in store.transcript_for_session(db_id, session_id)
+            ]
+            skill_states = [dict(r) for r in store.all_skill_states(db_id)]
+            for s in skill_states:
+                s["display_name"] = _display_name(s["skill_id"])
+                s["band"] = mastery_band(s["p_mastery"])
+            answers = store.session_responses(db_id, session_id)
+            for r in answers:
+                r["display_name"] = _display_name(r["skill_id"])
+            session_summary = {
+                "n_responses": len(answers),
+                "n_correct": sum(1 for r in answers if r.get("scored") == 1),
+                "n_help": len(store.session_help_events(db_id, session_id)),
+            }
+    if not turns:
+        turns = next((_turn_logs[u] for u in uuids if u in _turn_logs), [])
+
+    learners = store.learner_overview() if _on_this_computer() else []
+    for learner in learners:
+        node = learner["node_id"]
+        learner["topic"] = _display_name(node) if node else None
 
     return render_template(
         "parent.html",
-        escalated=escalated,
+        escalated=bool(alerts or frozen_ids or live_freeze),
+        unsaved=live_freeze and not (alerts or frozen_ids),
+        learner_id=db_id,
+        alert_ids=[a["id"] for a in alerts],
+        session_ids=frozen_ids,
+        learners=learners if len(learners) > 1 else [],
+        busy=request.args.get("busy"),
+        failed=request.args.get("failed"),
+        newer=request.args.get("newer"),
         handoff_msg=HANDOFF_MESSAGE_PRIMARY,
         turns=turns,
-        escalations=_persisted_escalations(learner_uuid),
+        escalations=escalations,
         skill_states=skill_states,
         session_summary=session_summary,
         answers=answers,
@@ -2292,26 +2461,55 @@ PARENT_ACK_CONFIRM_WORD = "RESUME"
 
 @app.route("/parent/ack", methods=["POST"])
 def parent_ack():
-    learner_uuid = session.get("learner_uuid", "")
-    action = request.form.get("action", "resume")  # "resume" or "end"
+    """Release a freeze. Needs no live controller: the database is changed in
+    one transaction and the next request rebuilds from it."""
+    action = "end" if request.form.get("action") == "end" else "resume"
     confirm = request.form.get("confirm", "").strip().upper()
-    if confirm != PARENT_ACK_CONFIRM_WORD:
+    db_id = _requested_learner(request.form)
+    if confirm != PARENT_ACK_CONFIRM_WORD or db_id is None:
         # No-op: wrong/missing confirm word acknowledges nothing and changes no state.
-        return redirect(url_for("parent"))
-    # Persist the parent's acknowledgement against the latest open escalation
-    # (SAFETY.md §3.3 Step 6) before resuming/ending the session.
-    _ack_latest_escalation(learner_uuid)
-    if learner_uuid in _controllers:
-        ctrl = _controllers[learner_uuid]
-        # Parent control plane — transitions out of the escalation freeze (child
-        # input via /answer cannot). See SessionController.parent_acknowledge.
-        result = ctrl.parent_acknowledge(action)
-        if result.text:
-            _log_turn(learner_uuid, "Mentar", result.text)
-        _last_messages[learner_uuid] = result.message or result.text
-        if result.done:
-            return render_template("done.html", message=result.text or "Session ended.")
+        return redirect(url_for("parent", learner=db_id))
+    store = _shared_store()
+    lock = _lock_for(store.get_learner(db_id)["name"])
+    if not lock.acquire(timeout=_RELEASE_WAIT_SECONDS):
+        return redirect(url_for("parent", learner=db_id, busy=1))
+    try:
+        released = store.release_freeze(
+            db_id,
+            request.form.getlist("alert_id", type=int),
+            request.form.getlist("session_id"),
+            action,
+        )
+        if released:
+            for learner_uuid in _uuids_for(db_id):
+                _controllers.pop(learner_uuid, None)
+                _turn_logs.pop(learner_uuid, None)
+                _last_messages.pop(learner_uuid, None)
+                _done_messages.pop(learner_uuid, None)
+    except Exception:  # noqa: BLE001 -- nothing was released; say so
+        app.logger.error("freeze release failed", exc_info=True)
+        return redirect(url_for("parent", learner=db_id, failed=1))
+    finally:
+        lock.release()
+
+    own_uuid = session.get("learner_uuid", "")
+    if not released:
+        return redirect(url_for("parent", learner=db_id, newer=1))
+    if not own_uuid or _db_learner_id(own_uuid) != db_id:
+        return redirect(url_for("parent", learner=db_id))
+    if action == "end":
+        return render_template("done.html", message="Session ended. Thank you.")
     return redirect(url_for("learn"))
+
+
+@app.route("/parent/seen", methods=["POST"])
+def parent_alert_seen():
+    """Mark an alert that froze nothing as read."""
+    db_id = _requested_learner(request.form)
+    alert_id = request.form.get("alert_id", type=int)
+    if db_id is not None and alert_id is not None:
+        _shared_store().mark_alert_seen(db_id, alert_id)
+    return redirect(url_for("parent", learner=db_id))
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -2555,35 +2753,6 @@ def _subjects_progress(learner_uuid: str) -> dict[str, dict]:
         if total:
             out[key] = {"mastered": len(mastered_ids & curriculum.keys()), "total": total}
     return out
-
-
-def _persisted_turns(learner_uuid: str) -> list[dict] | None:
-    """The durable transcript for this learner's live session, or None if unavailable."""
-    store, db_id = _store_and_id(learner_uuid)
-    ctrl = _controllers.get(learner_uuid)
-    if store is None or db_id is None or ctrl is None:
-        return None
-    rows = store.transcript_for_session(db_id, ctrl.session_id)
-    if not rows:
-        return None
-    return [{"role": _ROLE_DISPLAY.get(r["role"], r["role"]), "text": r["text"]} for r in rows]
-
-
-def _persisted_escalations(learner_uuid: str) -> list[dict]:
-    store, db_id = _store_and_id(learner_uuid)
-    if store is None or db_id is None:
-        return []
-    return store.learner_escalations(db_id)
-
-
-def _ack_latest_escalation(learner_uuid: str) -> None:
-    """Mark the most recent un-acknowledged escalation as acknowledged by the parent."""
-    store, db_id = _store_and_id(learner_uuid)
-    if store is None or db_id is None:
-        return
-    open_escs = [e for e in store.learner_escalations(db_id) if not e.get("parent_ack_at")]
-    if open_escs:
-        store.parent_ack_escalation(open_escs[-1]["id"])
 
 
 def _log_turn(learner_uuid: str, role: str, text: str) -> None:
