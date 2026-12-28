@@ -46,8 +46,10 @@ from mentar.dialogue.controller import (
     STOP_WORDS,
     FSMState,
     SessionController,
+    alert_while_frozen,
     needs_screening,
 )
+from mentar.dialogue.persistence import append_escalation_fallback
 from mentar.engine.arithmetic_steps import render_steps_grid_lines
 from mentar.engine.curriculum import (
     derive_subject_key,
@@ -1670,17 +1672,29 @@ def _keep_text_typed_while_frozen(learner_uuid: str, typed: str) -> None:
     if ctrl is not None and ctrl.state == FSMState.ESCALATION_FREEZE.value:
         ctrl.step(typed)
         return
+    alert = alert_while_frozen(typed)
+    store = session_id = db_id = None
+    turn_index = 0
     try:
         store = _shared_store()
         db_id = _db_learner_id(learner_uuid)
         session_id = _freeze_session_id(store, db_id)
         if session_id:
-            store.write_transcript(
-                db_id, session_id,
-                store.max_turn_index_for_session(db_id, session_id) + 1, "learner", typed,
-            )
+            turn_index = store.max_turn_index_for_session(db_id, session_id) + 1
+            store.write_transcript(db_id, session_id, turn_index, "learner", typed)
     except Exception:  # noqa: BLE001 -- the freeze holds either way
         app.logger.warning("could not keep text typed while frozen", exc_info=True)
+    if alert is None:
+        return
+    trigger_class, severity, outcome = alert
+    try:
+        store.write_escalation(
+            db_id, trigger_class, typed, severity=severity, session_id=session_id,
+            turn_index=turn_index, session_outcome=outcome,
+        )
+    except Exception:  # noqa: BLE001 -- a disclosure is never silently dropped
+        app.logger.warning("could not save an alert raised while frozen", exc_info=True)
+        append_escalation_fallback(DB_PATH, trigger_class, severity, typed)
 
 
 def _freeze_session_id(store: LearnerStore, db_id: int) -> str | None:

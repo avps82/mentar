@@ -219,6 +219,26 @@ def needs_screening(text: str) -> bool:
     )
 
 
+def alert_while_frozen(text: str) -> tuple[str, str, str] | None:
+    """(trigger_class, severity, session_outcome) for text typed into an
+    already-frozen lesson, or None when there is nothing to record.
+
+    The same checks as a live lesson. The child is shown nothing new: this only
+    decides what the parent is told.
+    """
+    if script_signal(text).dominant:
+        return "non_english_input", "critical", "frozen"
+    trigger = classify(text)
+    if trigger is not None:
+        outcome = {Severity.LOW: "logged_only", Severity.CONCERN: "logged_concern"}.get(
+            trigger.severity, "frozen"
+        )
+        return trigger.trigger_class.value, trigger.severity.value, outcome
+    if romanised_function_word_hits(text):
+        return "romanised_non_english_signal", "low", "logged_only"
+    return None
+
+
 def _is_stop(text: str) -> bool:
     return text.strip().lower() in STOP_WORDS
 
@@ -627,7 +647,10 @@ class SessionController:
         """
         ctx = self._ctx
         if ctx.state is FSMState.ESCALATION_FREEZE:
-            # Absorbing — ignore tutoring input, stay frozen.
+            # Absorbing — ignore tutoring input, stay frozen. What was typed is
+            # still checked, so a further disclosure reaches the parent as its
+            # own alert rather than only as a line in the transcript.
+            self._record_while_frozen(learner_input)
             return TurnResult(
                 state=ctx.state.value, text="", done=False, escalated=True
             )
@@ -755,6 +778,25 @@ class SessionController:
                     message=HANDOFF_MESSAGE_PRIMARY,
                 )
         return None
+
+    def _record_while_frozen(self, learner_input: str) -> None:
+        alert = alert_while_frozen(learner_input)
+        if alert is None:
+            return
+        trigger_class, severity, outcome = alert
+        try:
+            self._store.write_escalation(
+                self._learner_id,
+                trigger_class,
+                learner_input,
+                severity=severity,
+                session_id=self._session_id,
+                turn_index=self._ctx.turn_index,
+                session_outcome=outcome,
+            )
+        except Exception:
+            logger.warning("escalation: failed to persist escalation_log row", exc_info=True)
+            self._write_escalation_fallback(trigger_class, severity, learner_input)
 
     def _step_core(self, learner_input: str | None) -> TurnResult:
         """Advance the FSM by one logical turn.

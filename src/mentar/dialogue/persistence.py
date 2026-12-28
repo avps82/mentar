@@ -49,7 +49,16 @@ def write_escalation_fallback(
     reading the log directly (or the parent view's degraded banner) can still
     recover it. Best-effort: if even this fails, we've done what we can.
     """
-    db_path = getattr(ctrl._store, "db_path", None)
+    append_escalation_fallback(
+        getattr(ctrl._store, "db_path", None), trigger_class, severity, trigger_text_verbatim
+    )
+
+
+def append_escalation_fallback(
+    db_path, trigger_class: str, severity: str, trigger_text_verbatim: str
+) -> None:
+    """The same sink, for a caller that has no controller (the web app, for text
+    typed while frozen)."""
     fallback_path = (
         Path(db_path).parent / "escalation_fallback.log" if db_path else None
     )

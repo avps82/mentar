@@ -448,3 +448,44 @@ def test_a_nonsense_learner_number_is_ignored():
     a, _ = _two_subjects(app_mod)
     _open(c, a)
     assert c.get("/parent?learner=abc").status_code == 200
+
+
+@pytest.mark.parametrize("restart", [False, True])
+def test_a_second_disclosure_while_frozen_raises_its_own_alert(restart):
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _freeze(c, a)
+    shown = _form(c)
+    if restart:
+        _restart(app_mod)
+    r = c.post("/answer", data={"answer": DISCLOSURE})
+    assert r.headers["Location"].endswith("/frozen")
+    first, second = _escalations(app_mod, c) if not restart else _escalations_db(app_mod, c)
+    assert second["session_outcome"] == "frozen" and second["session_id"] == first["session_id"]
+    # The form the parent already had open does not cover it.
+    _release(c, data=shown)
+    _assert_frozen(c.get("/learn"))
+    _release(c)
+    assert c.get("/learn").status_code == 200
+
+
+@pytest.mark.parametrize("restart", [False, True])
+def test_ordinary_text_while_frozen_raises_no_alert(restart):
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _freeze(c, a)
+    if restart:
+        _restart(app_mod)
+    c.post("/answer", data={"answer": "are you there"})
+    assert len(_escalations_db(app_mod, c)) == 1
+
+
+def test_an_alert_raised_while_frozen_reaches_the_fallback_log_if_the_write_fails(monkeypatch):
+    app_mod, c = _client()
+    a, _ = _two_subjects(app_mod)
+    _freeze(c, a)
+    _restart(app_mod)
+    monkeypatch.setattr(app_mod.LearnerStore, "write_escalation", _fail)
+    c.post("/answer", data={"answer": DISCLOSURE})
+    log = pathlib.Path(app_mod.DB_PATH).parent / "escalation_fallback.log"
+    assert DISCLOSURE in log.read_text(encoding="utf-8")
