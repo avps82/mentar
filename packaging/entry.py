@@ -72,9 +72,9 @@ def _selftest() -> int:
         problems.append(f"only {len(templates)} curriculum templates bundled; expected 100+")
 
     try:
-        from mentar.engine.naplan_reading import YEARS, validate_bank
-        for year in YEARS:
-            problems.extend(validate_bank(year)[:3])
+        from mentar.engine.naplan_reading import YEARS, runtime_problems
+        for year in YEARS:  # the same check the app makes before serving a reading pack
+            problems.extend(runtime_problems(year)[:3])
     except Exception as exc:  # a self-check reports, it does not crash
         problems.append(f"NAPLAN reading bank failed to load: {exc}")
 

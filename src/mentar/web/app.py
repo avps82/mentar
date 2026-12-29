@@ -61,7 +61,7 @@ from mentar.engine.fringe import DEFAULT_MASTERY_THRESHOLD, is_mastered
 from mentar.engine.item_sources import build_registry
 from mentar.engine.itembank import load_item_bank
 from mentar.engine.itemgen import CompositeItemSource, ItemGenerator
-from mentar.engine.naplan_reading import validate_bank
+from mentar.engine.naplan_reading import runtime_problems
 from mentar.inference import (
     load_inference_config,
     make_llm_call,
@@ -320,9 +320,11 @@ def _scan_enabled_templates() -> None:
             )
         _source = _ITEM_SOURCE_REGISTRY[_source_name]
         # A reading pack is only as good as its passage files: fail here, not on the
-        # child's first question.
+        # child's first question. Structural checks only (runtime_problems' docstring):
+        # the full authoring validator runs in CI, and its clock-dependent date rule
+        # must never be able to stop a family's app from starting.
         _reading = re.fullmatch(r"naplan_y(\d)_reading", _source_name)
-        if _reading and (_problems := validate_bank(int(_reading.group(1)))):
+        if _reading and (_problems := runtime_problems(int(_reading.group(1)))):
             raise RuntimeError(
                 f"template {_path}: the reading passage bank is missing or broken: {_problems[:5]}"
             )
@@ -1965,7 +1967,12 @@ def _apply_pack_change() -> tuple[bool, str]:
     app down -- and the change is rolled back so the family is never left with a
     curriculum that cannot load.
     """
-    before = set(_ENABLED_PACKS)
+    # The last state that LOADED. Not set(_ENABLED_PACKS): every caller has already
+    # added/removed its keys there, so "rolling back" to it re-saved the broken set,
+    # the second reload raised too, and the parent got a 500 with SUBJECTS half-
+    # cleared. A successful scan leaves the two sets equal; only the caller's edit
+    # differs.
+    before = set(SUBJECTS)
     _save_enabled_packs(_ENABLED_PACKS)
     try:
         _reload_curricula()

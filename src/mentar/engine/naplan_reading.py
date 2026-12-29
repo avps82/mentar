@@ -14,7 +14,7 @@ validation report an author works against.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
@@ -100,7 +100,9 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
     except ValueError:
         bad("created must be a date like 2026-12-29")
     else:
-        if created > date.today():
+        # A day of slack: a passage dated today in Australia (UTC+10/+11) is still
+        # "tomorrow" to a UTC CI runner for most of the Australian day.
+        if created > date.today() + timedelta(days=1):
             bad(f"created {created} is in the future")
     for key in ("title", "body", "author"):
         if not isinstance(p.get(key), str) or not p[key].strip():
@@ -134,7 +136,7 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
     nbody = _norm(body)
     skills = []
     for q in qs:
-        qid = q.get("id", "?") if isinstance(q, dict) else "?"
+        qid = str(q.get("id", "?")) if isinstance(q, dict) else "?"
         qwhere = f"{where}/{qid}"
         if not isinstance(q, dict):
             bad("a question is not a mapping")
@@ -192,7 +194,9 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
 
 @cache
 def load_passages(year: int) -> tuple[dict, ...]:
-    """Parse every passage file for one year (validation is separate: see validate_bank)."""
+    """Parse every passage file for one year (validation is separate: see validate_bank).
+
+    Raises RuntimeError naming the file when one is not YAML or not a mapping."""
     d = reading_dir() / f"y{year}"
     out = []
     for path in sorted(d.glob("*.yaml")) if d.is_dir() else []:
@@ -200,26 +204,38 @@ def load_passages(year: int) -> tuple[dict, ...]:
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise RuntimeError(f"reading passage {path} is not valid YAML: {exc}") from exc
-        if isinstance(data, dict):
-            data["_source"] = f"y{year}/{path.name}"
-            out.append(data)
+        if not isinstance(data, dict):
+            # Skipping it silently hid the file from validate_bank, which then never named it.
+            raise RuntimeError(f"reading passage {path} is not a mapping of passage fields "
+                               f"(got {type(data).__name__})")
+        data["_source"] = f"y{year}/{path.name}"
+        out.append(data)
     return tuple(out)
+
+
+def _questions(p: dict) -> list[dict]:
+    """A passage's questions that are mappings (validate_passage reports the rest)."""
+    qs = p.get("questions")
+    return [q for q in qs if isinstance(q, dict)] if isinstance(qs, list) else []
 
 
 def validate_bank(year: int) -> list[str]:
     """All passage problems for one year plus bank-level rules (unique ids, coverage)."""
     errs: list[str] = []
-    passages = load_passages(year)
+    try:
+        passages = load_passages(year)
+    except RuntimeError as exc:
+        return [str(exc)]
     seen: set[str] = set()
     per_skill = {s: 0 for s in SKILLS_BY_YEAR[year]}
     for p in passages:
         errs += validate_passage(p, year, p["_source"])
-        pid = p.get("id")
+        pid = str(p.get("id"))
         if pid in seen:
             errs.append(f"{p['_source']}: duplicate passage id {pid!r}")
         seen.add(pid)
-        for q in p.get("questions") or []:
-            if isinstance(q, dict) and q.get("skill") in per_skill:
+        for q in _questions(p):
+            if q.get("skill") in per_skill:
                 per_skill[q["skill"]] += 1
     if len(passages) < MIN_PASSAGES_PER_YEAR:
         errs.append(f"Year {year}: {len(passages)} passages, need at least {MIN_PASSAGES_PER_YEAR}")
@@ -233,7 +249,46 @@ def questions_for(year: int, skill: str) -> list[tuple[dict, dict]]:
     """(passage, question) pairs usable for practice: right skill, within the practice length."""
     out = []
     for p in load_passages(year):
-        if count_words(p.get("body", "")) > PRACTICE_MAX_WORDS[year]:
+        body = p.get("body")
+        if not isinstance(body, str) or count_words(body) > PRACTICE_MAX_WORDS[year]:
             continue
-        out += [(p, q) for q in p.get("questions", []) if q.get("skill") == skill]
+        out += [(p, q) for q in _questions(p) if q.get("skill") == skill]
     return out
+
+
+def runtime_problems(year: int) -> list[str]:
+    """What the app checks before it serves a reading pack: only what make_reading_gen needs
+    to build a question without crashing, plus at least one practice question per skill.
+
+    Deliberately NOT validate_bank. The authoring rules (word bands, giveaways, branding, the
+    created date) are enforced on the shipped bank by tests/CI and by
+    scripts/check_naplan_reading.py; at startup they would only add ways to brick a family's
+    app -- the date rule alone depends on the machine's clock and time zone.
+    """
+    try:
+        passages = load_passages(year)
+    except RuntimeError as exc:
+        return [str(exc)]
+    errs: list[str] = []
+    for p in passages:
+        where = p["_source"]
+        for key in ("title", "body"):
+            if not isinstance(p.get(key), str) or not p[key].strip():
+                errs.append(f"{where}: missing {key}")
+        qs = p.get("questions")
+        if not isinstance(qs, list) or len(_questions(p)) != len(qs):
+            errs.append(f"{where}: questions must be a list of mappings")
+        for q in _questions(p):
+            qwhere = f"{where}/{q.get('id', '?')}"
+            ch = q.get("choices")
+            if not (isinstance(ch, list) and len(ch) == 4 and all(isinstance(c, str) for c in ch)):
+                errs.append(f"{qwhere}: needs exactly 4 text choices")
+            if q.get("answer") not in ("A", "B", "C", "D"):
+                errs.append(f"{qwhere}: answer must be A, B, C or D")
+            for key in ("stem", "evidence"):
+                if not isinstance(q.get(key), str) or not q[key].strip():
+                    errs.append(f"{qwhere}: missing {key}")
+    for skill in SKILLS_BY_YEAR[year]:
+        if not errs and not questions_for(year, skill):
+            errs.append(f"Year {year}: no practice question for skill {skill}")
+    return errs

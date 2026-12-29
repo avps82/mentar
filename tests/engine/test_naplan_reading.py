@@ -217,9 +217,13 @@ def test_the_marked_answer_is_the_authored_correct_choice_after_shuffling():
 
 
 def test_the_question_carries_the_whole_passage_and_its_evidence_is_in_it():
-    for src, nid in READING_NODES[:12]:
-        for it in _draw(src, nid, 20):
-            body_part = it.stem.split("\n\n", 1)[1]
+    # Every node, and enough draws to deal each node's whole deck (pools are 5-12): this
+    # covered only the first 12 of 30 nodes, so Years 7 and 9 were never checked.
+    for src, nid in READING_NODES:
+        year, skill = int(src.split("_")[1][1:]), nid.split("_", 1)[1]
+        for it in _draw(src, nid, len(nr.questions_for(year, skill))):
+            # the passage body only: the question line after it must not supply the evidence
+            body_part = it.stem.split("\n\n", 1)[1].rsplit("\n\n", 1)[0]
             ev = re.search(r'The text says: "(.+)"', it.method_steps[2]).group(1)
             assert nr._norm(ev) in nr._norm(body_part)
             assert "**" not in it.stem, "bold markers would be shown as an exponent"
@@ -374,6 +378,81 @@ def test_a_missing_bank_is_reported(tmp_path, monkeypatch):
         assert any("0 passages" in e for e in nr.validate_bank(3))
     finally:
         nr.load_passages.cache_clear()
+
+
+def _bank(tmp_path, monkeypatch, files: dict[str, str]):
+    (tmp_path / "y3").mkdir()
+    for name, text in files.items():
+        (tmp_path / "y3" / name).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(nr, "reading_dir", lambda: tmp_path)
+    nr.load_passages.cache_clear()
+
+
+@pytest.fixture
+def _fresh_cache():
+    yield
+    nr.load_passages.cache_clear()
+
+
+@pytest.mark.parametrize("text", ["- just\n- a list\n", "", "42\n"])
+def test_a_passage_file_that_is_not_a_mapping_is_named(tmp_path, monkeypatch, _fresh_cache, text):
+    """It was skipped silently, so the report never said which file was wrong."""
+    _bank(tmp_path, monkeypatch, {"odd.yaml": text})
+    assert any("odd.yaml" in e for e in nr.validate_bank(3)), nr.validate_bank(3)
+    assert any("odd.yaml" in e for e in nr.runtime_problems(3))
+
+
+MALFORMED = {
+    "a question that is a string": "questions: [just text, {id: q1, skill: find_info}]",
+    "questions is a number": "questions: 5",
+    "questions is a string": "questions: hello",
+    "body is a number": "body: 7\nquestions: [{id: q1, skill: find_info}]",
+    "question id is a list": "questions: [{id: [1], skill: find_info}, {id: [1], skill: find_info}]",
+    "passage id is a list": "id: [1]\nquestions: []",
+}
+
+
+@pytest.mark.parametrize("name", sorted(MALFORMED))
+def test_malformed_passages_are_reported_not_crashed_on(tmp_path, monkeypatch, _fresh_cache, capsys, name):
+    """validate_bank, runtime_problems, questions_for and the author's report script all
+    did q.get / len / count_words on whatever YAML produced, and crashed with a traceback."""
+    import importlib.util
+    _bank(tmp_path, monkeypatch, {"bad.yaml": MALFORMED[name]})
+    assert any("bad.yaml" in e for e in nr.validate_bank(3))
+    assert nr.runtime_problems(3)
+    nr.questions_for(3, "find_info")
+    spec = importlib.util.spec_from_file_location("check_naplan_reading",
+                                                  REPO / "scripts" / "check_naplan_reading.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main(["3"]) == 1
+    assert "PROBLEM: y3/bad.yaml" in capsys.readouterr().out
+
+
+def test_a_passage_dated_today_in_australia_passes_on_a_utc_machine():
+    """date.today() on a UTC runner is a day behind Australia for most of the day."""
+    from datetime import date, timedelta
+    p = _good()
+    p["created"] = (date.today() + timedelta(days=1)).isoformat()
+    assert not any("future" in e for e in _errs(p))
+
+
+def test_startup_checks_structure_not_the_authoring_rules(tmp_path, monkeypatch, _fresh_cache):
+    """The app runs runtime_problems before serving a reading pack. A rule that depends on
+    the machine's clock (or on word counts and style) must not stop a family's app."""
+    import yaml
+    shipped = {p["_source"].split("/")[1]: {k: v for k, v in p.items() if k != "_source"}
+               for p in nr.load_passages(3)}
+    for data in shipped.values():
+        data["created"] = "2999-01-01"
+    _bank(tmp_path, monkeypatch, {n: yaml.safe_dump(d, allow_unicode=True) for n, d in shipped.items()})
+    assert any("future" in e for e in nr.validate_bank(3))
+    assert nr.runtime_problems(3) == []
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_the_shipped_bank_passes_the_startup_check(year):
+    assert nr.runtime_problems(year) == []
 
 
 if __name__ == "__main__":

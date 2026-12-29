@@ -176,9 +176,23 @@ def test_a_naplan_pack_runs_a_tutored_session(key):
 def test_a_broken_reading_bank_stops_startup_not_the_lesson(monkeypatch):
     _skip_if_no_flask()
     app_mod, _c, _s = _client(enabled=["au_naplan_year3_reading"])
-    monkeypatch.setattr(app_mod, "validate_bank", lambda year: ["Year 3: 0 passages"])
+    monkeypatch.setattr(app_mod, "runtime_problems", lambda year: ["Year 3: 0 passages"])
     with pytest.raises(RuntimeError, match="reading passage bank"):
         app_mod._scan_enabled_templates()
+
+
+def test_switching_on_a_reading_pack_with_a_broken_bank_reports_and_changes_nothing(monkeypatch):
+    """At toggle time the same check runs inside _apply_pack_change: the parent gets the error
+    in the toggle's response, the pack stays off, and the packs already on are still loaded
+    (the scan clears SUBJECTS first, so a failed rollback would leave it half-empty)."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    monkeypatch.setattr(app_mod, "runtime_problems",
+                        lambda year: ["y3/x.yaml: missing body"] if year == 3 else [])
+    r = c.post("/settings/curricula/au_naplan_year3_reading/enable")
+    assert r.status_code == 400 and "reading passage bank" in r.get_json()["error"]
+    assert "au_naplan_year3_reading" not in app_mod._ENABLED_PACKS
+    assert set(app_mod.SUBJECTS) == {NUM5}
 
 
 def test_setup_page_counts_the_packs_it_ships():
