@@ -32,8 +32,8 @@ def _draw(src: str, nid: str, n: int, seed: int = 0):
 def test_twelve_sources_with_the_planned_node_counts():
     counts = {s: len(g) for s, g in ni.NAPLAN_ITEM_SOURCES.items()}
     assert counts == {
-        "naplan_y3_numeracy": 15, "naplan_y5_numeracy": 16, "naplan_y7_numeracy": 17,
-        "naplan_y9_numeracy": 17, "naplan_y3_conventions": 8, "naplan_y5_conventions": 8,
+        "naplan_y3_numeracy": 18, "naplan_y5_numeracy": 19, "naplan_y7_numeracy": 18,
+        "naplan_y9_numeracy": 22, "naplan_y3_conventions": 8, "naplan_y5_conventions": 8,
         "naplan_y7_conventions": 8, "naplan_y9_conventions": 11,
         "naplan_y3_reading": 6, "naplan_y5_reading": 7, "naplan_y7_reading": 8, "naplan_y9_reading": 9,
     }
@@ -359,7 +359,7 @@ if __name__ == "__main__":
 
 def test_wrong_year_skills_are_gone_from_the_packs():
     ids = {n for g in ni.NAPLAN_ITEM_SOURCES.values() for n in g}
-    for gone in ("nap3n_chance", "nap5n_negative", "nap5n_mean", "nap5n_fraction_whole",
+    for gone in ("nap5n_negative", "nap5n_mean", "nap5n_fraction_whole",
                  "nap7n_percent_change", "nap7c_active_passive"):
         assert gone not in ids, gone
     assert "nap9c_active_passive" in ids
@@ -487,3 +487,37 @@ def test_an_option_ending_in_a_full_stop_gets_no_second_one():
 def test_one_red_marble_is_singular():
     for it in _draw("naplan_y7_numeracy", "nap7n_probability", 200):
         assert "1 of them are" not in it.problem, it.problem
+
+
+def test_the_harder_and_missing_variants_have_correct_answers():
+    for it in _draw("naplan_y9_numeracy", "nap9n_equations_both", 200):
+        a, b, c, d = map(int, re.search(r"If (\d+)x \+ (\d+) = (\d+)x \+ (-?\d+)", it.problem).groups())
+        assert a * int(it.answer) + b == c * int(it.answer) + d
+    for it in _draw("naplan_y9_numeracy", "nap9n_mean_score", 200):
+        scores = [int(v) for v in re.search(r"scores are ([\d, ]+)\.", it.problem)[1].split(", ")]
+        target = int(re.search(r"to be (\d+)", it.problem)[1])
+        assert (sum(scores) + int(it.answer)) == target * (len(scores) + 1) and int(it.answer) > 0
+    for it in _draw("naplan_y9_numeracy", "nap9n_triangle_prism", 200):
+        length, base, height = map(int, re.search(r"is (\d+) cm long.*base (\d+) cm and height (\d+)", it.problem).groups())
+        assert int(it.answer) * 2 == base * height * length
+    for it in _draw("naplan_y9_numeracy", "nap9n_index_numeric", 200):
+        m = re.search(r"(\d+)\^(\d+) ([×÷]) \d+\^(\d+) = ", it.problem)
+        a, op, b = int(m[2]), m[3], int(m[4])
+        assert int(it.answer) == (a + b if op == "×" else a - b)
+    for it in _draw("naplan_y7_numeracy", "nap7n_equations_times", 200):
+        x = int(it.answer)
+        if "×" in it.problem:
+            k, total = map(int, re.search(r"If (\d+) × x = (\d+)", it.problem).groups())
+            assert k * x == total
+        else:
+            k, q = map(int, re.search(r"x ÷ (\d+) = (\d+)", it.problem).groups())
+            assert x == k * q
+    for it in _draw("naplan_y5_numeracy", "nap5n_hundredths", 200):
+        a, b = map(float, re.findall(r"\d+\.\d\d", it.problem))
+        assert abs(float(it.answer) - (a + b)) < 1e-9
+    for it in _draw("naplan_y5_numeracy", "nap5n_chance", 200):
+        red, blue = map(int, re.search(r"holds (\d+) red and (\d+) blue", it.problem).groups())
+        assert it.choices[ord(it.answer) - 65] == f"{red}/{red + blue}"
+    for it in _draw("naplan_y3_numeracy", "nap3n_unit_fractions", 200):
+        parts = re.search(r"into (\d+) equal", it.problem)
+        assert not parts or int(parts[1]) in (2, 3, 4, 5, 8, 10), it.problem

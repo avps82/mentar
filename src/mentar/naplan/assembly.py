@@ -18,7 +18,12 @@ import yaml
 
 from mentar.engine.au_items import AU_YEAR2_GENERATORS
 from mentar.engine.itemgen import ItemGenerator
-from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES, STRETCH_NODES
+from mentar.engine.naplan_items import (
+    EXAM_EXCLUDED_NODES,
+    HARDEST_ONLY_NODES,
+    NAPLAN_ITEM_SOURCES,
+    STRETCH_NODES,
+)
 from mentar.engine.naplan_reading import load_passages
 from mentar.naplan import constants as C
 from mentar.naplan.items import ExamItem
@@ -27,9 +32,9 @@ from mentar.paths import bundle_root
 # Skills a child can reasonably do without a calculator (Years 7 and 9, first part).
 NONCALC_NODES = {
     7: ("nap7n_integers", "nap7n_order_ops", "nap7n_fractions", "nap7n_mult_decimals",
-        "nap7n_equations", "nap7n_angles", "nap7n_quadrant", "nap7n_area_rectangle"),
+        "nap7n_equations", "nap7n_angles", "nap7n_quadrant", "nap7n_area_rectangle", "nap7n_equations_times"),
     9: ("nap9n_expressions", "nap9n_combine", "nap9n_two_step", "nap9n_index_laws",
-        "nap9n_neg_mult", "nap9n_squares"),
+        "nap9n_neg_mult", "nap9n_squares", "nap9n_index_numeric"),
 }
 
 _STRAND_GROUP = {"Number": "number", "Algebra": "number", "Finance": "number", "Measurement": "measurement",
@@ -94,7 +99,8 @@ def numeracy_testlet(year: int, code: str, size: int, rng: random.Random, seen: 
                      prefix: str) -> list[ExamItem]:
     lower_year = 1 if year == 3 else year - 2
     mix = _LEVEL_MIX[code]
-    own = _pool(year)
+    own = [r for r in _pool(year)
+           if r[0] not in EXAM_EXCLUDED_NODES and (code == "F" or r[0] not in HARDEST_ONLY_NODES)]
     levels = {"lower": _pool(lower_year), "own": [r for r in own if r[0] not in STRETCH_NODES],
               "stretch": [r for r in own if r[0] in STRETCH_NODES]}
     if code == "A0":

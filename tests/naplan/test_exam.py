@@ -385,6 +385,17 @@ def test_no_question_comes_from_a_year_above(year):
                         assert int(d["node"][3]) <= year, d["node"]
 
 
+def test_year_3_tests_have_no_probability_and_scatterplots_only_in_the_hardest_set():
+    for seed in range(25):
+        for year, fraction in ((3, 1.0), (3, 0.0), (9, 1.0), (9, 0.6), (9, 0.0)):
+            exam = run(_started(year, "numeracy", seed), fraction)
+            for testlet in exam.state["sections"][-1]["testlets"]:
+                nodes = {d["node"] for d in testlet["items"]}
+                assert "nap3n_chance" not in nodes
+                if testlet["code"] != "F":
+                    assert "nap9n_scatter" not in nodes, (testlet["code"], seed)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
 

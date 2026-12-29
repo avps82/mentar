@@ -63,6 +63,42 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
+  - id: nap5n_division_whole
+    label: "Sharing equally (division)"
+    strand: "Number"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "324 eggs are shared equally into 9 trays. How many eggs are in each?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap5n_hundredths
+    label: "Adding decimals with hundredths"
+    strand: "Number"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "What is 4.99 + 8.81?"
+    verifier:
+      answer_type: decimal
+      checker: decimal_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap5n_chance
+    label: "Probability as a fraction"
+    strand: "Probability"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "A bag holds 7 red and 4 blue marbles. You take one without looking. What is the chance it is red? A) 8/12  B) 7/4  C) 4/11  D) 7/11. Answer with the letter."
+    verifier:
+      answer_type: mc4
+      checker: mc_choice
+    bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
+
   - id: nap5n_division_remainder
     label: "Division with a remainder, as a mixed number"
     strand: "Number"

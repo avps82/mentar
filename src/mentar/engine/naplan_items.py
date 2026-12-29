@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import random
 import re
+import re as _re
 import weakref
 from functools import reduce
 from math import gcd
@@ -337,15 +338,112 @@ gen_punct_marks_y9 = _choice("Which sentence is punctuated correctly?", [
      ("I wanted to go, however the tickets had sold out.",
       "I wanted to go however; the tickets had sold out.",
       "I wanted to go; however the, tickets had sold out.")),
-    ("Three players — Ali, Mei and Tom — scored goals.",
-     ("Three players — Ali, Mei and Tom scored goals.",
-      "Three players Ali — Mei and Tom — scored goals.",
-      "Three — players Ali, Mei and Tom — scored goals.")),
+    ("Three players – Ali, Mei and Tom – scored goals.",
+     ("Three players – Ali, Mei and Tom scored goals.",
+      "Three players Ali – Mei and Tom – scored goals.",
+      "Three – players Ali, Mei and Tom – scored goals.")),
     ("The experiment failed: the battery was flat.",
      ("The experiment failed, the battery was flat.",
       "The experiment: failed the battery was flat.",
       "The experiment failed the battery: was flat.")),
 ])
+
+
+# ───────────── Harder and missing own-year variants (curriculum check follow-up, 2026-12-30) ─────────────
+
+def gen_unit_fractions_y3(rng: random.Random):
+    """Only the Year 3 unit fractions (ACARA AC9M3N02 plus halves/quarters/eighths)."""
+    while True:
+        item = _au._gen_unit_fractions(rng)
+        parts = _re.search(r"into (\d+) equal", item[2])
+        if not parts or int(parts[1]) in (2, 3, 4, 5, 8, 10):
+            return item
+
+
+def gen_division_whole(rng: random.Random):
+    """One-digit divisor, no remainder, in a context."""
+    d, q = rng.randint(3, 9), rng.randint(12, 60)
+    thing, group = rng.choice([("pencils", "boxes"), ("chairs", "rows"), ("cards", "piles"), ("eggs", "trays")])
+    return ("int", "int_exact",
+            f"{d * q} {thing} are shared equally into {d} {group}. How many {thing} are in each?", str(q))
+
+
+def gen_hundredths(rng: random.Random):
+    """Adding money-style decimals with hundredths."""
+    a, b = rng.randint(105, 895), rng.randint(105, 895)
+    if a % 10 == 0:
+        a += 5
+    total = a + b
+    return ("decimal", "decimal_exact", f"What is {a / 100:.2f} + {b / 100:.2f}?", f"{total / 100:.2f}")
+
+
+def gen_chance_fraction(rng: random.Random):
+    """Probability of one colour as a fraction (Year 5, AC9M5P01)."""
+    red, blue = rng.sample(range(1, 8), 2)
+    total = red + blue
+    right = f"{red}/{total}"
+    options, idx = _place(rng, right, [f"{blue}/{total}", f"{red}/{blue}", f"{blue}/{red}",
+                                       f"{red + 1}/{total + 1}", f"1/{total}"])
+    return _mc(f"A bag holds {red} red and {blue} blue marbles. You take one without looking. "
+               "What is the chance it is red?", options, idx)
+
+
+def gen_equations_times(rng: random.Random):
+    """One-step equations with multiplication and division."""
+    k, x = rng.randint(3, 12), rng.randint(3, 12)
+    if rng.random() < 0.5:
+        return ("int", "int_exact", f"If {k} × x = {k * x}, what is x?", str(x))
+    return ("int", "int_exact", f"If x ÷ {k} = {x}, what is x?", str(k * x))
+
+
+def gen_index_numeric(rng: random.Random):
+    """Index laws with a number as the base."""
+    base, a, b = rng.choice([2, 3, 5, 7, 10]), rng.randint(2, 6), rng.randint(2, 5)
+    if rng.random() < 0.5:
+        stem, ans = f"{base}^{a} × {base}^{b} = {base}^?", a + b
+    else:
+        stem, ans = f"{base}^{a + b} ÷ {base}^{b} = {base}^?", a
+    return ("int", "int_exact", f"What number goes in place of the question mark? {stem}", str(ans))
+
+
+def gen_equations_both_sides(rng: random.Random):
+    """ax + b = cx + d with a whole-number answer."""
+    x = rng.randint(2, 12)
+    c = rng.randint(2, 5)
+    a = c + rng.randint(1, 5)
+    b = rng.randint(1, 15)
+    d = a * x + b - c * x
+    return ("int", "int_exact", f"If {a}x + {b} = {c}x + {d}, what is x?", str(x))
+
+
+def gen_mean_new_score(rng: random.Random):
+    """The score needed to reach a mean (Year 9 data reasoning)."""
+    n = rng.choice([3, 4])
+    scores = [rng.randint(10, 18) for _ in range(n)]
+    target = rng.randint(12, 18)
+    need = target * (n + 1) - sum(scores)
+    while need <= 0:
+        target += 1
+        need = target * (n + 1) - sum(scores)
+    name = rng.choice(_NAMES)
+    return ("int", "int_exact",
+            f"{name}'s scores are {', '.join(map(str, scores))}. What score is needed next time "
+            f"for the mean of all {n + 1} scores to be {target}?", str(need))
+
+
+def gen_triangular_prism(rng: random.Random):
+    base, height, length = rng.choice([4, 6, 8, 10, 12]), rng.randint(3, 9), rng.randint(5, 20)
+    return ("int", "int_exact",
+            f"A prism is {length} cm long. Its end is a triangle with base {base} cm and height "
+            f"{height} cm. What is the volume of the prism in cubic centimetres?",
+            str(base * height // 2 * length))
+
+
+def gen_map_scale(rng: random.Random):
+    km, cm = rng.choice([2, 5, 10, 20, 25, 50]), rng.randint(3, 15)
+    return ("int", "int_exact",
+            f"On a map, 1 cm stands for {km} km. Two towns are {cm} cm apart on the map. "
+            "How many kilometres apart are they?", str(km * cm))
 
 
 # ──────────────────────── Conventions: spelling bank (NEW, original) ────────────────────────
@@ -960,7 +1058,10 @@ NAPLAN_Y3_NUMERACY: dict[str, GenFn] = {
     "nap3n_subtraction": gen_sub_march_y3,
     "nap3n_mult_facts": _au.gen_mult_facts_3_4_5_10,
     "nap3n_division": _au._gen_whole_number_division,
-    "nap3n_unit_fractions": _au._gen_unit_fractions,
+    "nap3n_unit_fractions": gen_unit_fractions_y3,
+    "nap3n_add_regroup": _au.gen_add_within_1000,
+    "nap3n_sub_regroup": _au.gen_sub_within_1000,
+    "nap3n_chance": _J.gen_chance_words,
     "nap3n_money": _J.gen_money_change,
     "nap3n_pattern": _J.gen_number_pattern_add,
     "nap3n_elapsed_time": gen_elapsed_time_y3,
@@ -976,7 +1077,10 @@ NAPLAN_Y5_NUMERACY: dict[str, GenFn] = {
     "nap5n_decimal_place_value": _au.gen_decimal_place_value,
     "nap5n_add_sub_decimals": _au.gen_add_sub_decimals,
     "nap5n_mult_facts": _au.gen_mult_facts_to_10x10,
+    "nap5n_division_whole": gen_division_whole,
     "nap5n_division_remainder": _au.gen_division_remainder_as_fraction,
+    "nap5n_hundredths": gen_hundredths,
+    "nap5n_chance": gen_chance_fraction,
     "nap5n_equiv_fractions": _au._gen_equivalent_fractions,
     "nap5n_fraction_of_amount": gen_fraction_of_amount,
     "nap5n_percent": _au.gen_percentage_of_quantity,
@@ -1001,6 +1105,7 @@ NAPLAN_Y7_NUMERACY: dict[str, GenFn] = {
     "nap7n_best_buy": AU_ESSENTIAL_Y11_GENERATORS["au11e_best_buy"],
     "nap7n_ratio": gen_ratio_share(7),
     "nap7n_equations": _au.gen_one_step_equations,
+    "nap7n_equations_times": gen_equations_times,
     "nap7n_area_rectangle": gen_area_rectangle,
     "nap7n_area_triangle": _J.gen_area_triangle,
     "nap7n_volume": _J.gen_volume_prism,
@@ -1015,7 +1120,12 @@ NAPLAN_Y9_NUMERACY: dict[str, GenFn] = {
     "nap9n_expressions": _au.gen_word_to_expression,
     "nap9n_combine": _au.gen_combine_expressions,
     "nap9n_two_step": _au.gen_two_step_equations,
+    "nap9n_index_numeric": gen_index_numeric,
     "nap9n_index_laws": gen_index_laws,
+    "nap9n_equations_both": gen_equations_both_sides,
+    "nap9n_mean_score": gen_mean_new_score,
+    "nap9n_triangle_prism": gen_triangular_prism,
+    "nap9n_map_scale": gen_map_scale,
     "nap9n_neg_mult": _au.gen_negative_multiplication,
     "nap9n_squares": _au.gen_squares,
     "nap9n_div_decimals": _au.gen_div_decimal_by_decimal,
@@ -1087,16 +1197,21 @@ NAPLAN_Y9_READING = _reading_source(9)
 # official descriptions place in the top band). Practice keeps them; in a timed test they
 # appear only in the harder sets.
 STRETCH_NODES: frozenset[str] = frozenset({
-    "nap3n_elapsed_time", "nap3n_perimeter", "nap3n_picture_graph",
+    "nap3n_elapsed_time", "nap3n_perimeter", "nap3n_picture_graph", "nap3n_add_regroup", "nap3n_sub_regroup",
     "nap5n_add_sub_decimals", "nap5n_division_remainder", "nap5n_percent", "nap5n_unit_convert",
-    "nap5n_24h_time",
+    "nap5n_24h_time", "nap5n_hundredths",
     "nap7n_mult_decimals", "nap7n_ratio", "nap7n_area_triangle", "nap7n_volume", "nap7n_median",
     # Pythagoras (AC9M8M06) is Year 8 content, so at level by the check; it is here so Year 9's
     # harder sets have a third skill until harder Year 9 variants exist. Scatterplots are Year 10
     # content (AC9M10ST02). Two-stage chance (Year 8) is NOT here: it is Year 9's only
     # probability skill, and probability is 5-10% of the test.
-    "nap9n_index_laws", "nap9n_scatter", "nap9n_pythagoras",
+    "nap9n_index_laws", "nap9n_scatter", "nap9n_pythagoras", "nap9n_equations_both", "nap9n_triangle_prism",
 })
+
+# In practice but never in a timed test: NAPLAN does not assess probability in Year 3.
+EXAM_EXCLUDED_NODES: frozenset[str] = frozenset({"nap3n_chance"})
+# Above the year (scatterplots are Year 10): only in the very hardest set.
+HARDEST_ONLY_NODES: frozenset[str] = frozenset({"nap9n_scatter"})
 
 NAPLAN_ITEM_SOURCES: dict[str, dict[str, GenFn]] = {
     "naplan_y3_numeracy": NAPLAN_Y3_NUMERACY,

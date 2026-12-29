@@ -183,6 +183,42 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
+  - id: nap3n_add_regroup
+    label: "Adding three-digit numbers with carrying"
+    strand: "Number"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "What is 494 + 244?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap3n_sub_regroup
+    label: "Subtracting three-digit numbers with borrowing"
+    strand: "Number"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "What is 594 − 438?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap3n_chance
+    label: "Chance words"
+    strand: "Probability"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "Which of these is IMPOSSIBLE? A) the sun rising tomorrow morning  B) a tossed coin landing on heads  C) picking a red marble from a bag of only red marbles  D) a pet dog laying an egg. Answer with the letter."
+    verifier:
+      answer_type: mc4
+      checker: mc_choice
+    bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
+
   - id: nap3n_time_oclock
     label: "Reading o'clock time"
     strand: "Measurement"

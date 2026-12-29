@@ -348,7 +348,8 @@ def test_a_toggle_shows_it_is_working_before_it_says_on_or_off():
         assert during["locked"], "the switch stayed clickable mid-flight -- a second click races it"
 
         browser.wait_for(
-            "!document.querySelector('.curricula-row .hint').classList.contains('toggle-busy')"
+            "!document.querySelector('.curricula-row .hint').classList.contains('toggle-busy')",
+            timeout=60.0,  # a toggle rescans every pack; slow on a busy machine
         )
         after = browser.js("""
             (() => {
@@ -1336,6 +1337,39 @@ def test_a_practice_test_runs_on_a_phone_with_a_live_clock():
                 document.querySelector('#naplan-form button').click(); })()""")  # the default button: what Enter does
             browser.wait_for("!!document.body && document.body.textContent.includes('Question 2 of')")
             assert browser.js("document.querySelectorAll('.exam-nav button.answered').length") == 1
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_read_aloud_uses_the_server_when_the_browser_has_no_voice():
+    """Linux browsers often list no voices. Then the click must fetch audio from Mentar and
+    actually play it (autoplay rules allow this only because it follows the click)."""
+    _skip_unless_browser()
+    if shutil.which("espeak-ng") is None:
+        import pytest
+        pytest.skip("espeak-ng not installed")
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        browser.goto(server.url + "/topics?subject=fractions")
+        browser.js("""document.querySelector('form [value=unit_fractions]').closest('form')
+                      .querySelector('button').click()""")
+        browser.wait_for("!!document.querySelector('.tts-btn')")
+        browser.js("""window.speechSynthesis.getVoices = () => [];
+            window.__played = null;
+            const play = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play = function () {
+                return play.call(this).then(() => { window.__played = 'ok'; },
+                                            e => { window.__played = String(e); }); };""")
+        # a REAL click: a scripted .click() does not count as the child doing something
+        x, y = browser.js("""(() => { const r = document.querySelector('.tts-btn').getBoundingClientRect();
+                              return [r.x + r.width / 2, r.y + r.height / 2]; })()""")
+        for kind in ("mousePressed", "mouseReleased"):
+            browser.send("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
+        browser.wait_for("window.__played !== null", timeout=30)
+        assert browser.js("window.__played") == "ok", browser.js("window.__played")
     finally:
         if browser:
             browser.close()
