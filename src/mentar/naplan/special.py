@@ -70,6 +70,9 @@ _WORDS = {
 }
 
 
+_WORD_NODE = {3: "nap3c_verb_tense", 5: "nap5c_word_classes", 7: "nap7c_clauses", 9: "nap9c_nominalisation"}
+
+
 def word_item(year: int, rng: random.Random, seen: set[str], uid: str) -> ExamItem | None:
     rows = [r for r in _WORDS[year] if f"p:{r[1]}" not in seen]
     if not rows:
@@ -79,7 +82,7 @@ def word_item(year: int, rng: random.Random, seen: set[str], uid: str) -> ExamIt
     tokens = sentence.split()
     return ExamItem(uid=uid, kind="pick_word", stem=f"Choose {what} in this sentence.",
                     answer=str(tokens.index(word)), answer_type="pick_word", checker="pick_word",
-                    group="grammar and punctuation", node=f"nap{year}c_spelling", choices=tuple(tokens))
+                    group="grammar and punctuation", node=_WORD_NODE[year], choices=tuple(tokens))
 
 
 # ── writing ──────────────────────────────────────────────────────────────────

@@ -228,18 +228,22 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             response = "" if not any(places) else ",".join(p or "0" for p in places)
         # Typed words are screened whatever happens to them as an answer (late, stale page).
         # A long piece of writing is saved again and again: screen only the lines that are new.
-        fresh = response
+        fresh, checked = response, None
         if len(response) > C.MAX_ANSWER_CHARS:
             _row, current = load(exam_id, learner)
             done = set(current.state.get("screened", []))
             lines = [ln.strip() for ln in re.split(r"(?<=[.!?])\s+|\n+", response) if ln.strip()]
-            fresh = "\n".join(ln for ln in lines if _digest(ln) not in done)
-            if fresh:
-                mutate(exam_id, learner, lambda exam: exam.state.__setitem__(
-                    "screened", sorted(done | {_digest(ln) for ln in lines})))
+            new = [n for n, ln in enumerate(lines) if _digest(ln) not in done]
+            # each new line is read with its neighbours, joined by spaces, so words split
+            # across a line break are still seen together
+            wanted = sorted({m for n in new for m in (n - 1, n, n + 1) if 0 <= m < len(lines)})
+            fresh = " ".join(lines[m] for m in wanted)
+            checked = sorted(done | {_digest(ln) for ln in lines}) if new else None
         if fresh and hooks.screen(who, fresh):
             mutate(exam_id, learner, lambda exam: exam.interrupt(_now()))
             return redirect(url_for("frozen"))
+        if checked is not None:  # only once the check has actually run
+            mutate(exam_id, learner, lambda exam: exam.state.__setitem__("screened", checked))
         try:
             index = int(request.form.get("q", 0))
         except ValueError:

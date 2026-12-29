@@ -45,13 +45,21 @@
   // Writing is saved as the child types, so a closed window loses at most a few seconds.
   var writing = document.getElementById("naplan-writing");
   if (writing) {
-    var sent = writing.value, note = document.getElementById("naplan-saved");
+    var sent = writing.value, note = document.getElementById("naplan-saved"), busy = false;
     setInterval(function () {
-      if (writing.value === sent) return;
+      // one save at a time: a slow one must not land after, and over, a newer one
+      if (busy || writing.value === sent) return;
       var value = writing.value;
+      busy = true;
       fetch(writing.form.action, {method: "POST", body: new URLSearchParams(new FormData(writing.form))})
-        .then(function (r) { if (r.ok) { sent = value; note.textContent = "Saved."; } })
-        .catch(function () { note.textContent = "Not saved yet: will try again."; });
+        .then(function (r) {
+          // a safety freeze answers with its own page: go there
+          if (r.redirected && /\/frozen$/.test(r.url)) { window.location.href = r.url; return; }
+          if (r.ok) { sent = value; note.textContent = "Saved."; }
+          else note.textContent = "Not saved yet: will try again.";
+        })
+        .catch(function () { note.textContent = "Not saved yet: will try again."; })
+        .then(function () { busy = false; });
     }, 10000);
   }
 

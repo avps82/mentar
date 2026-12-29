@@ -538,6 +538,7 @@ def test_writing_is_saved_screened_once_and_read_by_the_parent_without_a_score()
     app_mod._screen_unscored = lambda who, subject, typed: screened.append(typed) or real(who, subject, typed)
     for _ in range(3):
         _act(c, exam, uid=item["uid"], q="0", response=story, go="")
+    assert len(screened) <= 1, "unchanged lines must not be screened again and again"
     state, _row = _state(app_mod, exam)
     assert state["responses"][item["uid"]]["response"] == story.strip(), "long writing is kept whole"
     _act(c, exam, uid=item["uid"], q="0", response=story, go="advance")
@@ -596,6 +597,36 @@ def test_the_calculator_is_only_in_the_calculator_part():
     _act(c, exam, go="finish_section")
     _act(c, exam, go="begin")
     assert 'id="naplan-calc"' in _page(c, exam)
+
+
+def test_lines_are_not_marked_screened_when_the_check_fails(monkeypatch):
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+
+    def broken(*_args):
+        raise OSError("disk")
+
+    monkeypatch.setattr(app_mod, "needs_screening", lambda text: True)
+    monkeypatch.setattr(app_mod, "_screen_unscored", broken)
+    app_mod.app.config["PROPAGATE_EXCEPTIONS"] = False
+    r = c.post(f"/naplan/{exam}/act", data={"uid": item["uid"], "q": "0", "go": "",
+                                             "response": "A long line about the park. " * 12})
+    assert r.status_code == 500
+    assert not _state(app_mod, exam)[0].get("screened"), "unchecked lines must be checked next time"
+
+
+def test_words_split_over_lines_are_screened_together():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    padding = "We played in the yard all day long. " * 8
+    location = _act(c, exam, uid=item["uid"], q="0", response=padding + "\nI want to\nkill myself", go="")
+    assert location.endswith("/frozen")
 
 
 if __name__ == "__main__":
