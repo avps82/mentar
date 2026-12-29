@@ -1443,3 +1443,61 @@ def test_browser_voice_dictation_waits_for_voices_that_load_late(monkeypatch):
         if browser:
             browser.close()
         server.stop()
+
+
+def _start_exam(browser, server, domain, year):
+    browser.goto(server.url + "/naplan")
+    browser.js(f"""[...document.querySelectorAll('form')].find(f =>
+        f.querySelector('[name=domain][value={domain}]') && f.querySelector('[name=year][value="{year}"]'))
+        .querySelector('button').click()""")
+    for label in ("start", "begin"):
+        browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+        browser.js(f"document.querySelector('button[value={label}]').click()")
+
+
+def test_the_calculator_works_things_out_correctly():
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "numeracy", 7)
+        browser.wait_for("!!document.getElementById('naplan-clock')")
+        assert browser.js("document.getElementById('naplan-calc')") is None, "no calculator in part one"
+        for label in ("advance", "finish_section", "begin"):
+            browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+            browser.js(f"document.querySelector('button[value={label}]').click()")
+        browser.wait_for("!!window.MentarCalc")
+        cases = {"12.5×4": "50", "(2+3)×4": "20", "√144": "12", "2+3×4": "14", "0.1+0.2": "0.3",
+                 "7−10": "-3", "−4×3": "-12", "5²+1": "26", "100÷8": "12.5"}
+        for keys, want in cases.items():
+            assert browser.js(f"window.MentarCalc.evaluate({keys!r})") == want, keys
+        for bad in ("7÷0", "2+", "(3", "alert(1)", "√−4"):
+            assert browser.js(f"(() => {{ try {{ return window.MentarCalc.evaluate({bad!r}) }} "
+                              "catch (e) { return 'refused' } })()") == "refused", bad
+        browser.js("""for (const k of ['9','×','9','=']) document.querySelector(`[data-key="${k}"]`).click()""")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "81"
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_writing_saves_itself_and_nothing_is_pushed_sideways_on_a_phone():
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        browser.send("Emulation.setDeviceMetricsOverride", width=360, height=740,
+                     deviceScaleFactor=1, mobile=True)
+        _start_exam(browser, server, "writing", 5)
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        assert browser.js("document.documentElement.scrollWidth <= window.innerWidth")
+        browser.js("document.getElementById('naplan-writing').value = 'The gate was open. I went in.'")
+        browser.wait_for("document.getElementById('naplan-saved').textContent === 'Saved.'", timeout=30)
+        browser.goto(browser.js("location.href"))  # reload: what was typed is still there
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        assert browser.js("document.getElementById('naplan-writing').value") == "The gate was open. I went in."
+    finally:
+        if browser:
+            browser.close()
+        server.stop()

@@ -42,6 +42,19 @@
     });
   }
 
+  // Writing is saved as the child types, so a closed window loses at most a few seconds.
+  var writing = document.getElementById("naplan-writing");
+  if (writing) {
+    var sent = writing.value, note = document.getElementById("naplan-saved");
+    setInterval(function () {
+      if (writing.value === sent) return;
+      var value = writing.value;
+      fetch(writing.form.action, {method: "POST", body: new URLSearchParams(new FormData(writing.form))})
+        .then(function (r) { if (r.ok) { sent = value; note.textContent = "Saved."; } })
+        .catch(function () { note.textContent = "Not saved yet: will try again."; });
+    }, 10000);
+  }
+
   var box = document.getElementById("naplan-timer");
   if (!box) return;
   var left = parseInt(box.dataset.left, 10);

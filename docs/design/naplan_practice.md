@@ -56,8 +56,12 @@ ACARA, so Mentar writes its own.
 - The child sees no score. The parent sees an indicative level with "not a NAPLAN result" wording.
 - Conventions of language: spelling (two sets heard and typed, one proofreading; locks once left), then grammar
   and punctuation, on one clock. The word is spoken on this computer and is never in the page.
-- Differences from the real test: no calculator, drag-and-drop or
-  hot-spot items; difficulty comes from the year a skill belongs to.
+- Calculator part (Years 7/9): an on-screen calculator. Question styles from the real test: put-in-order
+  (drop-down places) and click-a-word.
+- Writing: one unchosen story or persuasive task, 40/42 minutes, saved as typed, safety-screened line by
+  line. No score and no model feedback: a grown-up reads it with a ten-point guide.
+- Differences from the real test: no dragging or hot-spot pictures; no parent-gated pause (needs the parent
+  PIN); difficulty comes from the year a skill belongs to.
 
 ## Level (curriculum check, 2026-12-30)
 NAPLAN is sat in March, so it mostly asks what was taught in earlier years. Checked against the
@@ -77,5 +81,4 @@ Australian Curriculum v9 and ACARA's framework and proficiency descriptions:
   were recommended and are not written.
 
 ## Not built yet (see the plan)
-Writing; an on-screen calculator; drag-and-drop
-and hot-spot items; a parent-gated pause.
+Dragging and hot-spot pictures; a parent-gated pause (needs the parent PIN gate).

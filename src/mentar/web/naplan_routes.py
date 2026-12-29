@@ -7,8 +7,10 @@ The answer key never reaches the browser.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -19,6 +21,7 @@ from flask import Blueprint, Response, abort, jsonify, redirect, render_template
 from mentar.naplan import constants as C
 from mentar.naplan.results import NOTICE, compute_result
 from mentar.naplan.session import ExamError, ExamSession
+from mentar.naplan.special import MARKING_GUIDE
 from mentar.web import speech
 
 
@@ -29,6 +32,10 @@ class Hooks:
     store: Callable[[], object]                 # LearnerStore
     screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
     available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
+
+
+def _digest(line: str) -> str:
+    return hashlib.sha1(line.encode('utf-8')).hexdigest()[:16]
 
 
 def _now() -> datetime:
@@ -158,7 +165,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             except ValueError:
                 index = 0
             item = items[index]
-            stages = 1 if exam.section["kind"] == "noncalc" else C.STAGES
+            stages = 1 if exam.section["kind"] in C.SINGLE_STAGE else C.STAGES
             view.update(
                 index=index, at=_at(state),
                 nav=[{"answered": bool(m["response"]), "flagged": m["flagged"]} for m in marks],
@@ -215,8 +222,22 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         response = request.form.get("response", "").strip()
         flagged = request.form.get("flag") == "1"
         go = request.form.get("go", "")
+        # Put-in-order sends one place per value; keep them as "2,1,4,3" (0 = not chosen).
+        places = [request.form.get(f"pos{n}", "") for n in range(8) if f"pos{n}" in request.form]
+        if places:
+            response = "" if not any(places) else ",".join(p or "0" for p in places)
         # Typed words are screened whatever happens to them as an answer (late, stale page).
-        if response and hooks.screen(who, response):
+        # A long piece of writing is saved again and again: screen only the lines that are new.
+        fresh = response
+        if len(response) > C.MAX_ANSWER_CHARS:
+            _row, current = load(exam_id, learner)
+            done = set(current.state.get("screened", []))
+            lines = [ln.strip() for ln in re.split(r"(?<=[.!?])\s+|\n+", response) if ln.strip()]
+            fresh = "\n".join(ln for ln in lines if _digest(ln) not in done)
+            if fresh:
+                mutate(exam_id, learner, lambda exam: exam.state.__setitem__(
+                    "screened", sorted(done | {_digest(ln) for ln in lines})))
+        if fresh and hooks.screen(who, fresh):
             mutate(exam_id, learner, lambda exam: exam.interrupt(_now()))
             return redirect(url_for("frozen"))
         try:
@@ -286,6 +307,6 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             result = json.loads(r["result_json"]) if r["result_json"] else None
             rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
                          "started": _local(r["started_at"]), "result": result})
-        return render_template("naplan/parent.html", rows=rows, notice=NOTICE)
+        return render_template("naplan/parent.html", rows=rows, notice=NOTICE, guide=MARKING_GUIDE)
 
     return bp

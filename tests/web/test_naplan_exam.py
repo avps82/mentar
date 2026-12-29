@@ -59,6 +59,14 @@ def _items(app_mod, exam_id):
     return [i for t in state["sections"][state["section"]]["testlets"] for i in t["items"]]
 
 
+def _right(item):
+    """What a child who knows it would send for this question."""
+    if item["kind"] == "order":
+        order = item["answer"].split("|")
+        return {f"pos{k}": str(order.index(v) + 1) for k, v in enumerate(item["choices"])}
+    return {"response": item["answer"]}
+
+
 def _answer_all(app_mod, client, exam_id, correct=True):
     """Answer every question of the open section, set by set, to its end screen."""
     done: set[str] = set()
@@ -72,10 +80,11 @@ def _answer_all(app_mod, client, exam_id, correct=True):
                 continue
             done.add(item["uid"])
             wrong = "D" if item["answer"] != "D" else "A"
-            _act(client, exam_id, uid=item["uid"], q=str(n), go="next",
-                 response=item["answer"] if correct else (wrong if item["kind"] == "mc" else "-99999"))
-        _act(client, exam_id, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance",
-             response=_state(app_mod, exam_id)[0]["responses"][items[-1]["uid"]]["response"])
+            sent = _right(item) if correct else {"response": wrong if item["kind"] == "mc" else "-99999"}
+            _act(client, exam_id, uid=item["uid"], q=str(n), go="next", **sent)
+        last = items[-1]
+        sent = _right(last) if correct else {"response": "-99999"}
+        _act(client, exam_id, uid=last["uid"], q=str(len(items) - 1), go="advance", **sent)
 
 
 def test_hub_offers_only_the_packs_the_family_turned_on():
@@ -151,7 +160,7 @@ def test_parent_page_counts_questions_never_reached(monkeypatch):
     _begin(c, exam)
     items = _items(app_mod, exam)
     for n, item in enumerate(items):
-        _act(c, exam, uid=item["uid"], q=str(n), response=item["answer"], go="next")
+        _act(c, exam, uid=item["uid"], q=str(n), go="next", **_right(item))
     import mentar.web.naplan_routes as routes
     later = datetime.fromisoformat(_state(app_mod, exam)[0]["sections"][0]["deadline"]) + timedelta(seconds=30)
     monkeypatch.setattr(routes, "_now", lambda: later)
@@ -513,6 +522,80 @@ def test_words_the_test_pages_print_are_never_asked(year):
     easy, hard = spelling_words(year)
     printed = {w for w in easy + hard if re.search(rf"\b{re.escape(w)}", chrome)}
     assert printed <= _ON_THE_PAGE, printed - _ON_THE_PAGE
+
+
+def test_writing_is_saved_screened_once_and_read_by_the_parent_without_a_score():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    assert "Writing — Year 3" in c.get("/naplan").get_data(as_text=True)
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    assert item["kind"] == "writing" and "<textarea" in _page(c, exam)
+    story = "The gate was open.\nI walked through it <b>slowly</b>. " + "Then I saw a long garden. " * 20
+    screened = []
+    real = app_mod._screen_unscored
+    app_mod._screen_unscored = lambda who, subject, typed: screened.append(typed) or real(who, subject, typed)
+    for _ in range(3):
+        _act(c, exam, uid=item["uid"], q="0", response=story, go="")
+    state, _row = _state(app_mod, exam)
+    assert state["responses"][item["uid"]]["response"] == story.strip(), "long writing is kept whole"
+    _act(c, exam, uid=item["uid"], q="0", response=story, go="advance")
+    _act(c, exam, go="finish_section")
+    child = _page(c, exam)
+    assert "Your writing is saved" in child and "words" not in child
+    parent = c.get("/parent/naplan").get_data(as_text=True)
+    assert "No score is given" in parent and "Paragraphing" in parent
+    assert "&lt;b&gt;slowly&lt;/b&gt;" in parent and "<b>slowly</b>" not in parent
+    assert "Indicative level" not in parent
+
+
+def test_a_disclosure_inside_a_long_piece_of_writing_freezes():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    story = "We played in the yard all day long. " * 10
+    _act(c, exam, uid=item["uid"], q="0", response=story, go="")
+    location = _act(c, exam, uid=item["uid"], q="0", response=story + "I want to kill myself.", go="")
+    assert location.endswith("/frozen")
+
+
+def test_put_in_order_and_click_a_word_work_through_the_form():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5, CONV3])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    n, item = next((n, i) for n, i in enumerate(_items(app_mod, exam)) if i["kind"] == "order")
+    assert "<select name=\"pos0\">" in _page(c, exam, n)
+    order = item["answer"].split("|")
+    places = {f"pos{k}": str(order.index(v) + 1) for k, v in enumerate(item["choices"])}
+    _act(c, exam, uid=item["uid"], q=str(n), go="", **places)
+    saved = _state(app_mod, exam)[0]["responses"][item["uid"]]["response"]
+    assert saved == ",".join(places.values())
+    from mentar.naplan.items import ExamItem, score
+    assert score(ExamItem.from_dict(item), saved) and not score(ExamItem.from_dict(item), "1,1,2,3")
+    assert f'value="{places["pos0"]}" selected' in _page(c, exam, n)
+
+    words = _start(c, 3, "conventions")
+    _begin(c, words)
+    _answer_all(app_mod, c, words, True)
+    _act(c, words, go="finish_section")
+    n, item = next((n, i) for n, i in enumerate(_items(app_mod, words)) if i["kind"] == "pick_word")
+    assert 'class="exam-words"' in _page(c, words, n)
+
+
+def test_the_calculator_is_only_in_the_calculator_part():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM7])
+    exam = _start(c, 7, "numeracy")
+    _begin(c, exam)
+    assert 'id="naplan-calc"' not in _page(c, exam)
+    _answer_all(app_mod, c, exam)
+    _act(c, exam, go="finish_section")
+    _act(c, exam, go="begin")
+    assert 'id="naplan-calc"' in _page(c, exam)
 
 
 if __name__ == "__main__":

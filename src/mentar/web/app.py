@@ -1839,7 +1839,9 @@ app.register_blueprint(create_naplan_blueprint(NaplanHooks(
     learner_id=_exam_learner_id,
     store=_shared_store,
     screen=_exam_screen,
-    available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS if f"au_naplan_year{y}_{d}" in SUBJECTS],
+    # writing has no practice pack of its own: it comes with the year's conventions pack
+    available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS
+                       if f"au_naplan_year{y}_{'conventions' if d == 'writing' else d}" in SUBJECTS],
 )))
 
 @app.route("/speak", methods=["POST"])

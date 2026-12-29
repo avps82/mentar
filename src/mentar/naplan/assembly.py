@@ -30,6 +30,7 @@ from mentar.engine.naplan_items import (
 from mentar.engine.naplan_reading import load_passages
 from mentar.naplan import constants as C
 from mentar.naplan.items import ExamItem
+from mentar.naplan.special import order_item, word_item, writing_item
 from mentar.paths import bundle_root
 
 # Skills a child can reasonably do without a calculator (Years 7 and 9, first part).
@@ -281,7 +282,16 @@ def build_testlet(kind: str, year: int, code: str, rng: random.Random, seen: set
         return reading_testlet(year, code, rng, seen, prefix)
     if kind == "spelling":
         return spelling_testlet(year, code, stage, rng, seen, prefix)
+    if kind == "writing":
+        return [writing_item(year, rng, f"{prefix}-0")]
     if kind == "grammar":
-        return grammar_testlet(year, code, rng, seen, prefix)
+        items = grammar_testlet(year, code, rng, seen, prefix)
+        picked = word_item(year, rng, seen, items[-1].uid)  # one click-a-word question per set
+        return [*items[:-1], picked] if picked else items
     size = C.NONCALC_ITEMS if kind == "noncalc" else C.NUMERACY_ITEMS[year]
-    return numeracy_testlet(year, code, size, rng, seen, prefix)
+    items = numeracy_testlet(year, code, size, rng, seen, prefix)
+    # one put-in-order question per set, in place of the last plain Number question
+    at = max((i for i, item in enumerate(items) if item.group == "Number"), default=None)
+    if at is not None:
+        items[at] = order_item(year, rng, items[at].uid)
+    return items

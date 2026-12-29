@@ -18,6 +18,7 @@
     <li>No hints, and you will not see whether an answer is right.</li>
     <li>The clock keeps going once you start. You cannot pause it.</li>
     <li>You can move between questions and change answers until you leave a part.</li>
+    {% if domain == "writing" %}<li>You will be given one task. Some are stories, some persuade. A grown-up reads it afterwards.</li>{% endif %}
     {% if domain == "conventions" %}<li>Spelling comes first, then grammar and punctuation, on one clock. You need sound.</li>{% endif %}
   </ul>
   <form method="POST" action="{{ action }}"><button type="submit" class="exam-btn" name="go" value="start">Continue</button></form>
@@ -35,6 +36,18 @@
     <span id="naplan-announce" class="sr-only" aria-live="polite"></span>
   </div>
   {% if kind == "noncalc" %}<p class="hint">No calculator for this part.</p>{% endif %}
+  {% if kind == "calc" %}
+  <details class="exam-calc" id="naplan-calc"><summary>Calculator</summary>
+    <output id="calc-screen" aria-live="polite">0</output>
+    <div class="calc-keys">
+      {% for key in ["7","8","9","÷","(","4","5","6","×",")","1","2","3","−","√","0",".","=","+","x²","C","⌫"] %}
+      <button type="button" data-key="{{ key }}">{{ key }}</button>
+      {% endfor %}
+    </div>
+    <noscript><p class="hint">Use your own calculator.</p></noscript>
+  </details>
+  <script src="/static/naplan_calc.js"></script>
+  {% endif %}
 
   {% if screen == "section_end" %}
     <h3>{{ ("Before grammar and punctuation" if domain == "conventions" else "Before the calculator questions") if more_sections else "Finish your test?" }}</h3>
@@ -54,10 +67,31 @@
       {% if item.passage %}
       <div class="exam-passage"><h3>{{ item.passage_title }}</h3>{{ item.passage }}</div>
       {% endif %}
-      <p class="hint">Question {{ index + 1 }} of {{ nav|length }}</p>
+      {% if nav|length > 1 %}<p class="hint">Question {{ index + 1 }} of {{ nav|length }}</p>{% endif %}
       <p class="exam-stem">{{ item.stem }}</p>
       {% if item.visual %}<pre class="ascii-art">{{ item.visual|join("\n") }}</pre>{% endif %}
-      {% if item.kind == "mc" %}
+      {% if item.kind == "order" %}
+      {% set places = response.split(",") if response else [] %}
+      <fieldset class="exam-order"><legend class="sr-only">Choose the place of each number</legend>
+        {% for value in item.choices %}
+        {% set place = places[loop.index0] if places|length > loop.index0 else "" %}
+        <label><span class="exam-value">{{ value }}</span>
+          <select name="pos{{ loop.index0 }}"><option value="">place…</option>
+            {% for n in range(1, item.choices|length + 1) %}<option value="{{ n }}" {% if place == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select></label>
+        {% endfor %}
+      </fieldset>
+      {% elif item.kind == "pick_word" %}
+      <fieldset class="exam-words"><legend class="sr-only">Choose one word</legend>
+        {% for word in item.choices %}
+        <label><input type="radio" name="response" value="{{ loop.index0 }}" {% if response == loop.index0|string %}checked{% endif %}><span>{{ word }}</span></label>
+        {% endfor %}
+      </fieldset>
+      {% elif item.kind == "writing" %}
+      <label class="exam-answer">Your writing
+        <textarea name="response" id="naplan-writing" rows="16" maxlength="8000" spellcheck="false" autocorrect="off">{{ response }}</textarea></label>
+      <p class="hint" id="naplan-saved" aria-live="polite">Your work is saved as you go.</p>
+      {% elif item.kind == "mc" %}
       <fieldset class="exam-choices"><legend class="sr-only">Choose one answer</legend>
         {% for choice in item.choices %}
         {% set letter = "ABCD"[loop.index0] %}
@@ -96,7 +130,7 @@
 
 {% else %}
   <h3>{{ "Time is up" if timed_out else "You finished" }}</h3>
-  <p>You answered {{ answered }} of {{ total }} questions. Well done for having a go.</p>
+  <p>{% if domain == "writing" %}Your writing is saved.{% else %}You answered {{ answered }} of {{ total }} questions.{% endif %} Well done for having a go.</p>
   <p>A grown-up can see how it went.</p>
   <p><a href="/naplan">Back to practice tests</a></p>
 {% endif %}
