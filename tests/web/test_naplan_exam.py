@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests" / "web"))
 from test_curriculum_toggle import _client, _skip_if_no_flask  # noqa: E402
 
 NUM5, NUM7, READ3 = "au_naplan_year5_numeracy", "au_naplan_year7_numeracy", "au_naplan_year3_reading"
+CONV3 = "au_naplan_year3_conventions"
 C_YEARS = (3, 5, 7, 9)
 
 
@@ -409,6 +410,57 @@ def test_results_are_a_grown_up_page_like_the_parent_view():
         assert c.get("/parent/naplan").status_code == 200
     finally:
         app_mod.set_lan_mode(False)
+
+def test_dictation_speaks_the_word_without_putting_it_in_the_page(monkeypatch):
+    _skip_if_no_flask()
+    from mentar.web import speech
+    heard = []
+    monkeypatch.setattr(speech, "engine", lambda: "/usr/bin/espeak-ng")
+    monkeypatch.setattr(speech, "synthesize", lambda text: heard.append(text) or b"RIFFfake")
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    items = _items(app_mod, exam)
+    html = _page(c, exam, 0)
+    item = items[0]
+    assert f'src="/naplan/{exam}/say/{item["uid"]}"' in html
+    assert not re.search(rf"\b{item['answer']}\b", html.split("<form")[1], re.I)
+    assert 'spellcheck="false"' in html and 'autocorrect="off"' in html
+    r = c.get(f"/naplan/{exam}/say/{item['uid']}")
+    assert r.status_code == 200 and r.mimetype == "audio/wav" and heard == [item["say"]]
+    assert c.post(f"/naplan/{exam}/words/{item['uid']}").status_code == 404, "never sent as text"
+    assert c.get(f"/naplan/{exam}/say/q999-1").status_code == 404
+    from test_client_helper import make_test_client
+    assert make_test_client(app_mod).get(f"/naplan/{exam}/say/{item['uid']}").status_code == 404
+
+
+def test_without_a_speech_engine_the_browser_fetches_words_on_request(monkeypatch):
+    _skip_if_no_flask()
+    from mentar.web import speech
+    monkeypatch.setattr(speech, "engine", lambda: None)
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    html = _page(c, exam, 0)
+    assert "data-words=" in html and item["say"] not in html
+    assert c.post(f"/naplan/{exam}/words/{item['uid']}").get_json() == {"say": item["say"]}
+
+
+def test_a_whole_conventions_test_through_the_pages():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    _answer_all(app_mod, c, exam, True)
+    assert "Before grammar and punctuation" in _page(c, exam)
+    _act(c, exam, go="finish_section")
+    _answer_all(app_mod, c, exam, True)
+    _act(c, exam, go="finish_section")
+    state, row = _state(app_mod, exam)
+    assert row["status"] == "completed" and json.loads(row["result_json"])["band"] == "Exceeding"
+    assert "Conventions of language" in c.get("/parent/naplan").get_data(as_text=True)
+
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

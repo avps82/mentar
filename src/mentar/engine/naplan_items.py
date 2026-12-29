@@ -820,6 +820,22 @@ for _y in _SPELL:
     _PROOF[_y].update(_PROOF_EASY[_y])
 
 
+def spelling_words(year: int) -> tuple[list[str], list[str]]:
+    """(easier words, harder words) for one year, for the timed spelling test."""
+    easy = list(_SPELL_EASY[year])
+    return easy, [w for w in _SPELL[year] if w not in _SPELL_EASY[year]]
+
+
+def spelling_sentence(year: int, word: str) -> str:
+    """The word's sentence, with `{w}` where it goes."""
+    return _PROOF[year][word]
+
+
+def misspelling(year: int, word: str) -> str:
+    """The one fixed misspelling a proofreading question shows for this word."""
+    return _SPELL[year][word][sum(map(ord, word)) % 3]
+
+
 def gen_spelling_choice(year: int) -> GenFn:
     """Pick the right spelling to finish a sentence.
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 
@@ -233,7 +234,11 @@ def test_no_question_is_asked_twice_in_one_test(year, domain):
     for seed in range(10):
         exam = run(_started(year, domain, seed), 1.0)
         items = [d for s in exam.state["sections"] for t in s["testlets"] for d in t["items"]]
-        keys = [(d["passage_title"], d["stem"], str(d["visual"])) for d in items]
+        # the right answer is part of what was asked ("Which is a pronoun?" with new words)
+        def right(d):
+            return d["choices"]["ABCD".index(d["answer"])] if d["choices"] else (
+                d["answer"] if d["kind"] in ("dictation", "proofread") else "")
+        keys = [(d["passage_title"], d["stem"], str(d["visual"]), right(d)) for d in items]
         assert len(set(keys)) == len(keys), [k for k in keys if keys.count(k) > 1][:2]
         assert len({d["uid"] for d in items}) == len(items)
 
@@ -394,6 +399,62 @@ def test_year_3_tests_have_no_probability_and_scatterplots_only_in_the_hardest_s
                 assert "nap3n_chance" not in nodes
                 if testlet["code"] != "F":
                     assert "nap9n_scatter" not in nodes, (testlet["code"], seed)
+
+
+# ── conventions of language ──────────────────────────────────────────────────
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_spelling_is_heard_then_proofread_and_never_shows_the_word(year):
+    exam = begun(year, "conventions")
+    for stage in (1, 2, 3):
+        items = [ExamItem.from_dict(d) for d in exam.section["testlets"][-1]["items"]]
+        assert len(items) == C.SPELLING_ITEMS[year]
+        for item in items:
+            assert item.kind == ("dictation" if stage < 3 else "proofread")
+            shown = item.stem.lower().replace("\n", " ")
+            assert item.answer.lower() not in re.findall(r"[a-z]+", shown), shown
+            if item.kind == "dictation":
+                assert item.say.startswith(item.answer + ". ") and item.say.endswith(f" {item.answer}.")
+        exam.advance(T0)
+    assert exam.screen == "section_end"
+
+
+def test_spelling_locks_and_grammar_shares_the_one_clock():
+    exam = begun(5, "conventions")
+    first = exam.section["testlets"][0]["items"][0]["uid"]
+    for _ in range(3):
+        exam.advance(at(10))
+    exam.finish_section(at(20))
+    assert exam.screen == "testlet" and exam.section["kind"] == "grammar", "no second start page"
+    assert exam.seconds_left(at(20)) == 30 * 60
+    with pytest.raises(ExamError):
+        exam.answer(first, "x", False, at(20))
+    assert exam.tick(at(51)) and exam.state["status"] == "timed_out"
+
+
+def test_crash_credit_moves_the_shared_clock_once():
+    exam = begun(5, "conventions")
+    exam.heartbeat(T0)
+    exam.heartbeat(at(5, 20))
+    assert exam.seconds_left(T0) == 3000 + 300
+    assert len({s["deadline"] for s in exam.state["sections"] if s["deadline"]}) == 1
+
+
+def test_spelling_is_marked_exactly():
+    item = _item(kind="dictation", answer="because", answer_type="word", checker="word")
+    assert score(item, " Because ") and not score(item, "becuase") and not score(item, "because of")
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_a_full_conventions_test_and_its_result(year):
+    for seed in range(12):
+        exam = run(_started(year, "conventions", seed), 1.0)
+        result = compute_result(exam.state)
+        total = 3 * (C.SPELLING_ITEMS[year] + C.GRAMMAR_ITEMS[year])
+        assert result["raw_total"] == total == result["raw_correct"] and result["band"] == "Exceeding"
+        assert set(result["groups"]) == {"spelling", "grammar and punctuation"}
+        words = [d["answer"] for t in exam.state["sections"][0]["testlets"] for d in t["items"]]
+        assert len(set(words)) == len(words), "a word was asked twice"
 
 
 if __name__ == "__main__":

@@ -23,6 +23,9 @@ from mentar.engine.naplan_items import (
     HARDEST_ONLY_NODES,
     NAPLAN_ITEM_SOURCES,
     STRETCH_NODES,
+    misspelling,
+    spelling_sentence,
+    spelling_words,
 )
 from mentar.engine.naplan_reading import load_passages
 from mentar.naplan import constants as C
@@ -83,6 +86,10 @@ def _draw(node: str, label: str, strand: str, fn, rng: random.Random, seen: set[
         item = gen._make(node)
         stem = item.stem or item.problem
         key = stem if not item.visual else stem + "\n".join(item.visual)
+        if item.answer_type == "mc4" and item.choices:
+            # "Which of these is a pronoun?" with other words is another question: the
+            # right answer is part of what was asked.
+            key += "\n" + item.choices["ABCD".index(item.answer)]
         if key not in seen:
             seen.add(key)
             mc = item.answer_type == "mc4"
@@ -170,9 +177,73 @@ def reading_testlet(year: int, code: str, rng: random.Random, seen: set[str], pr
     return out
 
 
+# share of a spelling set taken from the harder words, by testlet code
+_HARD_WORDS = {"C": 0.0, "B": 0.2, "A": 0.4, "E": 0.6, "D": 0.8, "F": 1.0}
+
+
+def spelling_testlet(year: int, code: str, stage: int, rng: random.Random, seen: set[str],
+                     prefix: str) -> list[ExamItem]:
+    """Sets one and two are heard and typed; set three is proofreading, as in the real test."""
+    size = C.SPELLING_ITEMS[year]
+    easy, hard = spelling_words(year)
+    easy_free = [w for w in easy if f"w:{w}" not in seen]
+    hard_free = [w for w in hard if f"w:{w}" not in seen]
+    words = rng.sample(hard_free, min(round(size * _HARD_WORDS[code]), len(hard_free)))
+    words += rng.sample(easy_free, min(size - len(words), len(easy_free)))
+    words += rng.sample([w for w in hard_free if w not in words], size - len(words))
+    rng.shuffle(words)
+    out = []
+    for i, word in enumerate(words):
+        seen.add(f"w:{word}")
+        sentence = spelling_sentence(year, word)
+        base = dict(uid=f"{prefix}-{i}", answer=word, answer_type="word", checker="word",
+                    group="spelling", node=f"nap{year}c_spelling")
+        if stage < C.STAGES:
+            out.append(ExamItem(kind="dictation", stem="Spell the word you hear.",
+                                say=f"{word}. {sentence.format(w=word)} {word}.", **base))
+        else:
+            wrong = sentence.format(w=misspelling(year, word))
+            stem = f"One word is spelt incorrectly. Type it correctly.\n\n“{wrong}”"
+            out.append(ExamItem(kind="proofread", stem=stem, **base))
+    return out
+
+
+def grammar_testlet(year: int, code: str, rng: random.Random, seen: set[str], prefix: str) -> list[ExamItem]:
+    """Grammar and punctuation from the practice skills; easier sets borrow from two years below."""
+    def pool(y: int) -> list[tuple[str, object]]:
+        source = NAPLAN_ITEM_SOURCES.get(f"naplan_y{y}_conventions", {})
+        return [(n, fn) for n, fn in source.items() if not n.endswith(("_spelling", "_proofread"))]
+
+    size = C.GRAMMAR_ITEMS[year]
+    lower, own = pool(year - 2), pool(year)
+    n_lower = round(size * _LEVEL_MIX[code][0]) if lower else 0
+    picks = []
+    for rows, count in ((lower, n_lower), (own, size - n_lower)):
+        bag: list = []
+        while len(bag) < count:  # every skill once before any repeats
+            bag += rng.sample(rows, len(rows))
+        picks += bag[:count]
+    rng.shuffle(picks)
+    out = []
+    for i, (node, fn) in enumerate(picks):
+        item = None
+        for candidate, gen in [(node, fn), *rng.sample(own, len(own))]:
+            item = _draw(candidate, candidate, "grammar and punctuation", gen, rng, seen, f"{prefix}-{i}")
+            if item:
+                break
+        if item is None:
+            raise RuntimeError(f"cannot build a Year {year} grammar testlet {code}: out of new questions")
+        out.append(item)
+    return out
+
+
 def build_testlet(kind: str, year: int, code: str, rng: random.Random, seen: set[str],
-                  prefix: str) -> list[ExamItem]:
+                  prefix: str, stage: int = 1) -> list[ExamItem]:
     if kind == "reading":
         return reading_testlet(year, code, rng, seen, prefix)
+    if kind == "spelling":
+        return spelling_testlet(year, code, stage, rng, seen, prefix)
+    if kind == "grammar":
+        return grammar_testlet(year, code, rng, seen, prefix)
     size = C.NONCALC_ITEMS if kind == "noncalc" else C.NUMERACY_ITEMS[year]
     return numeracy_testlet(year, code, size, rng, seen, prefix)

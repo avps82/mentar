@@ -19,6 +19,7 @@ from flask import Blueprint, Response, abort, jsonify, redirect, render_template
 from mentar.naplan import constants as C
 from mentar.naplan.results import NOTICE, compute_result
 from mentar.naplan.session import ExamError, ExamSession
+from mentar.web import speech
 
 
 @dataclass
@@ -49,7 +50,8 @@ def _local(stamp: str) -> str:
 
 
 def _title(year: int, domain: str) -> str:
-    return f"{domain.capitalize()} — Year {year}"
+    name = "Conventions of language" if domain == "conventions" else domain.capitalize()
+    return f"{name} — Year {year}"
 
 
 def pause_open_exams(store, learner_id: int) -> None:
@@ -165,6 +167,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 item={"uid": item.uid, "kind": item.kind, "stem": item.stem, "choices": item.choices,
                       "passage_title": item.passage_title, "passage": item.passage,
                       "visual": item.visual},
+                server_voice=speech.engine() is not None,
                 response=marks[index]["response"], flag=marks[index]["flagged"],
                 last_stage=state["stage"] >= stages or bool(state.get("checking")),
                 more_sections=state["section"] + 1 < len(state["sections"]),
@@ -175,6 +178,34 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                         total=sum(len(t["items"]) for s in state["sections"] for t in s["testlets"]),
                         timed_out=state["status"] == "timed_out")
         return render_template("naplan/exam.html", **view)
+
+    def dictation_item(exam_id: str, uid: str):
+        """An open dictation question of this child's test, or 404."""
+        _who, learner = child()
+        _row, exam = load(exam_id, learner)
+        if exam.screen not in ("testlet", "section_end"):
+            abort(404)
+        item = next((i for i in exam.items() if i.uid == uid and i.say), None)
+        if item is None:
+            abort(404)
+        return item
+
+    @bp.get("/naplan/<exam_id>/say/<uid>")
+    def say(exam_id: str, uid: str):
+        """The word, spoken on this computer: the spelling never reaches the page."""
+        audio = speech.synthesize(dictation_item(exam_id, uid).say)
+        if audio is None:
+            abort(404)
+        return Response(audio, mimetype="audio/wav", headers={"Cache-Control": "no-store"})
+
+    @bp.post("/naplan/<exam_id>/words/<uid>")
+    def words(exam_id: str, uid: str):
+        """Only for a computer with no speech engine: the browser's own local voice reads
+        the words, fetched when the child presses the button and never part of the page."""
+        item = dictation_item(exam_id, uid)
+        if speech.engine() is not None:
+            abort(404)
+        return jsonify(say=item.say)
 
     @bp.post("/naplan/<exam_id>/act")
     def act(exam_id: str):
