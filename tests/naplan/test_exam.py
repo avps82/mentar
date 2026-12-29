@@ -116,9 +116,51 @@ def test_noncalc_time_out_locks_it_and_starts_the_calculator_part():
     uid = exam.section["testlets"][0]["items"][0]["uid"]
     assert exam.tick(at(11))
     assert exam.screen == "testlet" and exam.section["kind"] == "calc"
-    assert exam.state["sections"][0]["locked"] and exam.seconds_left(at(11)) == 55 * 60
+    # The calculator part began when the first part ran out (plus grace), not at this request.
+    assert exam.state["sections"][0]["locked"] and exam.seconds_left(at(11)) == 55 * 60 - 60 + C.GRACE_SECONDS
     with pytest.raises(ExamError):
         exam.answer(uid, "1", False, at(11))
+
+
+def test_coming_back_late_after_the_first_part_ran_out_does_not_restart_the_clock():
+    """A child away for an hour returns to the time a present child would have, not a fresh 55
+    minutes: the calculator part starts when the first part ends, as the intro promises."""
+    late = begun(7)
+    assert late.tick(at(40))
+    assert late.section["kind"] == "calc" and late.seconds_left(at(40)) == (65 - 40) * 60 + C.GRACE_SECONDS
+    gone = begun(7)
+    assert gone.tick(at(90)) and gone.screen == "finished" and gone.state["status"] == "timed_out"
+
+
+def test_silence_in_the_first_part_is_not_credited_to_the_second():
+    """Crash credit belongs to the part that was running: a window closed during the
+    non-calculator part buys no extra calculator time beyond the silence inside it."""
+    exam = begun(7)
+    exam.heartbeat(at(2))
+    exam.tick(at(15))          # back at minute 15: the first part ran out at 10
+    exam.heartbeat(at(15))
+    start = 10 * 60 + C.GRACE_SECONDS
+    silence_in_calc = 15 * 60 - start
+    expected = start + 55 * 60 + (silence_in_calc - C.HEARTBEAT_SECONDS) - 15 * 60
+    assert exam.seconds_left(at(15)) == expected
+    assert exam.state["credit_used"] == silence_in_calc - C.HEARTBEAT_SECONDS
+
+
+def test_waiting_on_the_calculator_intro_screen_earns_no_credit():
+    exam = begun(7)
+    exam.heartbeat(at(1))
+    exam.advance(at(1))
+    exam.finish_section(at(1))   # on to the calculator intro, where no clock runs
+    exam.begin_section(at(31))   # half an hour later
+    exam.heartbeat(at(31))
+    assert exam.seconds_left(at(31)) == 55 * 60 and exam.state["credit_used"] == 0
+
+
+def test_a_heartbeat_changes_nothing_once_the_test_is_over():
+    exam = run(_started(5, "numeracy", 1), 1.0)
+    before = json.dumps(exam.state)
+    exam.heartbeat(at(5))
+    assert json.dumps(exam.state) == before
 
 
 def test_crash_time_is_given_back_up_to_a_limit():

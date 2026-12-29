@@ -90,3 +90,32 @@ def test_update_skill_state_persists_the_params_it_was_given(tmp_path):
     row = store.get_skill_state(lid, "au4_place_value")
     assert row["p_mastery"] == 0.5
     assert row["p_guess"] == numeric.guess, "params=None must leave the columns untouched"
+
+
+def test_v5_to_v6_migration_adds_exam_attempts_and_keeps_every_row(tmp_path):
+    """v6 (exam mode) is additive: a REAL v5 database (no naplan_attempt table at all) gains
+    the table and its one-open-attempt rule on open, and nothing already there changes."""
+    import re
+    import sqlite3 as _sq
+
+    from mentar.db.store import _SCHEMA_PATH, LearnerStore
+
+    ddl = _SCHEMA_PATH.read_text(encoding="utf-8").replace("PRAGMA user_version = 6;", "PRAGMA user_version = 5;")
+    ddl, n = re.subn(r"-- v6: NAPLAN.*", "", ddl, flags=re.S)
+    assert n == 1 and "naplan" not in ddl
+    db = tmp_path / "v5.db"
+    con = _sq.connect(db)
+    con.executescript(ddl)
+    con.execute("INSERT INTO learner_profile (name, year_level, country, age_mode) "
+                "VALUES ('kid', 'Year 5', 'AU', 'parent_mediated')")
+    con.commit()
+    con.close()
+
+    store = LearnerStore(str(db))
+    assert store.schema_version() == 6 and store.get_learner(1)["name"] == "kid"
+    assert store.create_exam("a", 1, 5, "numeracy", "{}")
+    assert not store.create_exam("b", 1, 5, "numeracy", "{}"), "one unfinished attempt per test"
+    assert store.create_exam("c", 1, 5, "reading", "{}")
+    assert store.save_exam("a", 0, "{}", "completed")
+    assert store.create_exam("d", 1, 5, "numeracy", "{}"), "a finished one does not block a new one"
+    store.close()

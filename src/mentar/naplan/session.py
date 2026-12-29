@@ -104,6 +104,8 @@ class ExamSession:
         self._add_testlet("A0" if self.section["kind"] == "noncalc" else "A")
         self.section["deadline"] = _iso(now + timedelta(minutes=self.section["minutes"]))
         self.state["screen"] = "testlet"
+        # No clock ran on the intro screen: silence before this is not a closed window.
+        self.state["heartbeat"] = None
 
     def _fraction(self) -> float:
         testlets = self.section["testlets"]
@@ -177,11 +179,18 @@ class ExamSession:
         deadline = self.section["deadline"]
         if not deadline or now <= _time(deadline) + timedelta(seconds=C.GRACE_SECONDS):
             return False
-        if self.section["kind"] == "noncalc":  # the calculator part starts by itself
+        if self.section["kind"] == "noncalc":  # the calculator part starts by itself...
+            # ...when the first part ran out, not when someone next looks: a child away
+            # meanwhile comes back to the time a present child would have.
+            start = _time(deadline) + timedelta(seconds=C.GRACE_SECONDS)
+            beating = self.state["heartbeat"]
             self.section["locked"] = True
             self.state.update(section=self.state["section"] + 1, stage=0, screen="section_intro",
                               checking=False)
-            self.begin_section(now)
+            self.begin_section(start)
+            if beating:  # silence from here on is in this part, and is credited to it
+                self.state["heartbeat"] = _iso(max(start, _time(beating)))
+            self.tick(now)  # gone so long that this part has run out too
         else:
             self._end("timed_out", now)
         return True
@@ -193,6 +202,8 @@ class ExamSession:
     def heartbeat(self, now: datetime) -> None:
         """The page says it is still open. A long silence before this means the window was
         closed or the computer stopped: give that time back, up to a fixed total."""
+        if self.screen not in ("testlet", "section_end"):
+            return  # no clock is running: nothing to give back, nothing to record
         last = self.state["heartbeat"]
         self.state["heartbeat"] = _iso(now)
         if last:

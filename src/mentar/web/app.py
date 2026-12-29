@@ -76,6 +76,7 @@ from mentar.tools.validate_template import validate_or_raise
 from mentar.web.answer_modes import mode_for
 from mentar.web.naplan_routes import Hooks as NaplanHooks
 from mentar.web.naplan_routes import create_blueprint as create_naplan_blueprint
+from mentar.web.naplan_routes import pause_open_exams
 
 app = Flask(__name__, template_folder="templates")
 
@@ -1852,6 +1853,13 @@ def frozen():
         return _ask_a_grown_up()
     if status != "frozen":
         return redirect(url_for("index"))
+    # Every frozen page lands here, whichever tab raised it: stop any practice test's clock.
+    try:
+        db_id = _db_learner_id(learner_uuid)
+        if db_id is not None:
+            pause_open_exams(_shared_store(), db_id)
+    except Exception:  # noqa: BLE001 -- the handoff page shows whatever happens here
+        app.logger.warning("could not pause an open practice test", exc_info=True)
     return render_template(
         "frozen.html",
         handoff_primary=HANDOFF_MESSAGE_PRIMARY,

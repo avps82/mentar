@@ -10,6 +10,7 @@
   {% if r.result %}
   <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct. Indicative level: <strong>{{ r.result.band }}</strong>.
      <span class="hint">Path taken: {{ r.result.pathway }}</span></p>
+  {% if r.result.minutes_given_back %}<p class="hint">{{ r.result.minutes_given_back }} minutes were added back because the test page was closed or the computer stopped.</p>{% endif %}
   <ul>{% for name, g in r.result.groups.items() %}<li>{{ name.replace("_", " ") }}: {{ g.correct }} of {{ g.total }}</li>{% endfor %}</ul>
   {% else %}<p>Not finished.</p>{% endif %}
 </section>

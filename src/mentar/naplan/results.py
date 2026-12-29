@@ -62,4 +62,6 @@ def compute_result(state: dict) -> dict:
         "band": band_for(weighted), "pathway": " | ".join(pathway),
         "groups": {k: {"correct": v[0], "total": v[1]} for k, v in sorted(groups.items())},
         "practise_next": weakest,
+        # for the grown-up: a closed window gets time back, and that is in the child's hands
+        "minutes_given_back": round(state.get("credit_used", 0) / 60),
     }

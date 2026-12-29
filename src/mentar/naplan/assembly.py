@@ -76,7 +76,8 @@ def _draw(node: str, label: str, strand: str, fn, rng: random.Random, seen: set[
             return ExamItem(
                 uid=uid, kind="mc" if mc else "text", stem=stem, answer=item.answer,
                 answer_type=item.answer_type, checker=item.checker, group=strand, node=node,
-                choices=item.choices if mc else None, visual=item.visual, hint=item.format_hint,
+                choices=item.choices if mc else None, visual=item.visual,
+                # no format_hint: for most NAPLAN skills it states the method (the area formula...)
             )
     return None
 

@@ -46,6 +46,7 @@
     <form method="POST" action="{{ action }}" id="naplan-form" autocomplete="off">
       <input type="hidden" name="uid" value="{{ item.uid }}">
       <input type="hidden" name="q" value="{{ index }}">
+      <input type="hidden" name="at" value="{{ at }}">
       {# Enter in the answer box goes to the next question, never ends a part. #}
       <button type="submit" name="go" value="next" class="sr-only" tabindex="-1" aria-hidden="true">Next</button>
       {% if item.passage %}
@@ -63,7 +64,6 @@
       </fieldset>
       {% else %}
       <label class="exam-answer">Your answer <input type="text" name="response" value="{{ response }}" maxlength="200"></label>
-      {% if item.hint %}<p class="hint">{{ item.hint }}</p>{% endif %}
       {% endif %}
       <p><label><input type="checkbox" name="flag" value="1" {% if flag %}checked{% endif %}> Flag to check later</label></p>
       <div class="exam-moves">

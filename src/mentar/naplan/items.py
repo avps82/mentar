@@ -21,7 +21,7 @@ class ExamItem:
     passage_title: str | None = None
     passage: str | None = None
     visual: tuple[str, ...] | None = None
-    hint: str | None = None
+    hint: str | None = None         # never shown in a test (kept to read older saved attempts)
 
     def to_dict(self) -> dict:
         return asdict(self)

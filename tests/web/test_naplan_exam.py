@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests" / "web"))
 from test_curriculum_toggle import _client, _skip_if_no_flask  # noqa: E402
 
 NUM5, NUM7, READ3 = "au_naplan_year5_numeracy", "au_naplan_year7_numeracy", "au_naplan_year3_reading"
+C_YEARS = (3, 5, 7, 9)
 
 
 def _start(client, year, domain):
@@ -196,6 +197,129 @@ def test_a_concerning_typed_answer_freezes_and_stops_the_clock():
     assert r.status_code == 302 and r.headers["Location"].endswith("/frozen"), "a frozen child stays frozen"
 
 
+def test_a_double_click_on_next_set_does_not_skip_a_set():
+    """The second POST of one form (double click, or an old tab) must not advance again: that
+    skipped a whole set and routed on its blank answers."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    form = re.search(r'name="at" value="([^"]+)"', _page(c, exam)).group(1)
+    item = _items(app_mod, exam)[0]
+    for _ in range(2):
+        _act(c, exam, uid=item["uid"], q="0", at=form, go="advance")
+    state, _ = _state(app_mod, exam)
+    assert state["stage"] == 2 and len(state["sections"][0]["testlets"]) == 2
+
+
+def test_no_method_hints_in_a_test():
+    """Item.format_hint is a worked method for most NAPLAN skills ("Area = ½ × base × height"):
+    none of it may show during a test."""
+    _skip_if_no_flask()
+    import random
+
+    from mentar.engine.itemgen import ItemGenerator
+    from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES
+    hints = set()
+    for gens in NAPLAN_ITEM_SOURCES.values():
+        for node, fn in gens.items():
+            hint = ItemGenerator({node: fn}, rng=random.Random(0))._make(node).format_hint
+            if hint:
+                hints.add(hint)
+    assert len(hints) > 10
+    app_mod, c, _s = _client(enabled=["au_naplan_year7_numeracy", "au_naplan_year9_numeracy", NUM5,
+                                       "au_naplan_year3_numeracy"])
+    for year in C_YEARS:
+        exam = _start(c, year, "numeracy")
+        _begin(c, exam)
+        if year >= 7:
+            _act(c, exam, go="advance", at="0:1")
+            _act(c, exam, go="finish_section")
+            _act(c, exam, go="begin")
+        for n, item in enumerate(_items(app_mod, exam)):
+            assert not item.get("hint"), item["node"]
+            html = _page(c, exam, n)
+            assert not [h for h in hints if h in html], item["node"]
+
+
+def test_two_starts_at_once_still_make_one_open_test(monkeypatch):
+    """The open-test check and the insert are not atomic: a second request between them must
+    end up at the same attempt, not a second open one."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    first = _start(c, 5, "numeracy")
+    store = app_mod._shared_store()
+    real, calls = type(store).list_exams, []
+
+    def first_look_misses_it(self, learner_id=None):  # the race window: the check saw nothing
+        calls.append(1)
+        return [] if len(calls) == 1 else real(self, learner_id)
+    monkeypatch.setattr(type(store), "list_exams", first_look_misses_it)
+    assert _start(c, 5, "numeracy") == first
+    monkeypatch.undo()
+    rows = [r for r in store.list_exams() if r["status"] == "in_progress"]
+    assert len(rows) == 1
+
+
+def test_a_test_that_cannot_be_built_says_so_instead_of_a_server_error(monkeypatch):
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _act(c, exam, go="start")
+    import mentar.naplan.session as session_mod
+
+    def boom(*_a, **_k):
+        raise RuntimeError("out of new questions")
+    monkeypatch.setattr(session_mod, "build_testlet", boom)
+    r = c.post(f"/naplan/{exam}/act", data={"go": "begin"})
+    assert r.status_code == 503 and "grown-up" in r.get_data(as_text=True)
+
+
+def test_a_freeze_raised_in_a_lesson_stops_an_open_tests_clock(monkeypatch):
+    """Frozen from another tab (the lesson), not from the test: the test's clock must still stop,
+    and after a grown-up releases it the child has the time they had."""
+    _skip_if_no_flask()
+    from test_all_subject_freeze import _release
+    from test_freeze_restart_escape import _freeze
+
+    import mentar.web.naplan_routes as routes
+    from mentar.naplan.session import ExamSession
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    deadline = datetime.fromisoformat(_state(app_mod, exam)[0]["sections"][0]["deadline"])
+    t_freeze = deadline - timedelta(minutes=40)   # ten minutes in
+    monkeypatch.setattr(routes, "_now", lambda: t_freeze)
+    _freeze(c, NUM5)
+    assert c.get("/frozen").status_code == 200   # where the browser lands
+    assert _state(app_mod, exam)[0]["interrupted"]
+    later = deadline + timedelta(hours=2)
+    monkeypatch.setattr(routes, "_now", lambda: later)
+    _release(c)
+    html = _page(c, exam)
+    state, row = _state(app_mod, exam)
+    assert row["status"] == "in_progress" and "Time is up" not in html
+    assert ExamSession(state).seconds_left(later) == 40 * 60
+
+
+def test_the_parent_sees_time_given_back_after_a_closed_window(monkeypatch):
+    _skip_if_no_flask()
+    import mentar.web.naplan_routes as routes
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    t0 = datetime.fromisoformat(_state(app_mod, exam)[0]["sections"][0]["deadline"]) - timedelta(minutes=50)
+    monkeypatch.setattr(routes, "_now", lambda: t0)
+    c.post(f"/naplan/{exam}/beat")
+    monkeypatch.setattr(routes, "_now", lambda: t0 + timedelta(minutes=10, seconds=20))
+    c.post(f"/naplan/{exam}/beat")  # the window was shut for ten minutes
+    _answer_all(app_mod, c, exam)
+    _act(c, exam, go="finish_section")
+    parent = c.get("/parent/naplan").get_data(as_text=True)
+    assert "10 minutes" in parent and "closed" in parent
+    assert "minutes" not in _page(c, exam).split("You finished")[1], "the child page stays plain"
+
+
 def test_a_model_outage_does_not_end_a_test():
     _skip_if_no_flask()
     app_mod, c, _s = _client(enabled=[NUM5])
@@ -205,6 +329,19 @@ def test_a_model_outage_does_not_end_a_test():
     app_mod._setup_is_complete = lambda: False
     assert c.get(f"/naplan/{exam}").status_code == 200
 
+
+
+def test_results_are_a_grown_up_page_like_the_parent_view():
+    """/parent/naplan sits under /parent, so `serve --lan` keeps it on this computer exactly like
+    the parent view (a child typing the URL on the computer itself sees it, as with /parent)."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    app_mod.set_lan_mode(True)
+    try:
+        assert c.get("/parent/naplan", environ_overrides={"REMOTE_ADDR": "192.168.1.50"}).status_code == 403
+        assert c.get("/parent/naplan").status_code == 200
+    finally:
+        app_mod.set_lan_mode(False)
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

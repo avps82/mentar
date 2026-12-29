@@ -46,7 +46,10 @@ ACARA, so Mentar writes its own.
   state as JSON, saved with compare-and-set.
 - Timed by the server: Year 3 numeracy and reading 45 min, Year 5 50 min, Years 7/9 reading 65 min, Years 7/9
   numeracy 10 min without a calculator then 55 min. No pause button (that needs a grown-up gate). Time lost to
-  a closed window is given back (20 min at most); a safety freeze stops the clock.
+  a closed window is given back (20 min at most, only inside the part that was running, and shown to the
+  parent: the child can trigger it by closing the page); a safety freeze raised anywhere stops the clock. If
+  the non-calculator part runs out, the calculator part starts at that moment, not when the child returns.
+  No method hints: the practice generators' `format_hint` (mostly a formula) is not shown in a test.
 - Three sets of questions per part, the next set chosen from how the last went. Cut scores, question counts and
   bands are Mentar's assumptions (`naplan/constants.py`); nothing is calibrated.
 - The child sees no score. The parent sees an indicative level with "not a NAPLAN result" wording.

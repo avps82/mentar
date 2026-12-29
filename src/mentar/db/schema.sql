@@ -261,3 +261,5 @@ CREATE TABLE IF NOT EXISTS naplan_attempt (
     ended_at    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_naplan_attempt_learner ON naplan_attempt(learner_id, started_at);
+-- At most one unfinished attempt of each test per learner (two starts at once).
+CREATE UNIQUE INDEX IF NOT EXISTS idx_naplan_attempt_one_open ON naplan_attempt(learner_id, year, domain) WHERE status = 'in_progress';

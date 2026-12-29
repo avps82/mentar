@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 from mentar.naplan import constants as C
 from mentar.naplan.results import NOTICE, compute_result
@@ -34,8 +34,29 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def _at(state: dict) -> str:
+    """Which set a form was shown for, so a second POST of it (double click, old tab) is spotted."""
+    return f"{state['section']}:{state['stage']}"
+
+
 def _title(year: int, domain: str) -> str:
     return f"{domain.capitalize()} — Year {year}"
+
+
+def pause_open_exams(store, learner_id: int) -> None:
+    """A safety freeze raised anywhere (a lesson in another tab, too) stops every unfinished
+    test's clock; resume() gives the time back once a grown-up releases it."""
+    for row in store.list_exams(learner_id):
+        if row["status"] != "in_progress":
+            continue
+        for _ in range(3):
+            exam = ExamSession(json.loads(row["state_json"]))
+            if exam.state["interrupted"] or exam.screen == "finished":
+                break
+            exam.interrupt(_now())
+            if store.save_exam(row["id"], row["version"], json.dumps(exam.state), exam.state["status"]):
+                break
+            row = store.get_exam(row["id"], learner_id)
 
 
 def create_blueprint(hooks: Hooks) -> Blueprint:
@@ -56,7 +77,11 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         for _ in range(3):
             row, exam = load(exam_id, learner)
             before = json.dumps(exam.state)
-            change(exam)
+            try:
+                change(exam)
+            except RuntimeError:  # assembly ran out of questions: nothing was saved
+                abort(Response("This practice test cannot go on. Please ask a grown-up to start "
+                               "a different one.", 503, mimetype="text/plain"))
             after = json.dumps(exam.state)
             if after == before:
                 return exam
@@ -97,7 +122,10 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 return redirect(url_for("naplan.page", exam_id=row["id"]))
         exam = ExamSession.new(year, domain, random.SystemRandom().randrange(2**31), _now())
         exam_id = uuid.uuid4().hex
-        hooks.store().create_exam(exam_id, learner, year, domain, json.dumps(exam.state))
+        if not hooks.store().create_exam(exam_id, learner, year, domain, json.dumps(exam.state)):
+            # another request opened one between the check above and here: use that one
+            exam_id = next(r["id"] for r in hooks.store().list_exams(learner)
+                           if r["status"] == "in_progress" and (r["year"], r["domain"]) == (year, domain))
         return redirect(url_for("naplan.page", exam_id=exam_id))
 
     @bp.get("/naplan/<exam_id>")
@@ -121,13 +149,13 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             item = items[index]
             stages = 1 if exam.section["kind"] == "noncalc" else C.STAGES
             view.update(
-                index=index,
+                index=index, at=_at(state),
                 nav=[{"answered": bool(m["response"]), "flagged": m["flagged"]} for m in marks],
                 unanswered=sum(not m["response"] for m in marks), flagged=sum(m["flagged"] for m in marks),
                 # everything the browser may see about a question -- the key is not in it
                 item={"uid": item.uid, "kind": item.kind, "stem": item.stem, "choices": item.choices,
                       "passage_title": item.passage_title, "passage": item.passage,
-                      "visual": item.visual, "hint": item.hint},
+                      "visual": item.visual},
                 response=marks[index]["response"], flag=marks[index]["flagged"],
                 last_stage=state["stage"] >= stages or bool(state.get("checking")),
                 more_sections=state["section"] + 1 < len(state["sections"]),
@@ -175,6 +203,8 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                     exam.begin_section(now)
                     target["q"] = 0
                 elif go == "advance":
+                    if request.form.get("at", _at(exam.state)) != _at(exam.state):
+                        return  # this set was already left: do not move on again
                     before = len(exam.items())
                     exam.advance_or_end(now)
                     target["q"] = before if exam.screen == "testlet" else index

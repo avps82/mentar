@@ -95,6 +95,7 @@ _MIGRATIONS: dict[int, list[str]] = {
     ended_at    TEXT
 );""",
         "CREATE INDEX IF NOT EXISTS idx_naplan_attempt_learner ON naplan_attempt(learner_id, started_at);",
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_naplan_attempt_one_open ON naplan_attempt(learner_id, year, domain) WHERE status = 'in_progress';",
     ],
 }
 
@@ -303,12 +304,18 @@ class LearnerStore:
 
     # ── exam mode (NAPLAN-style practice tests) ──────────────────────────────
 
-    def create_exam(self, exam_id: str, learner_id: int, year: int, domain: str, state_json: str) -> None:
-        self._conn.execute(
-            "INSERT INTO naplan_attempt (id, learner_id, year, domain, state_json) VALUES (?, ?, ?, ?, ?);",
-            (exam_id, learner_id, year, domain, state_json),
-        )
+    def create_exam(self, exam_id: str, learner_id: int, year: int, domain: str, state_json: str) -> bool:
+        """False when this learner already has an unfinished attempt of this test."""
+        try:
+            self._conn.execute(
+                "INSERT INTO naplan_attempt (id, learner_id, year, domain, state_json) VALUES (?, ?, ?, ?, ?);",
+                (exam_id, learner_id, year, domain, state_json),
+            )
+        except sqlite3.IntegrityError:
+            self._conn.rollback()
+            return False
         self._conn.commit()
+        return True
 
     def get_exam(self, exam_id: str, learner_id: int) -> sqlite3.Row | None:
         """Scoped to the learner: another child's attempt id finds nothing."""
