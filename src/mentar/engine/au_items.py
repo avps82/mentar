@@ -685,9 +685,14 @@ def _unlike_denom_fraction_card(n1: int, d1: int, n2: int, d2: int, result: Frac
 def gen_unlike_denom_fractions(rng: random.Random):
     """AC9M7N04-aligned: adding two fractions with different denominators.
     fractions.Fraction reduces automatically -- the answer is always canonical."""
-    n1, d1 = rng.randint(1, 4), rng.randint(2, 6)
-    n2, d2 = rng.randint(1, 4), rng.randint(2, 6)
-    result = Fraction(n1, d1) + Fraction(n2, d2)
+    while True:
+        # proper fractions, different denominators, and an answer that is not a whole
+        # number ("3/3 + 4/2" expected "3/1")
+        d1, d2 = rng.sample(range(2, 7), 2)
+        n1, n2 = rng.randint(1, min(4, d1 - 1)), rng.randint(1, min(4, d2 - 1))
+        result = Fraction(n1, d1) + Fraction(n2, d2)
+        if result.denominator != 1:
+            break
     return (
         "fraction", "fraction_equiv", f"What is {n1}/{d1} + {n2}/{d2}?",
         f"{result.numerator}/{result.denominator}", None,
@@ -790,6 +795,8 @@ def gen_negative_multiplication(rng: random.Random):
     """AC9M8N01-aligned: multiplying two integers, either sign."""
     a = rng.choice([-1, 1]) * rng.randint(2, 12)
     b = rng.choice([-1, 1]) * rng.randint(2, 12)
+    if a > 0 and b > 0:  # a question about negatives needs at least one
+        a, b = rng.choice([(-a, b), (a, -b)])
     answer = a * b
     return ("int", "int_exact", f"What is {a} × {b}?", str(answer), None,
              _negative_multiplication_card(a, b, answer))

@@ -87,16 +87,16 @@ concepts:
       checker: fraction_equiv
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
-  - id: nap5n_fraction_whole
-    label: "Multiplying a fraction by a whole number"
+  - id: nap5n_fraction_of_amount
+    label: "Unit fractions of a collection"
     strand: "Number"
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "What is 4/8 × 2?"
+      - "Zara has 40 stickers and gives away 1/5 of them. How many stickers is that?"
     verifier:
-      answer_type: fraction
-      checker: fraction_equiv
+      answer_type: int
+      checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
   - id: nap5n_percent
@@ -106,18 +106,6 @@ concepts:
     grounding: {}
     transfer_seeds:
       - "What is 75% of 56?"
-    verifier:
-      answer_type: int
-      checker: int_exact
-    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
-
-  - id: nap5n_negative
-    label: "Negative numbers (temperature contexts)"
-    strand: "Number"
-    prereqs: []
-    grounding: {}
-    transfer_seeds:
-      - "The temperature was 4°C and dropped by 11°C. What is the new temperature?"
     verifier:
       answer_type: int
       checker: int_exact
@@ -219,13 +207,13 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
-  - id: nap5n_mean
-    label: "Finding the average"
+  - id: nap5n_mode
+    label: "Finding the most common value"
     strand: "Statistics"
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Three scores are 8, 10 and 12. What is their average (mean)?"
+      - "The number of goals in six games was 8, 1, 8, 14, 7, 8. Which number came up most often?"
     verifier:
       answer_type: int
       checker: int_exact

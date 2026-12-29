@@ -14,8 +14,13 @@ from functools import cache
 import yaml
 
 from mentar.engine.au_items import AU_YEAR2_GENERATORS
+from mentar.engine.au_junior_maths_fill_items import (
+    gen_length_compare,
+    gen_position_words,
+    gen_time_oclock,
+)
 from mentar.engine.itemgen import ItemGenerator
-from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES
+from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES, STRETCH_NODES
 from mentar.engine.naplan_reading import load_passages
 from mentar.naplan import constants as C
 from mentar.naplan.items import ExamItem
@@ -24,7 +29,7 @@ from mentar.paths import bundle_root
 # Skills a child can reasonably do without a calculator (Years 7 and 9, first part).
 NONCALC_NODES = {
     7: ("nap7n_integers", "nap7n_order_ops", "nap7n_fractions", "nap7n_mult_decimals",
-        "nap7n_equations", "nap7n_angles", "nap7n_quadrant"),
+        "nap7n_equations", "nap7n_angles", "nap7n_quadrant", "nap7n_area_rectangle"),
     9: ("nap9n_expressions", "nap9n_combine", "nap9n_two_step", "nap9n_index_laws",
         "nap9n_neg_mult", "nap9n_squares"),
 }
@@ -32,9 +37,10 @@ NONCALC_NODES = {
 _STRAND_GROUP = {"Number": "number", "Algebra": "number", "Finance": "number", "Measurement": "measurement",
                  "Space": "space", "Statistics": "statistics", "Probability": "statistics"}
 _SHARES = (("number", 0.50), ("measurement", 0.20), ("space", 0.15), ("statistics", 0.15))
-# testlet code -> share of questions from (two years below, this year, two years above)
+# testlet code -> share of questions from (two years below, this year, this year's stretch).
+# Nothing comes from above the year: NAPLAN's hard questions stay within the year tested.
 _LEVEL_MIX = {"C": (0.7, 0.3, 0.0), "B": (0.4, 0.6, 0.0), "A": (0.0, 1.0, 0.0), "A0": (0.0, 1.0, 0.0),
-              "E": (0.0, 1.0, 0.0), "D": (0.0, 0.7, 0.3), "F": (0.0, 0.4, 0.6)}
+              "E": (0.0, 0.85, 0.15), "D": (0.0, 0.65, 0.35), "F": (0.0, 0.4, 0.6)}
 # reading passage difficulty preferred for each testlet code, best first
 _PASSAGE_PREF = {"C": "CBAEDF", "B": "BCAEDF", "A": "ABECDF", "E": "EADBFC", "D": "DEFABC", "F": "FDEABC"}
 
@@ -49,8 +55,12 @@ def numeracy_skills(year: int) -> tuple[tuple[str, str, str], ...]:
 
 def _pool(year: int) -> list[tuple[str, str, str, object]]:
     """(node, label, strand, generator) for a source year; empty if there is none."""
-    if year == 1:  # Year 3's easier testlets borrow Year 2 number skills
-        return [(n, "Number skills", "Number", fn) for n, fn in AU_YEAR2_GENERATORS.items()]
+    if year == 1:  # Year 3's easier testlets borrow Year 2 skills
+        return [(n, "Number skills", "Number", fn) for n, fn in AU_YEAR2_GENERATORS.items()] + [
+            ("nap3n_time_oclock", "Reading o'clock time", "Measurement", gen_time_oclock),
+            ("nap3n_length_compare", "Comparing lengths", "Measurement", gen_length_compare),
+            ("au2_position_words", "Position words", "Space", gen_position_words),
+        ]
     if year not in C.YEARS:
         return []
     gens = NAPLAN_ITEM_SOURCES[f"naplan_y{year}_numeracy"]
@@ -86,13 +96,15 @@ def numeracy_testlet(year: int, code: str, size: int, rng: random.Random, seen: 
                      prefix: str) -> list[ExamItem]:
     lower_year = 1 if year == 3 else year - 2
     mix = _LEVEL_MIX[code]
-    levels = {"lower": _pool(lower_year), "own": _pool(year), "upper": _pool(year + 2)}
+    own = _pool(year)
+    levels = {"lower": _pool(lower_year), "own": [r for r in own if r[0] not in STRETCH_NODES],
+              "stretch": [r for r in own if r[0] in STRETCH_NODES]}
     if code == "A0":
-        levels["own"] = [row for row in levels["own"] if row[0] in NONCALC_NODES[year]]
+        levels["own"] = [r for r in levels["own"] if r[0] in NONCALC_NODES[year]]
     # which level each slot comes from, in the mix's proportions
     n_lower = round(size * mix[0]) if levels["lower"] else 0
-    n_upper = round(size * mix[2]) if levels["upper"] else 0
-    slots = ["lower"] * n_lower + ["upper"] * n_upper + ["own"] * (size - n_lower - n_upper)
+    n_stretch = round(size * mix[2])
+    slots = ["lower"] * n_lower + ["stretch"] * n_stretch + ["own"] * (size - n_lower - n_stretch)
     rng.shuffle(slots)
     groups = [g for g, n in _quotas(size).items() for _ in range(n)]
     rng.shuffle(groups)
@@ -100,8 +112,10 @@ def numeracy_testlet(year: int, code: str, size: int, rng: random.Random, seen: 
     out: list[ExamItem] = []
     used_nodes: set[str] = set()
     for i, (level, group) in enumerate(zip(slots, groups, strict=True)):
-        # this level and strand, else this year's strand, else anything at this year
+        # this level and strand, else (for a stretch slot) any stretch skill, else this
+        # year's strand, else anything at this year
         for rows in ([r for r in levels[level] if _STRAND_GROUP[r[2]] == group],
+                     levels["stretch"] if level == "stretch" else [],
                      [r for r in levels["own"] if _STRAND_GROUP[r[2]] == group],
                      levels["own"]):
             if rows:

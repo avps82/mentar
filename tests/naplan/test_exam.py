@@ -14,6 +14,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
+from mentar.engine.naplan_items import STRETCH_NODES
 from mentar.naplan import constants as C
 from mentar.naplan.assembly import NONCALC_NODES, numeracy_skills
 from mentar.naplan.items import ExamItem, score
@@ -348,6 +349,37 @@ def test_the_nudge_only_moves_a_level_a_little():
         for share in (0.0, 0.3, 0.5, 0.75, 1.0):
             result = _finished(5, "reading", path, share)
             assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_the_first_set_has_no_stretch_skills_and_the_hard_sets_do(year):
+    for seed in range(15):
+        exam = begun(year, "numeracy", seed)
+        if year >= 7:
+            assert not {d["node"] for d in exam.section["testlets"][0]["items"]} & STRETCH_NODES
+            fill(exam, 1.0)  # the calculator part's first routing counts this part too
+            exam.advance(T0)
+            exam.finish_section(T0)
+            exam.begin_section(T0)
+        assert not {d["node"] for d in exam.section["testlets"][0]["items"]} & STRETCH_NODES
+        fill(exam, 1.0)
+        exam.advance(T0)
+        fill(exam, 1.0)
+        exam.advance(T0)
+        assert [t["code"] for t in exam.section["testlets"]] == ["A", "D", "F"]
+        hard = [d["node"] for d in exam.section["testlets"][2]["items"]]
+        assert sum(n in STRETCH_NODES for n in hard) >= len(hard) // 2, hard
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_no_question_comes_from_a_year_above(year):
+    for seed in range(10):
+        exam = run(_started(year, "numeracy", seed), 1.0)
+        for section in exam.state["sections"]:
+            for testlet in section["testlets"]:
+                for d in testlet["items"]:
+                    if d["node"].startswith("nap"):
+                        assert int(d["node"][3]) <= year, d["node"]
 
 
 if __name__ == "__main__":

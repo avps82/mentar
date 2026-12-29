@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Choose the correct spelling for the gap.\n\n“The vote was _____.” A) unamimous  B) unanimouse  C) unanimous  D) unanimus. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“Some found the joke _____.” A) sacrilegeous  B) sacrilegous  C) sacreligious  D) sacrilegious. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“We saw her silhouete against the window.” A) We  B) window  C) against  D) silhouete. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“Her persevarance won her the race in the end.” A) won  B) Her  C) race  D) persevarance. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -129,7 +129,31 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is an apostrophe in a CONTRACTION? A) the dog's collar (one dog)  B) apple's for sale (just a plural, no apostrophe needed)  C) the players' rooms (many players)  D) it's, standing for 'it is'. Answer with the letter."
+      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) Fresh apple's for sale.  C) Both teams' rooms were locked.  D) I think it's raining.. Answer with the letter."
+    verifier:
+      answer_type: mc4
+      checker: mc_choice
+    bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9c_active_passive
+    label: "Active and passive voice"
+    strand: "Grammar and punctuation"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "Which of these is passive voice (the subject RECEIVES the action)? A) the dog chased the cat  B) the chef cooked the meal  C) she wrote the letter  D) the house was built by them. Answer with the letter."
+    verifier:
+      answer_type: mc4
+      checker: mc_choice
+    bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9c_punctuation_marks
+    label: "Semicolons, colons and dashes"
+    strand: "Grammar and punctuation"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "Which sentence is punctuated correctly? A) I wanted to go however; the tickets had sold out.  B) I wanted to go; however the, tickets had sold out.  C) I wanted to go, however the tickets had sold out.  D) I wanted to go; however, the tickets had sold out.. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

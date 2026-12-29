@@ -122,6 +122,7 @@ Visual scaffold hints for mathematics topics.
 * [naplan_units](naplan_units.md) — Converting metric units (NAPLAN practice)
 * [naplan_ratio](naplan_ratio.md) — Ratios and rates (NAPLAN practice)
 * [naplan_index_laws](naplan_index_laws.md) — Index laws (NAPLAN practice)
+* [naplan_mode](naplan_mode.md) — Visual scaffold hints for finding the value that appears most often.
 
 <!-- One topic per file: visual_scaffold.first_diagram() shows a scaffold's
      FIRST fenced block to a child, so a file holding two topics hands the

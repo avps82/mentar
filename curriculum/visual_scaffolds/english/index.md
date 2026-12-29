@@ -73,6 +73,7 @@ Visual scaffold hints for English topics including vocabulary, grammar, and writ
 * [j_shakespeare](j_shakespeare.md) — Visual scaffold for shakespeare and poetry
 * [j_reviewing](j_reviewing.md) — Visual scaffold for reviewing and refining
 * [naplan_author_purpose](naplan_author_purpose.md) — Why an author wrote a text (NAPLAN practice)
+* [naplan_punctuation](naplan_punctuation.md) — Visual scaffold hints for joining and introducing ideas with punctuation.
 
 <!-- One topic per file: visual_scaffold.first_diagram() shows a scaffold's
      FIRST fenced block to a child, so a file holding two topics hands the

@@ -63,19 +63,24 @@ def gen_best_buy(rng):
     bad_n = rng.choice([2, 3])
     good = good_n * unit                          # exact unit price
     bad = bad_n * (unit + rng.choice([1, 2]))     # exact, and worse per bar
-    stem = (f"Pack A: {good_n} bars for ${good}. Pack B: {bad_n} bars for ${bad}. "
+    # Which pack is the cheaper one is drawn too -- it used to be Pack A every single time.
+    packs = [(good_n, good), (bad_n, bad)]
+    rng.shuffle(packs)
+    (a_n, a_cost), (b_n, b_cost) = packs
+    win = "A" if a_n == good_n else "B"
+    stem = (f"Pack A: {a_n} bars for ${a_cost}. Pack B: {b_n} bars for ${b_cost}. "
             "Which is the better buy (cheaper per bar)?")
     choices = ("Pack A", "Pack B", "They cost the same per bar", "It cannot be worked out")
     # Both divisions are EXACT by construction -- the first draft rounded
     # ("16 ÷ 3 = 5.33") and the claim-checker sweep rightly flagged the card
     # as asserting false arithmetic. Cards must never show approximations as
     # equalities.
-    card = _card("BEST BUY (UNIT PRICE)", stem, "Pack A",
+    card = _card("BEST BUY (UNIT PRICE)", stem, f"Pack {win}",
                  "  Unit price = total price ÷ number of items",
-                 f"  1. Pack A: {good} ÷ {good_n} = {good // good_n} per bar.",
-                 f"  2. Pack B: {bad} ÷ {bad_n} = {bad // bad_n} per bar.",
-                 f"  3. {good // good_n} is less, so Pack A wins.")
-    return ("mc4", "mc_choice", stem, "A", choices, card,
+                 f"  1. Pack A: {a_cost} ÷ {a_n} = {a_cost // a_n} per bar.",
+                 f"  2. Pack B: {b_cost} ÷ {b_n} = {b_cost // b_n} per bar.",
+                 f"  3. {good // good_n} is less, so Pack {win} wins.")
+    return ("mc4", "mc_choice", stem, win, choices, card,
             "(Unit price = total price ÷ number of items)")
 
 

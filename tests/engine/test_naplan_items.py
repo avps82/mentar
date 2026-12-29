@@ -7,6 +7,7 @@ NAPLAN questions belong to ACARA (docs/CONTENT_LICENSES.md); everything here is 
 
 from __future__ import annotations
 
+import collections
 import pathlib
 import random
 import re
@@ -31,9 +32,9 @@ def _draw(src: str, nid: str, n: int, seed: int = 0):
 def test_twelve_sources_with_the_planned_node_counts():
     counts = {s: len(g) for s, g in ni.NAPLAN_ITEM_SOURCES.items()}
     assert counts == {
-        "naplan_y3_numeracy": 14, "naplan_y5_numeracy": 17, "naplan_y7_numeracy": 16,
+        "naplan_y3_numeracy": 15, "naplan_y5_numeracy": 16, "naplan_y7_numeracy": 17,
         "naplan_y9_numeracy": 17, "naplan_y3_conventions": 8, "naplan_y5_conventions": 8,
-        "naplan_y7_conventions": 8, "naplan_y9_conventions": 9,
+        "naplan_y7_conventions": 8, "naplan_y9_conventions": 11,
         "naplan_y3_reading": 6, "naplan_y5_reading": 7, "naplan_y7_reading": 8, "naplan_y9_reading": 9,
     }
 
@@ -352,3 +353,62 @@ def test_a_ten_question_session_rarely_repeats_a_word(src, nid):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ── level fixes from the curriculum check (2026-12-30) ────────────────────────────────
+
+def test_wrong_year_skills_are_gone_from_the_packs():
+    ids = {n for g in ni.NAPLAN_ITEM_SOURCES.values() for n in g}
+    for gone in ("nap3n_chance", "nap5n_negative", "nap5n_mean", "nap5n_fraction_whole",
+                 "nap7n_percent_change", "nap7c_active_passive"):
+        assert gone not in ids, gone
+    assert "nap9c_active_passive" in ids
+
+
+def test_every_stretch_node_exists_and_each_year_has_enough_for_the_hard_sets():
+    ids = {n for g in ni.NAPLAN_ITEM_SOURCES.values() for n in g}
+    assert ni.STRETCH_NODES <= ids
+    for year in (3, 5, 7, 9):
+        assert sum(n.startswith(f"nap{year}n_") for n in ni.STRETCH_NODES) >= 3, year
+
+
+def test_year_3_march_sums_need_no_carrying_past_two_digits():
+    for nid in ("nap3n_addition", "nap3n_subtraction"):
+        for it in _draw("naplan_y3_numeracy", nid, 400):
+            a, op, b = re.fullmatch(r"What is (\d+) ([+−]) (\d+)\?", it.problem).groups()
+            if len(a) == 3:
+                for x, y in zip(a, b.zfill(3), strict=True):
+                    assert (int(x) + int(y) <= 9) if op == "+" else (int(x) >= int(y)), it.problem
+            assert int(it.answer) == (int(a) + int(b) if op == "+" else int(a) - int(b))
+
+
+def test_the_new_numeracy_answers_are_correct():
+    for it in _draw("naplan_y5_numeracy", "nap5n_fraction_of_amount", 200):
+        total, d = map(int, re.search(r"has (\d+) .* away 1/(\d+)", it.problem).groups())
+        assert total % d == 0 and int(it.answer) == total // d
+    for it in _draw("naplan_y5_numeracy", "nap5n_mode", 200):
+        values = [int(v) for v in re.search(r"was ([\d, ]+)\. Which", it.problem)[1].split(", ")]
+        assert values.count(int(it.answer)) == 3 and all(values.count(v) == 1 for v in values if v != int(it.answer))
+    for it in _draw("naplan_y7_numeracy", "nap7n_discount", 200):
+        price, pct = map(int, re.search(r"costs \$(\d+).*for (\d+)% off", it.problem).groups())
+        assert int(it.answer) * 100 == price * pct
+
+
+def test_best_buy_is_not_always_pack_a():
+    seen = collections.Counter(i.answer for i in _draw("naplan_y7_numeracy", "nap7n_best_buy", 200))
+    assert seen["A"] > 60 and seen["B"] > 60, seen
+    for it in _draw("naplan_y7_numeracy", "nap7n_best_buy", 100):
+        (an, ac), (bn, bc) = [(int(n), int(c)) for n, c in re.findall(r"(\d+) bars for \$(\d+)", it.problem)]
+        assert it.answer == ("A" if ac / an < bc / bn else "B")
+
+
+def test_apostrophe_options_do_not_announce_the_answer():
+    for it in _draw("naplan_y7_conventions", "nap7c_apostrophes", 100):
+        assert not any("apostrophe" in c.lower() or "correct" in c.lower() for c in it.choices)
+
+
+def test_negative_multiplication_always_has_a_negative_and_fractions_never_land_on_a_whole():
+    for it in _draw("naplan_y9_numeracy", "nap9n_neg_mult", 300):
+        assert "-" in it.problem or "−" in it.problem, it.problem
+    for it in _draw("naplan_y7_numeracy", "nap7n_fractions", 300):
+        assert not it.answer.endswith("/1"), it.problem
