@@ -69,9 +69,13 @@ from mentar.inference import (
     upsert_dotenv_value,
     write_inference_config,
 )
+from mentar.naplan.constants import DOMAINS as EXAM_DOMAINS
+from mentar.naplan.constants import YEARS as EXAM_YEARS
 from mentar.paths import bundle_root, config_path, data_dir, db_path, session_key_path
 from mentar.tools.validate_template import validate_or_raise
 from mentar.web.answer_modes import mode_for
+from mentar.web.naplan_routes import Hooks as NaplanHooks
+from mentar.web.naplan_routes import create_blueprint as create_naplan_blueprint
 
 app = Flask(__name__, template_folder="templates")
 
@@ -1158,6 +1162,9 @@ def _require_setup():
                             # child's text is not thrown away unscreened.
                             "answer"):
         return None
+    # A practice test calls no model, and a model outage must not end one half way.
+    if (request.endpoint or "").startswith("naplan."):
+        return None
     if not _setup_is_complete():
         return redirect(url_for("setup"))
     return None
@@ -1766,6 +1773,48 @@ def _freeze_session_id(store: LearnerStore, db_id: int) -> str | None:
     alerts = store.open_freeze_alerts(db_id)
     return alerts[-1]["session_id"] if alerts else None
 
+
+# ── exam mode (NAPLAN-style practice tests; routes in web/naplan_routes.py) ──────────
+
+
+def _exam_learner_uuid() -> str:
+    learner_uuid = session.get("learner_uuid")
+    if not learner_uuid:
+        learner_uuid = str(uuid.uuid4())
+        session["learner_uuid"] = learner_uuid
+    return learner_uuid
+
+
+def _exam_learner_id(learner_uuid: str) -> int:
+    with _turn_lock(learner_uuid):
+        db_id = _db_learner_id(learner_uuid)
+        if db_id is None:
+            db_id = _shared_store().create_learner(
+                name=_learner_name(learner_uuid), year_level="pilot", country="GB",
+                age_mode="parent_mediated",
+            )
+    _shared_store().assert_parent_mediated(db_id)
+    return db_id
+
+
+def _exam_screen(learner_uuid: str, typed: str) -> bool:
+    """The safety check for words typed into a test. True when the child is now frozen."""
+    if needs_screening(typed):
+        subject = session.get("subject")
+        if subject not in SUBJECTS:
+            subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
+        with _turn_lock(learner_uuid):
+            _screen_unscored(learner_uuid, subject, typed)
+    return _freeze_status(learner_uuid) == "frozen"
+
+
+app.register_blueprint(create_naplan_blueprint(NaplanHooks(
+    learner_uuid=_exam_learner_uuid,
+    learner_id=_exam_learner_id,
+    store=_shared_store,
+    screen=_exam_screen,
+    available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS if f"au_naplan_year{y}_{d}" in SUBJECTS],
+)))
 
 @app.route("/done")
 def done():

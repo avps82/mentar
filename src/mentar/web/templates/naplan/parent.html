@@ -1,0 +1,18 @@
+{% extends "_base.html" %}
+{% block title %}Mentar — Practice test results{% endblock %}
+{% block content %}
+<h2>Practice test results</h2>
+<p class="hint">{{ notice }}</p>
+{% if not rows %}<p>No practice tests yet.</p>{% endif %}
+{% for r in rows %}
+<section class="settings-section">
+  <h3>{{ r.title }} <span class="hint">{{ r.started }} · {{ r.status.replace("_", " ") }}</span></h3>
+  {% if r.result %}
+  <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct. Indicative level: <strong>{{ r.result.band }}</strong>.
+     <span class="hint">Path taken: {{ r.result.pathway }}</span></p>
+  <ul>{% for name, g in r.result.groups.items() %}<li>{{ name.replace("_", " ") }}: {{ g.correct }} of {{ g.total }}</li>{% endfor %}</ul>
+  {% else %}<p>Not finished.</p>{% endif %}
+</section>
+{% endfor %}
+<p><a href="/parent">Back to the parent page</a></p>
+{% endblock %}

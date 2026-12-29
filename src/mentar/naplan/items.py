@@ -1,0 +1,48 @@
+"""One exam question and how it is marked. Marking is deterministic: no model, no fuzziness."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+from mentar.eval.verify_numeric import CheckResult, check
+
+
+@dataclass(frozen=True)
+class ExamItem:
+    uid: str
+    kind: str                       # "mc" | "text"
+    stem: str
+    answer: str                     # the key; never sent to the browser
+    answer_type: str
+    checker: str
+    group: str                      # strand (numeracy) or skill (reading), for the results page
+    node: str                       # practice skill to suggest afterwards
+    choices: tuple[str, ...] | None = None
+    passage_title: str | None = None
+    passage: str | None = None
+    visual: tuple[str, ...] | None = None
+    hint: str | None = None
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> ExamItem:
+        d = dict(d)
+        for key in ("choices", "visual"):
+            if d.get(key) is not None:
+                d[key] = tuple(d[key])
+        return cls(**d)
+
+
+def score(item: ExamItem, response: str | None) -> bool:
+    """True only for a clearly correct answer. Blank, unreadable or ambiguous is incorrect."""
+    r = (response or "").strip()
+    if not r:
+        return False
+    if item.kind == "mc":
+        return r.upper() == item.answer.upper()
+    try:
+        return check(item.answer_type, item.checker, r, item.answer).result is CheckResult.PASS
+    except Exception:  # a marking fault must never crash a child's test
+        return False

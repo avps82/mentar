@@ -40,6 +40,19 @@ ACARA, so Mentar writes its own.
   from a shuffled deck per session (`deals_own_deck`) and Help examples draw from a scratch rng.
 - Read-aloud reads a title straight into the passage with no pause (known, follow-up).
 
+## Exam mode (timed practice tests): numeracy and reading
+- Routes `/naplan` (child) and `/parent/naplan` (results). Rules in `src/mentar/naplan/` (no Flask, no
+  database); screens in `web/naplan_routes.py`. One row per attempt (`naplan_attempt`, schema v6), the whole
+  state as JSON, saved with compare-and-set.
+- Timed by the server: Year 3 numeracy and reading 45 min, Year 5 50 min, Years 7/9 reading 65 min, Years 7/9
+  numeracy 10 min without a calculator then 55 min. No pause button (that needs a grown-up gate). Time lost to
+  a closed window is given back (20 min at most); a safety freeze stops the clock.
+- Three sets of questions per part, the next set chosen from how the last went. Cut scores, question counts and
+  bands are Mentar's assumptions (`naplan/constants.py`); nothing is calibrated.
+- The child sees no score. The parent sees an indicative level with "not a NAPLAN result" wording.
+- Differences from the real test: reading is shorter (small passage bank); no calculator, drag-and-drop or
+  hot-spot items; difficulty comes from the year a skill belongs to.
+
 ## Not built yet (see the plan)
-Exam mode (timers, locking, adaptive routing, item types, calculator, dictation);
-writing; parent results. Exam mode needs a parent-gated pause and answer-key protection before it ships.
+Conventions of language as a test (spelling needs dictation); writing; an on-screen calculator; drag-and-drop
+and hot-spot items; a parent-gated pause.

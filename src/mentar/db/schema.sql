@@ -21,7 +21,7 @@
 --     than a FK to session, because the session may be ended/deleted independently of
 --     the escalation record (escalation_log is intentionally harder to purge).
 
-PRAGMA user_version = 5;
+PRAGMA user_version = 6;
 PRAGMA foreign_keys = ON;
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -245,3 +245,19 @@ AFTER DELETE ON transcript
 BEGIN
     SELECT RAISE(ABORT, 'transcript rows are immutable');
 END;
+
+-- v6: NAPLAN-style practice tests (exam mode). One row per attempt; state_json is the
+-- whole ExamSession, saved with compare-and-set on `version`.
+CREATE TABLE IF NOT EXISTS naplan_attempt (
+    id          TEXT    PRIMARY KEY,
+    learner_id  INTEGER NOT NULL REFERENCES learner_profile(id) ON DELETE CASCADE,
+    year        INTEGER NOT NULL,
+    domain      TEXT    NOT NULL,
+    status      TEXT    NOT NULL DEFAULT 'in_progress',
+    version     INTEGER NOT NULL DEFAULT 0,
+    state_json  TEXT    NOT NULL,
+    result_json TEXT,
+    started_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    ended_at    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_naplan_attempt_learner ON naplan_attempt(learner_id, started_at);

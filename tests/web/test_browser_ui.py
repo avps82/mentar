@@ -1308,3 +1308,35 @@ def test_a_long_division_grid_is_reachable_on_a_phone_not_cut_off():
         if browser:
             browser.close()
         server.stop()
+
+
+def test_a_practice_test_runs_on_a_phone_with_a_live_clock():
+    """Exam mode in a real browser at phone width: the countdown moves, answering and moving
+    on works, Enter never ends a part, nothing is pushed sideways, and no script error."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        browser.send("Emulation.setDeviceMetricsOverride", width=360, height=740,
+                     deviceScaleFactor=1, mobile=True)
+        for domain, year in (("numeracy", 5), ("reading", 3)):
+            browser.goto(server.url + "/naplan")
+            browser.js(f"""(() => {{ const f = [...document.querySelectorAll('form')].find(f =>
+                f.querySelector('[name=domain][value={domain}]') && f.querySelector('[name=year][value="{year}"]'));
+                f.querySelector('button').click(); }})()""")
+            for label in ("start", "begin"):
+                browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+                browser.js(f"document.querySelector('button[value={label}]').click()")
+            browser.wait_for("!!document.getElementById('naplan-clock')")
+            first = browser.js("document.getElementById('naplan-clock').textContent")
+            browser.wait_for(f"(document.getElementById('naplan-clock') || {{}}).textContent !== '{first}'")
+            assert browser.js("document.documentElement.scrollWidth <= window.innerWidth"), domain
+            browser.js("""(() => { const r = document.querySelector('input[type=radio]');
+                if (r) r.click(); else document.querySelector('input[name=response]').value = '12';
+                document.querySelector('#naplan-form button').click(); })()""")  # the default button: what Enter does
+            browser.wait_for("!!document.body && document.body.textContent.includes('Question 2 of')")
+            assert browser.js("document.querySelectorAll('.exam-nav button.answered').length") == 1
+    finally:
+        if browser:
+            browser.close()
+        server.stop()

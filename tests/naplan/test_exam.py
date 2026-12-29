@@ -1,0 +1,270 @@
+"""The rules that make exam mode a test rather than practice (mentar.naplan).
+
+    python3 -m pytest tests/naplan/test_exam.py
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
+
+from mentar.naplan import constants as C
+from mentar.naplan.assembly import NONCALC_NODES, numeracy_skills
+from mentar.naplan.items import ExamItem, score
+from mentar.naplan.results import band_for, compute_result
+from mentar.naplan.session import ExamError, ExamSession, next_code
+
+T0 = datetime(2026, 12, 29, 9, 0, tzinfo=UTC)
+
+
+def at(minutes: float = 0, seconds: float = 0) -> datetime:
+    return T0 + timedelta(minutes=minutes, seconds=seconds)
+
+
+def begun(year: int = 5, domain: str = "numeracy", seed: int = 1) -> ExamSession:
+    exam = ExamSession.new(year, domain, seed, T0)
+    exam.start(T0)
+    exam.begin_section(T0)
+    return exam
+
+
+def fill(exam: ExamSession, fraction: float, when: datetime = T0) -> None:
+    """Answer the newest testlet, the first `fraction` of it correctly, the rest blank."""
+    items = [ExamItem.from_dict(d) for d in exam.section["testlets"][-1]["items"]]
+    for n, item in enumerate(items):
+        exam.answer(item.uid, item.answer if n < round(fraction * len(items)) else "", False, when)
+
+
+def run(exam: ExamSession, fraction: float) -> ExamSession:
+    while exam.screen != "finished":
+        if exam.screen == "section_intro":
+            exam.begin_section(T0)
+        elif exam.screen == "section_end":
+            exam.finish_section(T0)
+        else:
+            fill(exam, fraction)
+            exam.advance(T0)
+    return exam
+
+
+# ── routing ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("stage,code,fraction,expected", [
+    (1, "A", 0.75, "D"), (1, "A", 0.74, "B"), (1, "A", 0.45, "B"), (1, "A", 0.44, "C"), (1, "A", 0.0, "C"),
+    (2, "D", 0.65, "F"), (2, "D", 0.64, "E"), (2, "B", 0.70, "E"), (2, "B", 0.69, "C"),
+    (2, "C", 0.60, "B"), (2, "C", 0.59, "C"),
+])
+def test_routing_thresholds(stage, code, fraction, expected):
+    assert next_code(stage, code, fraction) == expected
+
+
+def test_every_reachable_code_can_be_built_for_every_year_and_domain():
+    for year in C.YEARS:
+        for domain in C.DOMAINS:
+            for fraction in (1.0, 0.5, 0.0):
+                for seed in range(8):
+                    done = run(_started(year, domain, seed), fraction)
+                    assert done.state["status"] == "completed", (year, domain, fraction, seed)
+
+
+def _started(year, domain, seed):
+    exam = ExamSession.new(year, domain, seed, T0)
+    exam.start(T0)
+    return exam
+
+
+def test_changing_an_earlier_answer_does_not_re_route():
+    exam = begun()
+    first = exam.section["testlets"][0]["items"]
+    exam.advance(T0)  # nothing answered: easiest set
+    assert exam.section["testlets"][1]["code"] == "C"
+    for d in first:
+        exam.answer(d["uid"], d["answer"], False, T0)
+    assert [t["code"] for t in exam.section["testlets"]] == ["A", "C"]
+    assert compute_result(exam.state)["raw_correct"] == len(first), "the corrected answers still score"
+
+
+# ── clock ────────────────────────────────────────────────────────────────────
+
+def test_deadline_uses_the_real_test_duration():
+    for year, minutes in ((3, 45), (5, 50)):
+        assert begun(year).seconds_left(T0) == minutes * 60
+    assert begun(3, "reading").seconds_left(T0) == 45 * 60
+    assert begun(9, "reading").seconds_left(T0) == 65 * 60
+    assert begun(7).seconds_left(T0) == 10 * 60
+
+
+def test_grace_then_refusal_then_the_test_ends():
+    exam = begun()  # 50 minutes
+    uid = exam.section["testlets"][0]["items"][0]["uid"]
+    exam.answer(uid, "1", False, at(50, 3))
+    with pytest.raises(ExamError):
+        exam.answer(uid, "2", False, at(50, 4))
+    assert not exam.tick(at(50, 3))
+    assert exam.tick(at(50, 4)) and exam.screen == "finished" and exam.state["status"] == "timed_out"
+    assert exam.response(uid)["response"] == "1"
+
+
+def test_noncalc_time_out_locks_it_and_starts_the_calculator_part():
+    exam = begun(7)
+    uid = exam.section["testlets"][0]["items"][0]["uid"]
+    assert exam.tick(at(11))
+    assert exam.screen == "testlet" and exam.section["kind"] == "calc"
+    assert exam.state["sections"][0]["locked"] and exam.seconds_left(at(11)) == 55 * 60
+    with pytest.raises(ExamError):
+        exam.answer(uid, "1", False, at(11))
+
+
+def test_crash_time_is_given_back_up_to_a_limit():
+    exam = begun()
+    exam.heartbeat(T0)
+    exam.heartbeat(at(0, 20))
+    assert exam.seconds_left(T0) == 3000, "a normal beat adds nothing"
+    exam.heartbeat(at(10, 20))  # ten minutes of silence
+    assert exam.seconds_left(T0) == 3000 + 600 - C.HEARTBEAT_SECONDS
+    exam.heartbeat(at(70))  # another hour: only what is left of the 20 minutes
+    assert exam.seconds_left(T0) == 3000 + C.MAX_CRASH_CREDIT_SECONDS
+
+
+def test_no_credit_without_a_heartbeat():
+    exam = begun()
+    exam.heartbeat(at(30))  # first beat ever (JavaScript was off until now)
+    assert exam.seconds_left(T0) == 3000
+
+
+def test_a_safety_freeze_stops_the_clock():
+    exam = begun()
+    exam.interrupt(at(5))
+    assert not exam.tick(at(500)), "no time-out while interrupted"
+    exam.resume(at(65))
+    assert exam.seconds_left(at(65)) == 45 * 60
+
+
+def test_there_is_no_way_for_a_child_to_pause():
+    assert not hasattr(ExamSession, "pause")
+
+
+# ── locking and moving ───────────────────────────────────────────────────────
+
+def test_can_go_back_to_check_until_the_section_is_left():
+    exam = begun()
+    for _ in range(3):
+        exam.advance(T0)
+    assert exam.screen == "section_end"
+    exam.go_back(T0)
+    first = exam.section["testlets"][0]["items"][0]
+    exam.answer(first["uid"], first["answer"], True, T0)
+    exam.advance_or_end(T0)
+    assert exam.screen == "section_end" and len(exam.section["testlets"]) == 3, "checking adds no new set"
+    exam.finish_section(T0)
+    assert exam.screen == "finished"
+    with pytest.raises(ExamError):
+        exam.answer(first["uid"], "9", False, T0)
+
+
+@pytest.mark.parametrize("step", ["begin_section", "advance", "finish_section", "go_back"])
+def test_steps_out_of_order_are_refused(step):
+    exam = ExamSession.new(5, "numeracy", 1, T0)
+    with pytest.raises(ExamError):
+        getattr(exam, step)(T0)
+
+
+def test_unknown_test_is_refused():
+    with pytest.raises(ExamError):
+        ExamSession.new(4, "numeracy", 1, T0)
+    with pytest.raises(ExamError):
+        ExamSession.new(5, "writing", 1, T0)
+
+
+# ── the questions ────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("year", C.YEARS)
+@pytest.mark.parametrize("domain", C.DOMAINS)
+def test_no_question_is_asked_twice_in_one_test(year, domain):
+    for seed in range(10):
+        exam = run(_started(year, domain, seed), 1.0)
+        items = [d for s in exam.state["sections"] for t in s["testlets"] for d in t["items"]]
+        keys = [(d["passage_title"], d["stem"], str(d["visual"])) for d in items]
+        assert len(set(keys)) == len(keys), [k for k in keys if keys.count(k) > 1][:2]
+        assert len({d["uid"] for d in items}) == len(items)
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_numeracy_testlets_cover_the_strands(year):
+    strand_of = {node: strand for y in C.YEARS for node, _label, strand in numeracy_skills(y)}
+    for seed in range(20):
+        exam = begun(year, "numeracy", seed)
+        if year >= 7:
+            assert all(d["node"] in NONCALC_NODES[year] for d in exam.section["testlets"][0]["items"])
+            exam.advance(T0)
+            exam.finish_section(T0)
+            exam.begin_section(T0)
+        items = exam.section["testlets"][0]["items"]
+        assert len(items) == C.NUMERACY_ITEMS[year]
+        groups = {d["group"] for d in items} | {strand_of.get(d["node"]) for d in items}
+        assert {"Measurement", "Space"} <= groups and groups & {"Statistics", "Probability"}
+        assert groups & {"Number", "Algebra", "Finance"}
+
+
+def test_same_seed_same_test_different_seed_different_test():
+    def stems(seed):
+        return [d["stem"] for d in begun(5, "numeracy", seed).section["testlets"][0]["items"]]
+    assert stems(3) == stems(3) and stems(3) != stems(4)
+
+
+def test_reading_testlets_keep_each_passage_together():
+    exam = begun(5, "reading")
+    titles = [d["passage_title"] for d in exam.section["testlets"][0]["items"]]
+    assert len(set(titles)) == C.PASSAGES_PER_TESTLET
+    assert titles == sorted(titles, key=titles.index), "a passage's questions are consecutive"
+
+
+def test_state_is_plain_json_and_survives_a_round_trip():
+    exam = begun()
+    fill(exam, 0.5)
+    copy = ExamSession(json.loads(json.dumps(exam.state)))
+    copy.advance(T0)
+    exam.advance(T0)
+    assert json.dumps(copy.state) == json.dumps(exam.state)
+
+
+# ── marking and results ──────────────────────────────────────────────────────
+
+def _item(**kw) -> ExamItem:
+    base = dict(uid="q", kind="text", stem="s", answer="12", answer_type="int", checker="int_exact",
+                group="g", node="n")
+    return ExamItem(**{**base, **kw})
+
+
+def test_marking_is_strict_and_never_crashes():
+    assert score(_item(), " 12 ")
+    for wrong in ("", None, "13", "12 or 13", "twelve-ish", "x" * 500):
+        assert not score(_item(), wrong), wrong
+    mc = _item(kind="mc", answer="B", answer_type="mc4", checker="mc_choice")
+    assert score(mc, "b") and not score(mc, "A")
+
+
+def test_a_harder_path_scores_higher_and_the_bands_follow():
+    high = compute_result(run(_started(5, "numeracy", 1), 1.0).state)
+    low = compute_result(run(_started(5, "numeracy", 1), 0.0).state)
+    assert high["weighted"] == 1.0 and high["band"] == "Exceeding" and high["pathway"] == "A-D-F"
+    assert low["weighted"] == 0.0 and low["band"] == "Needs additional support" and low["practise_next"]
+    assert band_for(0.75) == "Exceeding" and band_for(0.5) == "Strong" and band_for(0.3) == "Developing"
+
+
+def test_unreached_sets_count_against_the_score():
+    exam = begun()
+    fill(exam, 1.0)
+    exam.tick(at(60))
+    result = compute_result(exam.state)
+    assert result["raw_correct"] == 14 and 0 < result["weighted"] < 0.35
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

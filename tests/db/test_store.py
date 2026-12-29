@@ -23,7 +23,7 @@ def test_v4_to_v5_migration_relaxes_severity_and_keeps_every_row(tmp_path):
 
     db = tmp_path / "v4.db"
     ddl = _SCHEMA_PATH.read_text(encoding="utf-8")
-    ddl = ddl.replace("PRAGMA user_version = 5;", "PRAGMA user_version = 4;")
+    ddl = ddl.replace("PRAGMA user_version = 6;", "PRAGMA user_version = 4;")
     ddl = ddl.replace("'low', 'concern', 'high', 'critical'", "'low', 'high', 'critical'")
     check_lines = [ln for ln in ddl.splitlines() if "CHECK (severity" in ln]
     assert check_lines and all("concern" not in ln for ln in check_lines), (
@@ -53,7 +53,7 @@ def test_v4_to_v5_migration_relaxes_severity_and_keeps_every_row(tmp_path):
     con.close()
 
     store = LearnerStore(str(db))          # opening runs the migration
-    assert store.schema_version() == 5
+    assert store.schema_version() == 6
     esc_id = store.write_escalation(
         1, "welfare_concern", "i'm scared to go home",
         severity="concern", session_outcome="logged_concern",
