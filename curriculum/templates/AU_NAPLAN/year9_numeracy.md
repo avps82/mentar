@@ -64,7 +64,7 @@ concepts:
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
   - id: nap9n_index_laws
-    label: "Index laws (multiplying and dividing powers)"
+    label: "Index laws (multiplying, dividing and raising powers)"
     strand: "Algebra"
     prereqs: []
     grounding: {}
@@ -141,7 +141,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Zara, Sam and Noah share $80 in the ratio 4:2:4. How many dollars does Noah receive?"
+      - "Zara, Sam and Noah share $40 in the ratio 2:1:2. How many dollars does Noah receive?"
     verifier:
       answer_type: int
       checker: int_exact

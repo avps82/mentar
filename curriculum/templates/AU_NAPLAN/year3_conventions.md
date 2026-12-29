@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which word is spelt correctly? A) yeare  B) yer  C) year  D) yeer. Answer with the letter."
+      - "Which word is spelt correctly? A) yeare  B) yaer  C) year  D) yeer. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -69,7 +69,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is punctuated correctly? A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl?. Answer with the letter."
+      - "Which is the correct way to punctuate these words?\n\n“how many apples are in the bowl” A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl?. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

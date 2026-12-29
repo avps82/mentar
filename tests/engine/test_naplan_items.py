@@ -135,20 +135,104 @@ def test_sentence_punctuation_correct_option_is_correct():
         assert (right[-1] == "?") == (wh in {"what", "where", "how", "can"} and "what a" not in right.lower())
 
 
+def _acceptable_punctuation(option: str) -> bool:
+    """Is `option` a correctly punctuated version of one of the bank sentences?
+
+    A statement or command may end with a full stop OR an exclamation mark ("I won the
+    race." is as correct as "I won the race!"), so both count; a question needs "?".
+    """
+    for words, mark in ni._SENT:
+        if option[:-1] == words[0].upper() + words[1:]:
+            return option[-1] in ({"?"} if mark == "?" else {".", "!"})
+    return False
+
+
+def test_sentence_punctuation_has_exactly_one_acceptable_option():
+    """Mutation-minded: the generator once offered "I won the race." as WRONG next to
+    "I won the race!" -- two correct options in half the draws."""
+    for it in _draw("naplan_y3_conventions", "nap3c_sentence_punct", 400):
+        right = it.choices[ord(it.answer) - 65]
+        assert _acceptable_punctuation(right), right
+        assert sum(_acceptable_punctuation(c) for c in it.choices) == 1, it.choices
+
+
+def test_sentence_punctuation_stem_names_its_sentence():
+    """The no-repeat window keys mc4 items on the STEM (itemgen._dedup_key). A stem that
+    never changes made every draw look like a repeat, so the same sentence came back
+    within a 10-question session more often than not."""
+    stems = {it.stem for it in _draw("naplan_y3_conventions", "nap3c_sentence_punct", 600)}
+    assert len(stems) == len(ni._SENT)
+    for it in _draw("naplan_y3_conventions", "nap3c_sentence_punct", 100):
+        assert it.choices[ord(it.answer) - 65] not in it.stem, "the stem must not show the answer"
+
+
+def test_present_tense_question_never_offers_a_present_continuous_sentence():
+    """"Mia is playing" IS a present tense (present continuous), so it cannot be a
+    wrong answer to "Which sentence is in the present tense?"."""
+    for it in _draw("naplan_y5_conventions", "nap5c_verb_tense", 600):
+        if "the present tense" in it.stem:  # unqualified: "simple present" is fine
+            assert not any(re.search(r" (is|are) \w+ing\b", c) for c in it.choices), it.problem
+
+
+# Each of these is a real English word or a dictionary-listed informal spelling, so it
+# cannot be offered as the "wrong" spelling (friand: an almond cake sold in every
+# Australian cafe; materiel: military supplies; calender: a pressing machine).
+_REAL_OR_INFORMAL = {"friand", "materiel", "calender", "thru", "yer", "enuf", "enuff", "embarras"}
+
+
+def test_no_listed_misspelling_is_a_real_or_informal_word():
+    for year, bank in ni._SPELL.items():
+        for word, wrong in bank.items():
+            assert not (set(wrong) & _REAL_OR_INFORMAL), f"Year {year} {word}: {set(wrong) & _REAL_OR_INFORMAL}"
+
+
+def test_ratios_are_written_in_simplest_form():
+    from functools import reduce
+    from math import gcd
+    for src, nid in (("naplan_y7_numeracy", "nap7n_ratio"), ("naplan_y9_numeracy", "nap9n_ratio")):
+        for it in _draw(src, nid, 400):
+            m = re.search(r"ratio ([\d:]+)\.", it.problem)
+            if m:
+                parts = [int(p) for p in m[1].split(":")]
+                assert reduce(gcd, parts) == 1, it.problem
+
+
+def test_agreement_subjects_are_not_quantifier_phrases():
+    """"A bunch of flowers were ..." is standard notional agreement (like "a lot of
+    people are"), so a quantifier head would make a "wrong" option arguably right."""
+    for year in (5, 7):
+        for subj, *_ in ni._AGREE_FRAMES[year]:
+            assert not re.match(r"(a|an) (bunch|lot|group|number|couple) of\b", subj.lower()), subj
+
+
+@pytest.mark.parametrize("label,must_not", [
+    ("Verb tense (past, present and future)", "NOMINALISATION"),
+    ("Subject–verb agreement", "NOMINALISATION"),
+])
+def test_new_grammar_labels_do_not_route_to_the_nominalisation_picture(label, must_not):
+    from mentar.engine.visual_scaffold import (
+        _scan_scaffold_dir,
+        first_diagram,
+        load_visual_scaffold,
+    )
+    _scan_scaffold_dir.cache_clear()
+    body = load_visual_scaffold(REPO / "curriculum" / "visual_scaffolds", "english", label)
+    assert body and must_not not in (first_diagram(body) or ""), first_diagram(body)
+
+
 def test_agreement_correct_option_agrees():
-    sing_verbs = {"is", "was", "has", "does", "goes", "plays"}
+    sing_verbs = {"is", "was", "has", "does", "goes", "plays", "needs", "likes", "leaves"}  # independent of the data
     for year, src in ((5, "naplan_y5_conventions"), (7, "naplan_y7_conventions")):
-        sing, plur = ni._AGREE_SUBJ[5 if year < 7 else 7]
+        number = {subj: is_sing for subj, is_sing, _v, _r in ni._AGREE_FRAMES[year]}
+
+        def split(sentence: str, number: dict[str, bool] = number) -> tuple[bool, str]:
+            subj = max((s for s in number if sentence.startswith(s + " ")), key=len)
+            return number[subj], sentence[len(subj) + 1:].split()[0]
+
         for it in _draw(src, f"nap{year}c_agreement", 300):
-            right = it.choices[ord(it.answer) - 65]
-            subj = next(s for s in sing + plur if right.startswith(s + " "))
-            verb = right[len(subj) + 1:].split()[0]
-            assert (subj in sing) == (verb in sing_verbs)
-            wrong = [c for i, c in enumerate(it.choices) if i != ord(it.answer) - 65]
-            for w in wrong:  # exactly one option agrees
-                s2 = next(s for s in sing + plur if w.startswith(s + " "))
-                v2 = w[len(s2) + 1:].split()[0]
-                assert (s2 in sing) != (v2 in sing_verbs)
+            for i, option in enumerate(it.choices):  # exactly one option agrees
+                is_sing, verb = split(option)
+                assert (is_sing == (verb in sing_verbs)) == (i == ord(it.answer) - 65), option
 
 
 # ── spelling bank invariants ─────────────────────────────────────────────────────────
@@ -188,22 +272,29 @@ def test_spelling_choice_marks_the_real_word_correct():
 
 # ── originality tripwire ─────────────────────────────────────────────────────────────
 
+def _first_listed_fragment_hit(banned: list[str], per_node: int = 60) -> str | None:
+    """The scan the tripwire runs: the first (node, fragment) a generated item contains."""
+    for src, nid in NODES:
+        for it in _draw(src, nid, per_node):
+            text = (it.problem + " " + " ".join(it.choices or ())).lower()
+            hit = next((b for b in banned if b in text), None)
+            if hit is not None:
+                return f"{nid} produced listed fragment {hit!r}"
+    return None
+
+
 def test_no_generated_item_contains_a_listed_real_naplan_fragment():
     lines = (REPO / "tests" / "fixtures" / "naplan_no_copy_list.txt").read_text(encoding="utf-8").splitlines()
     banned = [ln.strip().lower() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
     if not banned:
         return  # an empty list is the normal state: it is a tripwire, not a corpus
-    for src, nid in NODES:
-        for it in _draw(src, nid, 60):
-            text = (it.problem + " " + " ".join(it.choices or ())).lower()
-            hit = next((b for b in banned if b in text), None)
-            assert hit is None, f"{nid} produced listed fragment {hit!r}"
+    hit = _first_listed_fragment_hit(banned)
+    assert hit is None, hit
 
 
-def test_the_tripwire_itself_fires(tmp_path, monkeypatch):
-    """Mutation check: a listed fragment that IS generated must be caught."""
-    probe = _draw("naplan_y5_conventions", "nap5c_spelling", 1)[0].problem  # "Which word is spelt correctly?..."
-    assert "which word is spelt correctly" in probe.lower()
-    banned = ["which word is spelt correctly"]
-    text = probe.lower()
-    assert any(b in text for b in banned)
+def test_the_tripwire_itself_fires():
+    """Mutation check: the SAME scan the tripwire uses must catch a listed fragment that
+    really is generated (the stem every spelling item carries), and stay quiet on one
+    that is not."""
+    assert _first_listed_fragment_hit(["which word is spelt correctly"], per_node=5) is not None
+    assert _first_listed_fragment_hit(["zz-not-a-real-fragment-zz"], per_node=5) is None

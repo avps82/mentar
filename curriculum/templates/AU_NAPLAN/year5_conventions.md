@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is correct? A) The teachers does the dishes after dinner.  B) The teacher play cricket on Saturdays.  C) Each student is ready for the race.  D) Many students was late for school.. Answer with the letter."
+      - "Which sentence is correct? A) Many students does their homework after dinner.  B) My friends has a new puppy.  C) The dog are asleep in the sun.  D) The dogs are asleep in the sun.. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

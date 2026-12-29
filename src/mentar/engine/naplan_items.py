@@ -16,13 +16,15 @@ Two kinds of node live here:
     ratio/rates, index laws, spelling, proofreading, sentence punctuation, verb
     tense, subject-verb agreement.
 
-The spelling bank is Python data (not a YAML file under curriculum/) so it ships
-inside the package: a packaged build has no curriculum/ data dir for it to live in.
+The spelling bank is Python data (not a YAML file under curriculum/), so it travels
+with the generators that use it: nothing extra to bundle or keep in step.
 """
 
 from __future__ import annotations
 
 import random
+from functools import reduce
+from math import gcd
 
 from mentar.engine import au_english_items as _en
 from mentar.engine import au_items as _au
@@ -153,6 +155,10 @@ def gen_ratio_share(year: int) -> GenFn:
         parts = [rng.randint(1, 5), rng.randint(2, 6)]
         if year >= 9 and rng.random() < 0.5:
             parts.append(rng.randint(1, 4))
+        # A ratio is written in simplest form ("2:4" is "1:2", and "2:2" is no ratio
+        # a test would print), so divide out any common factor.
+        common = reduce(gcd, parts)
+        parts = [p // common for p in parts]
         k = rng.choice([4, 5, 6, 8, 10, 12])
         total = k * sum(parts)
         names = rng.sample(_NAMES, len(parts))
@@ -189,25 +195,27 @@ def gen_index_laws(rng: random.Random):
 # ──────────────────────── Conventions: spelling bank (NEW, original) ────────────────────────
 # word -> three DISTINCT misspellings that are not words. AU spelling is the standard
 # (so "favorite"-type US forms are deliberately absent, not offered as wrong answers).
+# Nor may a "misspelling" be a real word or a dictionary-listed informal form: "friand"
+# (an almond cake), "materiel", "calender", "thru", "enuf" were all once listed here.
 
 _SPELL = {
     3: {
-        "because": ("becuase", "becouse", "becase"), "friend": ("freind", "frend", "friand"),
+        "because": ("becuase", "becouse", "becase"), "friend": ("freind", "frend", "frind"),
         "said": ("siad", "sed", "sayed"), "again": ("agen", "agian", "agane"),
         "different": ("diffrent", "diferent", "differant"),
         "beautiful": ("beutiful", "beautifull", "butiful"),
         "believe": ("beleive", "belive", "beleve"), "bought": ("bougt", "bawt", "boght"),
         "caught": ("cought", "caugt", "cawt"), "choose": ("chooze", "choos", "chuse"),
-        "enough": ("enuf", "enogh", "enuff"), "every": ("evry", "evary", "evrey"),
+        "enough": ("enouf", "enogh", "inough"), "every": ("evry", "evary", "evrey"),
         "heard": ("heared", "hurd", "hearrd"), "island": ("iland", "islan", "ieland"),
         "knew": ("kneu", "knw", "knue"), "learn": ("lern", "learne", "laern"),
         "minute": ("minit", "minnute", "minuite"),
         "neighbour": ("nieghbour", "naybour", "neigbour"),
         "often": ("offen", "ofen", "oftan"), "people": ("peeple", "peopel", "pepole"),
         "quiet": ("quiat", "quiett", "qiuet"), "straight": ("stright", "straigt", "straite"),
-        "through": ("thru", "throgh", "thorugh"), "thought": ("thort", "thougt", "thaught"),
+        "through": ("throo", "throgh", "thorugh"), "thought": ("thort", "thougt", "thaught"),
         "tomorrow": ("tommorow", "tomorow", "tomorrw"), "usually": ("usualy", "usally", "usualley"),
-        "whole": ("whol", "wholl", "whoel"), "year": ("yeer", "yeare", "yer"),
+        "whole": ("whol", "wholl", "whoel"), "year": ("yeer", "yeare", "yaer"),
         "young": ("yung", "youg", "yonng"), "write": ("writte", "wrte", "wirte"),
     },
     5: {
@@ -217,7 +225,7 @@ _SPELL = {
         "environment": ("enviroment", "envirnment", "enviornment"),
         "government": ("goverment", "governmant", "govenment"),
         "interesting": ("intresting", "interresting", "intersting"),
-        "library": ("libary", "librery", "libarry"), "material": ("matrial", "materal", "materiel"),
+        "library": ("libary", "librery", "libarry"), "material": ("matrial", "materal", "meterial"),
         "occasion": ("occassion", "ocasion", "occation"),
         "parliament": ("parliment", "parlament", "parliamant"),
         "particular": ("particuler", "perticular", "particlar"),
@@ -230,10 +238,10 @@ _SPELL = {
         "vegetable": ("vegetible", "vegtable", "vegatable"), "address": ("adress", "addres", "adddress"),
         "argument": ("arguement", "arguemnt", "argumant"),
         "beginning": ("begining", "beggining", "beginnning"),
-        "business": ("buisness", "bussiness", "busness"), "calendar": ("calender", "calandar", "calander"),
+        "business": ("buisness", "bussiness", "busness"), "calendar": ("callendar", "calandar", "calander"),
         "category": ("catagory", "categorey", "cateogry"),
         "committee": ("commitee", "comittee", "commmittee"),
-        "disappear": ("dissapear", "disapear", "disappeer"), "embarrass": ("embarass", "embarras", "embaress"),
+        "disappear": ("dissapear", "disapear", "disappeer"), "embarrass": ("embarass", "embaras", "embaress"),
     },
     7: {
         "accommodation": ("accomodation", "acommodation", "accommadation"),
@@ -365,15 +373,21 @@ def gen_sentence_punctuation(year: int) -> GenFn:
     def gen(rng: random.Random):
         words, mark = rng.choice(_SENT)
         correct = words[0].upper() + words[1:] + mark
-        other_marks = [m for m in ".?!" if m != mark]
+        # Only a mark that is really WRONG for the sentence may be a distractor. A
+        # statement or command can end in "." or "!" ("I won the race." is as correct
+        # as "I won the race!"), so for those the only wrong end mark is "?"; a
+        # question is wrong with either "." or "!".
+        wrong_marks = ".!" if mark == "?" else "?"
         wrong = [
             words[0].lower() + words[1:] + mark,                       # no capital letter
-            words[0].upper() + words[1:] + other_marks[0],             # wrong end mark
-            words[0].upper() + words[1:] + other_marks[1],             # wrong end mark
+            *(words[0].upper() + words[1:] + m for m in wrong_marks),  # wrong end mark
             words[0].upper() + words[1:],                              # no end mark
         ]
         options, idx = _place(rng, correct, wrong)
-        return _mc("Which sentence is punctuated correctly?", options, idx)
+        # The stem quotes the bare words so it differs per sentence: the no-repeat
+        # window keys an mc4 item on its stem, and one fixed stem defeated it.
+        stem = f"Which is the correct way to punctuate these words?\n\n“{words}”"
+        return _mc(stem, options, idx)
     return gen
 
 
@@ -396,6 +410,10 @@ def gen_verb_tense(year: int) -> GenFn:
         subs = rng.sample(_SUBJ_S, 4)
         labels = ["the present tense", "the past tense", "the future tense"]
         if year >= 5:
+            # "is playing" is ALSO a present tense, so once present continuous is in
+            # the table the plain present must be named "simple present", or "Which
+            # sentence is in the present tense?" has two right answers.
+            labels[0] = "the simple present tense"
             labels.append("the present continuous tense")
         classes: dict[str, list[str]] = {lb: [] for lb in labels}
         for subj, row in zip(subs, rows, strict=True):
@@ -406,6 +424,7 @@ def gen_verb_tense(year: int) -> GenFn:
             rng, "Which sentence is in {label}?", classes,
             glosses={
                 "the present tense": "it tells what happens now or usually",
+                "the simple present tense": "it tells what happens now or usually",
                 "the past tense": "it tells what already happened",
                 "the future tense": "it tells what will happen later",
                 "the present continuous tense": "is/are + -ing tells what is happening right now",
@@ -415,30 +434,54 @@ def gen_verb_tense(year: int) -> GenFn:
     return gen
 
 
-_AGREE_TAIL = {("is", "are"): "ready for the race", ("was", "were"): "late for school",
-               ("has", "have"): "a library card", ("does", "do"): "the dishes after dinner",
-               ("goes", "go"): "to the beach every summer", ("plays", "play"): "cricket on Saturdays"}
-_AGREE_SUBJ = {
-    5: ([ "The dog", "My brother", "Each student", "The teacher"],
-        ["The dogs", "My brothers", "Many students", "The teachers"]),
-    7: (["The box of pencils", "A bunch of flowers", "Everyone in the class", "The list of names"],
-        ["The boxes of pencils", "Flowers in the vase", "Both of the answers", "The names on the list"]),
+# (subject, is_singular, (singular verb, plural verb), rest of the sentence). Each
+# subject carries its OWN ending, so the one agreeing sentence also makes sense: a
+# shared ending table once produced "correct" answers like "Flowers in the vase play
+# cricket on Saturdays", which a careful child would rightly call wrong. No quantifier
+# heads ("a bunch of", "a lot of"): those take plural agreement in standard English.
+_AGREE_FRAMES: dict[int, list[tuple[str, bool, tuple[str, str], str]]] = {
+    5: [
+        ("The dog", True, ("is", "are"), "asleep in the sun"),
+        ("My brother", True, ("plays", "play"), "cricket on Saturdays"),
+        ("Each student", True, ("has", "have"), "a library card"),
+        ("The teacher", True, ("was", "were"), "late for school"),
+        ("The dogs", False, ("is", "are"), "asleep in the sun"),
+        ("My brothers", False, ("goes", "go"), "to the beach every summer"),
+        ("Many students", False, ("does", "do"), "their homework after dinner"),
+        ("The teachers", False, ("was", "were"), "at a meeting"),
+        ("My sister", True, ("likes", "like"), "reading comics"),
+        ("The bus", True, ("leaves", "leave"), "at eight o'clock"),
+        ("The children", False, ("plays", "play"), "in the park after school"),
+        ("My friends", False, ("has", "have"), "a new puppy"),
+    ],
+    7: [
+        ("The box of pencils", True, ("is", "are"), "on the desk"),
+        ("The jar of marbles", True, ("was", "were"), "on the top shelf"),
+        ("Everyone in the class", True, ("has", "have"), "a library card"),
+        ("The list of names", True, ("goes", "go"), "on the noticeboard"),
+        ("The boxes of pencils", False, ("is", "are"), "on the desk"),
+        ("The flowers in the vase", False, ("needs", "need"), "fresh water"),
+        ("Both of the answers", False, ("was", "were"), "correct"),
+        ("The names on the list", False, ("does", "do"), "not match the roll"),
+        ("The bag of apples", True, ("is", "are"), "too heavy to lift"),
+        ("Each of the players", True, ("has", "have"), "a water bottle"),
+        ("The keys to the shed", False, ("is", "are"), "on the hook"),
+        ("The students in the library", False, ("was", "were"), "very quiet"),
+    ],
 }
 
 
 def gen_subject_verb_agreement(year: int) -> GenFn:
-    singular, plural = _AGREE_SUBJ[5 if year < 7 else 7]
+    frames = _AGREE_FRAMES[5 if year < 7 else 7]
 
     def gen(rng: random.Random):
-        pairs = rng.sample(list(_AGREE_TAIL), 4)
-        subjects: list[tuple[str, bool]] = [(s, True) for s in singular] + [(p, False) for p in plural]
-        picks = rng.sample(subjects, 4)
+        picks = rng.sample(frames, 4)
         right_i = rng.randrange(4)
         options = []
-        for i, ((subj, is_sing), (sg, pl)) in enumerate(zip(picks, pairs, strict=True)):
+        for i, (subj, is_sing, (sg, pl), rest) in enumerate(picks):
             agree = i == right_i
             verb = sg if is_sing == agree else pl
-            options.append(f"{subj} {verb} {_AGREE_TAIL[(sg, pl)]}.")
+            options.append(f"{subj} {verb} {rest}.")
         return _mc("Which sentence is correct?", options, right_i)
     return gen
 

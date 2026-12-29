@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is correct? A) The names on the list does the dishes after dinner.  B) The list of names play cricket on Saturdays.  C) Everyone in the class is ready for the race.  D) Both of the answers was late for school.. Answer with the letter."
+      - "Which sentence is correct? A) Both of the answers was correct.  B) The students in the library was very quiet.  C) The box of pencils are on the desk.  D) The boxes of pencils are on the desk.. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

@@ -88,7 +88,7 @@ concepts:
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
   - id: nap3n_unit_fractions
-    label: "Unit fractions (1/2, 1/3, 1/4, 1/5, 1/10)"
+    label: "Unit fractions"
     strand: "Number"
     prereqs: []
     grounding: {}
