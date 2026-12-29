@@ -29,10 +29,9 @@ def _expected_questions(state: dict) -> int:
         for stage in range(C.STAGES):
             if stage < len(taken):
                 total += len(taken[stage]["items"])
-            elif section["kind"] == "reading":  # length varies with the passages
-                total += len(taken[-1]["items"]) if taken else 10
             else:
-                sizes = {"spelling": C.SPELLING_ITEMS, "grammar": C.GRAMMAR_ITEMS}.get(section["kind"], C.NUMERACY_ITEMS)
+                sizes = {"reading": C.READING_ITEMS, "spelling": C.SPELLING_ITEMS,
+                         "grammar": C.GRAMMAR_ITEMS}.get(section["kind"], C.NUMERACY_ITEMS)
                 total += sizes[state["year"]]
     return total
 

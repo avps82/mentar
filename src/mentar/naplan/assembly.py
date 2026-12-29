@@ -153,7 +153,7 @@ def numeracy_testlet(year: int, code: str, size: int, rng: random.Random, seen: 
 
 
 def reading_testlet(year: int, code: str, rng: random.Random, seen: set[str], prefix: str) -> list[ExamItem]:
-    """Two unseen passages nearest the testlet's difficulty, each with all its questions in order."""
+    """Three unseen passages nearest the testlet's difficulty, each with all its questions in order."""
     pref = _PASSAGE_PREF[code]
     unused = [p for p in load_passages(year) if p["id"] not in seen]
     rng.shuffle(unused)
@@ -162,9 +162,12 @@ def reading_testlet(year: int, code: str, rng: random.Random, seen: set[str], pr
     if len(chosen) < C.PASSAGES_PER_TESTLET:
         raise RuntimeError(f"the Year {year} passage bank is too small for another testlet")
     out: list[ExamItem] = []
-    for p in chosen:
+    base, extra = divmod(C.READING_ITEMS[year], len(chosen))
+    for n, p in enumerate(chosen):
         seen.add(p["id"])
-        for q in p["questions"]:
+        questions = p["questions"]
+        take = min(base + (n < extra), len(questions))
+        for q in [questions[i] for i in sorted(rng.sample(range(len(questions)), take))]:
             right = q["choices"][ord(q["answer"]) - 65]
             choices = list(q["choices"])
             rng.shuffle(choices)

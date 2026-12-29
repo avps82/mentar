@@ -32,7 +32,7 @@ ACARA, so Mentar writes its own.
 - The "Jump to a topic" link now uses a compass glyph, so the target icon only ever means an exam.
 
 ## Reading (phase 2)
-- 39 original passages / 195 questions in `curriculum/itembank/naplan_reading/y{3,5,7,9}/*.yaml`; schema and
+- 62 original passages / 310 questions in `curriculum/itembank/naplan_reading/y{3,5,7,9}/*.yaml`; schema and
   strict validator in `engine/naplan_reading.py`; author report: `scripts/check_naplan_reading.py`.
 - 4 packs (30 skill nodes): finding facts, inference, main idea, word meaning, author's purpose, structure,
   and (Years 5+) figurative language, (Years 7+) persuasive devices, (Year 9) comparing two texts.
@@ -54,7 +54,9 @@ ACARA, so Mentar writes its own.
   bands are Mentar's assumptions (`naplan/constants.py`); nothing is calibrated.
 - The level is the share correct, nudged by the difficulty of the sets reached (`PATH_NUDGE`).
 - The child sees no score. The parent sees an indicative level with "not a NAPLAN result" wording.
-- Differences from the real test: reading is shorter (small passage bank); no calculator, drag-and-drop or
+- Conventions of language: spelling (two sets heard and typed, one proofreading; locks once left), then grammar
+  and punctuation, on one clock. The word is spoken on this computer and is never in the page.
+- Differences from the real test: no calculator, drag-and-drop or
   hot-spot items; difficulty comes from the year a skill belongs to.
 
 ## Level (curriculum check, 2026-12-30)
@@ -75,5 +77,5 @@ Australian Curriculum v9 and ACARA's framework and proficiency descriptions:
   were recommended and are not written.
 
 ## Not built yet (see the plan)
-Conventions of language as a test (spelling needs dictation); writing; an on-screen calculator; drag-and-drop
+Writing; an on-screen calculator; drag-and-drop
 and hot-spot items; a parent-gated pause.

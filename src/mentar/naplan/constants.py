@@ -20,13 +20,13 @@ MINUTES = {
     ("grammar", 3): 45, ("grammar", 5): 50, ("grammar", 7): 65, ("grammar", 9): 65,
 }
 
-# Questions per numeracy testlet. Reading testlets are two passages with all their questions,
-# which is shorter than the real test (the passage bank is small) -- said on the intro screen.
+# Questions per numeracy testlet. A reading testlet is READING_ITEMS questions over three passages.
 NUMERACY_ITEMS = {3: 12, 5: 14, 7: 16, 9: 16}
 NONCALC_ITEMS = 8
 SPELLING_ITEMS = {3: 8, 5: 9, 7: 10, 9: 10}
 GRAMMAR_ITEMS = {3: 9, 5: 9, 7: 10, 9: 10}
-PASSAGES_PER_TESTLET = 2
+PASSAGES_PER_TESTLET = 3
+READING_ITEMS = {3: 12, 5: 13, 7: 15, 9: 15}  # per set, spread over its passages
 STAGES = 3
 
 # (stage just completed, testlet code) -> [(minimum fraction correct, next code), ...].

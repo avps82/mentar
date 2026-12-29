@@ -353,7 +353,7 @@ def test_the_nudge_only_moves_a_level_a_little():
     for path in ("ABC", "ABE", "ACC", "ACB", "ADE", "ADF"):
         for share in (0.0, 0.3, 0.5, 0.75, 1.0):
             result = _finished(5, "reading", path, share)
-            assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
+            assert abs(result["weighted"] - result["raw_correct"] / result["expected"]) <= 0.1 + 1e-4, (path, share)
 
 
 @pytest.mark.parametrize("year", C.YEARS)

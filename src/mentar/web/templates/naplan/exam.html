@@ -18,7 +18,6 @@
     <li>No hints, and you will not see whether an answer is right.</li>
     <li>The clock keeps going once you start. You cannot pause it.</li>
     <li>You can move between questions and change answers until you leave a part.</li>
-    {% if domain == "reading" %}<li>This practice test is shorter than the real reading test.</li>{% endif %}
     {% if domain == "conventions" %}<li>Spelling comes first, then grammar and punctuation, on one clock. You need sound.</li>{% endif %}
   </ul>
   <form method="POST" action="{{ action }}"><button type="submit" class="exam-btn" name="go" value="start">Continue</button></form>
