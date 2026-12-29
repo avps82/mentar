@@ -521,3 +521,11 @@ def test_the_harder_and_missing_variants_have_correct_answers():
     for it in _draw("naplan_y3_numeracy", "nap3n_unit_fractions", 200):
         parts = re.search(r"into (\d+) equal", it.problem)
         assert not parts or int(parts[1]) in (2, 3, 4, 5, 8, 10), it.problem
+
+
+def test_chance_options_are_four_different_fractions_not_just_four_strings():
+    """4/6 beside 2/3 is one wrong answer twice: a child crosses out both and guesses from two."""
+    from fractions import Fraction
+    for it in _draw("naplan_y5_numeracy", "nap5n_chance", 600):
+        values = {Fraction(*map(int, c.split("/"))) for c in it.choices}
+        assert len(values) == 4, it.choices

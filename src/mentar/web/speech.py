@@ -10,9 +10,14 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import threading
 
 MAX_CHARS = 6000  # the longest reading passage is about 3,500
 _VOICE, _WORDS_PER_MINUTE = "en-gb", "145"  # unhurried, for a child
+# A pressed-again button does not stop the request it already sent, so a burst of clicks
+# would start one engine (and up to ~17 MB of audio) each. Later ones wait their turn.
+MAX_AT_ONCE = 2
+_SLOTS = threading.BoundedSemaphore(MAX_AT_ONCE)
 
 
 def engine() -> str | None:
@@ -24,6 +29,8 @@ def synthesize(text: str) -> bytes | None:
     binary, text = engine(), (text or "").strip()[:MAX_CHARS]
     if binary is None or not text:
         return None
+    if not _SLOTS.acquire(timeout=20):
+        return None
     try:
         # the words go in on stdin, never on the command line
         done = subprocess.run(
@@ -32,4 +39,6 @@ def synthesize(text: str) -> bytes | None:
         )
     except (OSError, subprocess.SubprocessError):
         return None
+    finally:
+        _SLOTS.release()
     return done.stdout or None

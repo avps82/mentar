@@ -184,16 +184,51 @@ def reading_testlet(year: int, code: str, rng: random.Random, seen: set[str], pr
 _HARD_WORDS = {"C": 0.0, "B": 0.2, "A": 0.4, "E": 0.6, "D": 0.8, "F": 1.0}
 
 
+# Words the test pages themselves print ("Year 3" in the title, "45 minutes" on the start
+# page, "Your answer"): a child could copy them, so they are never asked in a test.
+_ON_THE_PAGE = frozenset({"answer", "minute", "year"})
+
+
+def _shown(year: int, word: str) -> str:
+    """What a proofreading question puts on the page besides the word itself."""
+    return spelling_sentence(year, word).replace("{w}", " ").casefold()
+
+
 def spelling_testlet(year: int, code: str, stage: int, rng: random.Random, seen: set[str],
                      prefix: str) -> list[ExamItem]:
-    """Sets one and two are heard and typed; set three is proofreading, as in the real test."""
+    """Sets one and two are heard and typed; set three is proofreading, as in the real test.
+
+    Every answer of the part can still be changed while set three is open, so no
+    proofreading sentence may show any word of the part spelt out (not even inside a
+    longer one: "everyone" gives away "every").
+    """
     size = C.SPELLING_ITEMS[year]
     easy, hard = spelling_words(year)
-    easy_free = [w for w in easy if f"w:{w}" not in seen]
-    hard_free = [w for w in hard if f"w:{w}" not in seen]
-    words = rng.sample(hard_free, min(round(size * _HARD_WORDS[code]), len(hard_free)))
-    words += rng.sample(easy_free, min(size - len(words), len(easy_free)))
-    words += rng.sample([w for w in hard_free if w not in words], size - len(words))
+    used = {k[2:].casefold() for k in seen if k.startswith("w:")}
+    proofread = stage >= C.STAGES
+    words: list[str] = []
+
+    def fits(word: str) -> bool:
+        if f"w:{word}" in seen or word in words or word in _ON_THE_PAGE:
+            return False
+        if not proofread:
+            return True
+        w = word.casefold()
+        return (not any(other in _shown(year, word) for other in used | {x.casefold() for x in words})
+                and not any(w in _shown(year, x) for x in words))
+
+    def take(pool: list[str], count: int) -> None:
+        for word in rng.sample(pool, len(pool)):
+            if len(words) >= count:
+                return
+            if fits(word):
+                words.append(word)
+
+    take(hard, round(size * _HARD_WORDS[code]))
+    take(easy, size)
+    take(hard, size)
+    if len(words) < size:
+        raise RuntimeError(f"cannot build a Year {year} spelling testlet {code}: out of words")
     rng.shuffle(words)
     out = []
     for i, word in enumerate(words):

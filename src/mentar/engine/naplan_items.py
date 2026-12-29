@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import random
 import re
-import re as _re
 import weakref
+from fractions import Fraction
 from functools import reduce
 from math import gcd
 
@@ -355,7 +355,7 @@ def gen_unit_fractions_y3(rng: random.Random):
     """Only the Year 3 unit fractions (ACARA AC9M3N02 plus halves/quarters/eighths)."""
     while True:
         item = _au._gen_unit_fractions(rng)
-        parts = _re.search(r"into (\d+) equal", item[2])
+        parts = re.search(r"into (\d+) equal", item[2])
         if not parts or int(parts[1]) in (2, 3, 4, 5, 8, 10):
             return item
 
@@ -382,8 +382,13 @@ def gen_chance_fraction(rng: random.Random):
     red, blue = rng.sample(range(1, 8), 2)
     total = red + blue
     right = f"{red}/{total}"
-    options, idx = _place(rng, right, [f"{blue}/{total}", f"{red}/{blue}", f"{blue}/{red}",
-                                       f"{red + 1}/{total + 1}", f"1/{total}"])
+    wrong, values = [], {Fraction(red, total)}
+    for option in (f"{blue}/{total}", f"{red}/{blue}", f"{blue}/{red}", f"{red + 1}/{total + 1}", f"1/{total}"):
+        value = Fraction(*map(int, option.split("/")))
+        if value not in values:  # 4/6 beside 2/3 is one wrong answer twice
+            values.add(value)
+            wrong.append(option)
+    options, idx = _place(rng, right, wrong)
     return _mc(f"A bag holds {red} red and {blue} blue marbles. You take one without looking. "
                "What is the chance it is red?", options, idx)
 

@@ -457,6 +457,32 @@ def test_a_full_conventions_test_and_its_result(year):
         assert len(set(words)) == len(words), "a word was asked twice"
 
 
+@pytest.mark.parametrize("year", C.YEARS)
+def test_no_proofreading_sentence_spells_out_another_word_of_the_part(year):
+    """Every answer of the spelling part stays open while proofreading is on the page, so a
+    sentence showing "school" (or "everyone", for "every") gives a child that answer."""
+    for seed in range(150):
+        exam = begun(year, "conventions", seed)
+        for stage in (1, 2):
+            fill(exam, (0.0, 0.5, 1.0)[seed % 3] if stage == 1 else (seed % 7) / 6)
+            exam.advance(T0)
+        items = [d for t in exam.section["testlets"] for d in t["items"]]
+        words = [d["answer"].casefold() for d in items]
+        assert "answer" not in words, "the page itself prints 'Your answer'"
+        for d in items:
+            if d["kind"] == "proofread":
+                shown = d["stem"].split("\u201c", 1)[1].casefold()
+                assert not [w for w in words if w != d["answer"].casefold() and w in shown], (seed, shown)
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_every_passage_has_enough_questions_for_its_share_of_a_set(year):
+    from mentar.engine.naplan_reading import load_passages
+    need = -(-C.READING_ITEMS[year] // C.PASSAGES_PER_TESTLET)
+    short = [p["id"] for p in load_passages(year) if len(p["questions"]) < need]
+    assert not short, f"a reading set would be shorter than {C.READING_ITEMS[year]}: {short}"
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
 

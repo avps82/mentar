@@ -462,5 +462,58 @@ def test_a_whole_conventions_test_through_the_pages():
     assert "Conventions of language" in c.get("/parent/naplan").get_data(as_text=True)
 
 
+@pytest.mark.parametrize("year", C_YEARS)
+def test_no_spelling_page_shows_a_word_the_child_can_still_change(year):
+    """Every page of the spelling part, every set, the check screen too: none may print a
+    word of the part (the label "Your answer" once gave "answer" away in Year 5)."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[f"au_naplan_year{year}_conventions"])
+    for _ in range(3):
+        exam = _start(c, year, "conventions")
+        _begin(c, exam)
+        for _stage in range(3):
+            items = _items(app_mod, exam)
+            # a proofreading question's own misspelling may hold its word ("beautifull")
+            pages = [(_page(c, exam, q), i["answer"].casefold()) for q, i in enumerate(items)]
+            _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+        pages.append((_page(c, exam), None))  # "Finish your test?"
+        words = {i["answer"].casefold() for i in items}
+        for html, own in pages:
+            html = re.sub(r"<script.*?</script>", "", html, flags=re.S).casefold()
+            assert not [w for w in words - {own} if re.search(rf"\b{re.escape(w)}", html)]
+        _act(c, exam, go="finish_section")
+        for _stage in range(3):
+            items = _items(app_mod, exam)
+            _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+        _act(c, exam, go="finish_section")
+        assert _state(app_mod, exam)[1]["status"] == "completed"
+
+
+@pytest.mark.parametrize("year", C_YEARS)
+def test_words_the_test_pages_print_are_never_asked(year):
+    """The title says "Year 3", the start page "45 minutes", the box "Your answer": a word
+    any page of the test prints is one the child can copy, so it is never a spelling word."""
+    _skip_if_no_flask()
+    from mentar.engine.naplan_items import spelling_words
+    from mentar.naplan.assembly import _ON_THE_PAGE
+    app_mod, c, _s = _client(enabled=[f"au_naplan_year{year}_conventions"])
+    exam = _start(c, year, "conventions")
+    pages = [_page(c, exam)]
+    _act(c, exam, go="start")
+    pages.append(_page(c, exam))
+    _act(c, exam, go="begin")
+    for _stage in range(3):
+        items = _items(app_mod, exam)
+        html = _page(c, exam, len(items) - 1)
+        from markupsafe import escape
+        pages.append(html.replace(str(escape(items[-1]["stem"])), ""))  # the question: checked elsewhere
+        _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+    pages.append(_page(c, exam))
+    chrome = re.sub(r"<script.*?</script>", "", " ".join(pages), flags=re.S).casefold()
+    easy, hard = spelling_words(year)
+    printed = {w for w in easy + hard if re.search(rf"\b{re.escape(w)}", chrome)}
+    assert printed <= _ON_THE_PAGE, printed - _ON_THE_PAGE
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

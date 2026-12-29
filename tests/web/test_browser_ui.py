@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -1370,6 +1371,74 @@ def test_read_aloud_uses_the_server_when_the_browser_has_no_voice():
             browser.send("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
         browser.wait_for("window.__played !== null", timeout=30)
         assert browser.js("window.__played") == "ok", browser.js("window.__played")
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def _open_conventions_test(server, browser, year=3):
+    browser.goto(server.url + "/naplan")
+    browser.js(f"""(() => {{ const f = [...document.querySelectorAll('form')].find(f =>
+        f.querySelector('[name=domain][value=conventions]') && f.querySelector('[name=year][value="{year}"]'));
+        f.querySelector('button').click(); }})()""")
+    for label in ("start", "begin"):
+        browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+        browser.js(f"document.querySelector('button[value={label}]').click()")
+    browser.wait_for("!!document.querySelector('input[name=uid]')")
+    uid = browser.js("document.querySelector('input[name=uid]').value")
+    row = server.app_mod._shared_store()._conn.execute(
+        "SELECT state_json FROM naplan_attempt ORDER BY started_at DESC LIMIT 1").fetchone()
+    state = json.loads(row["state_json"])
+    item = next(d for t in state["sections"][0]["testlets"] for d in t["items"] if d["uid"] == uid)
+    return item
+
+
+def test_a_dictation_question_plays_the_word_and_never_shows_it():
+    """Conventions of language in a real browser: the audio this computer makes plays, and
+    the word is nowhere in the page the child can read or inspect."""
+    _skip_unless_browser()
+    if shutil.which("espeak-ng") is None:
+        import pytest
+        pytest.skip("espeak-ng not installed")
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        item = _open_conventions_test(server, browser)
+        assert not re.search(rf"\b{item['answer']}\b", browser.js("document.documentElement.outerHTML"), re.I)
+        browser.js("window.__dur = null; const a = document.querySelector('audio.exam-audio');"
+                   "a.addEventListener('loadedmetadata', () => { window.__dur = a.duration; }); a.load();")
+        browser.wait_for("window.__dur !== null", timeout=30)
+        assert browser.js("window.__dur") > 1.0, "the word, its sentence and the word again"
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_browser_voice_dictation_waits_for_voices_that_load_late(monkeypatch):
+    """With no speech engine the browser's own voice reads the words. Chrome lists its voices
+    a moment after the page loads; a click before then must still speak, not do nothing."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        monkeypatch.setattr(server.app_mod.speech, "engine", lambda: None)
+        browser = _Browser()
+        item = _open_conventions_test(server, browser)
+        browser.wait_for("!!document.getElementById('naplan-say')")
+        browser.js("""(() => {
+            let voices = [];
+            window.__spoken = null;
+            speechSynthesis.getVoices = () => voices;
+            speechSynthesis.speak = u => { window.__spoken = u.text; };
+            speechSynthesis.cancel = () => {};
+            window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+            document.getElementById('naplan-say').click();
+            setTimeout(() => { voices = [{localService: true, lang: 'en-AU', name: 'Local'}];
+                               speechSynthesis.dispatchEvent(new Event('voiceschanged')); }, 400);
+        })()""")
+        browser.wait_for("window.__spoken !== null", timeout=5)
+        assert browser.js("window.__spoken") == item["say"]
     finally:
         if browser:
             browser.close()

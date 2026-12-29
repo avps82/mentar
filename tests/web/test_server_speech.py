@@ -60,5 +60,36 @@ def test_another_website_cannot_make_the_computer_talk():
     assert r.status_code == 403
 
 
+def test_a_burst_of_clicks_runs_only_a_few_engines_at_once(monkeypatch):
+    """Each click is a new request and a pressed-again button does not cancel the old one:
+    without a cap, a child hammering read-aloud starts an espeak (and ~17 MB of audio for a
+    long passage) per click."""
+    import threading
+    import time
+
+    running, peak, lock = [0], [0], threading.Lock()
+
+    def slow(cmd, input, **kw):
+        with lock:
+            running[0] += 1
+            peak[0] = max(peak[0], running[0])
+        time.sleep(0.15)
+        with lock:
+            running[0] -= 1
+
+        class Done:
+            stdout = b"RIFFxxxx"
+        return Done()
+
+    monkeypatch.setattr(speech.shutil, "which", lambda name: "/usr/bin/espeak-ng")
+    monkeypatch.setattr(speech.subprocess, "run", slow)
+    threads = [threading.Thread(target=speech.synthesize, args=("hello",)) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert peak[0] <= speech.MAX_AT_ONCE < 8
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
