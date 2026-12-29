@@ -3,12 +3,14 @@
 {% block content %}
 <h2>Practice test results</h2>
 <p class="hint">{{ notice }}</p>
+<p class="hint">The level is mainly the share of questions answered correctly. Reaching the harder sets of
+  questions counts a little extra, and being given the easier ones a little less.</p>
 {% if not rows %}<p>No practice tests yet.</p>{% endif %}
 {% for r in rows %}
 <section class="settings-section">
   <h3>{{ r.title }} <span class="hint">{{ r.started }} · {{ r.status.replace("_", " ") }}</span></h3>
   {% if r.result %}
-  <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct. Indicative level: <strong>{{ r.result.band }}</strong>.
+  <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct{% if r.result.percent is defined %} ({{ r.result.percent }}%){% endif %}. Indicative level: <strong>{{ r.result.band }}</strong>.
      <span class="hint">Path taken: {{ r.result.pathway }}</span></p>
   {% if r.result.minutes_given_back %}<p class="hint">{{ r.result.minutes_given_back }} minutes were added back because the test page was closed or the computer stopped.</p>{% endif %}
   <ul>{% for name, g in r.result.groups.items() %}<li>{{ name.replace("_", " ") }}: {{ g.correct }} of {{ g.total }}</li>{% endfor %}</ul>

@@ -52,6 +52,7 @@ ACARA, so Mentar writes its own.
   No method hints: the practice generators' `format_hint` (mostly a formula) is not shown in a test.
 - Three sets of questions per part, the next set chosen from how the last went. Cut scores, question counts and
   bands are Mentar's assumptions (`naplan/constants.py`); nothing is calibrated.
+- The level is the share correct, nudged by the difficulty of the sets reached (`PATH_NUDGE`).
 - The child sees no score. The parent sees an indicative level with "not a NAPLAN result" wording.
 - Differences from the real test: reading is shorter (small passage bank); no calculator, drag-and-drop or
   hot-spot items; difficulty comes from the year a skill belongs to.

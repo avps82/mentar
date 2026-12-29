@@ -1,7 +1,8 @@
 """What a finished practice test showed. INDICATIVE ONLY: these are not NAPLAN results.
 
-Scores are uncalibrated. A harder path is worth more because every answer is weighted by its
-testlet and compared with the hardest possible path (see constants.WEIGHTS).
+Scores are uncalibrated. The level is mainly the share of questions correct, nudged up or down a
+little by how hard the sets reached were (constants.PATH_NUDGE), so a middling score stays a
+middling level.
 """
 
 from __future__ import annotations
@@ -17,26 +18,31 @@ def band_for(weighted: float) -> str:
     return next(name for minimum, name in C.BANDS if weighted >= minimum)
 
 
-def _top_path_points(state: dict) -> float:
-    points = 0.0
+def _expected_questions(state: dict) -> int:
+    """How many questions a complete test has: sets never reached count as not answered."""
+    total = 0
     for section in state["sections"]:
-        kind = section["kind"]
-        if kind == "noncalc":
-            points += C.NONCALC_ITEMS * C.WEIGHTS["A0"]
+        if section["kind"] == "noncalc":
+            total += C.NONCALC_ITEMS
             continue
         taken = section["testlets"]
-        for stage, code in enumerate(C.TOP_PATH):
-            if kind == "reading":  # testlet length varies with the passages: use what was served
-                size = len(taken[min(stage, len(taken) - 1)]["items"]) if taken else 10
+        for stage in range(C.STAGES):
+            if stage < len(taken):
+                total += len(taken[stage]["items"])
+            elif section["kind"] == "reading":  # length varies with the passages
+                total += len(taken[-1]["items"]) if taken else 10
             else:
-                size = C.NUMERACY_ITEMS[state["year"]]
-            points += size * C.WEIGHTS[code]
-    return points
+                total += C.NUMERACY_ITEMS[state["year"]]
+    return total
+
+
+def _nudge(state: dict) -> float:
+    codes = [t["code"] for s in state["sections"] if s["kind"] != "noncalc" for t in s["testlets"][1:]]
+    return sum(C.PATH_NUDGE[c] for c in codes) / (C.STAGES - 1) if codes else 0.0
 
 
 def compute_result(state: dict) -> dict:
     raw_correct = raw_total = 0
-    earned = 0.0
     groups: dict[str, list[int]] = {}
     nodes: dict[str, list[int]] = {}
     pathway = []
@@ -48,17 +54,17 @@ def compute_result(state: dict) -> dict:
                 ok = score(item, state["responses"].get(item.uid, {}).get("response"))
                 raw_total += 1
                 raw_correct += ok
-                earned += ok * C.WEIGHTS[testlet["code"]]
                 for table, key in ((groups, item.group), (nodes, item.node)):
                     tally = table.setdefault(key, [0, 0])
                     tally[0] += ok
                     tally[1] += 1
-    possible = _top_path_points(state)
-    weighted = min(1.0, earned / possible) if possible else 0.0
+    expected = _expected_questions(state)
+    weighted = min(1.0, max(0.0, raw_correct / expected + _nudge(state))) if expected else 0.0
     weakest = sorted((n for n, (ok, total) in nodes.items() if ok < total),
                      key=lambda n: (nodes[n][0] / nodes[n][1], -nodes[n][1], n))[:5]
     return {
         "raw_correct": raw_correct, "raw_total": raw_total, "weighted": round(weighted, 4),
+        "percent": round(100 * raw_correct / raw_total) if raw_total else 0,
         "band": band_for(weighted), "pathway": " | ".join(pathway),
         "groups": {k: {"correct": v[0], "total": v[1]} for k, v in sorted(groups.items())},
         "practise_next": weakest,

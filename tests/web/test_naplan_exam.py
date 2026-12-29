@@ -10,6 +10,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 
 import pytest
@@ -106,6 +107,26 @@ def test_a_whole_test_child_sees_no_band_parent_does(correct, band):
     assert row["status"] == "completed" and row["ended_at"] and json.loads(row["result_json"])["band"] == band
     path = [t["code"] for t in state["sections"][0]["testlets"]]
     assert path == (["A", "D", "F"] if correct else ["A", "C", "C"])
+
+
+def test_parent_page_shows_local_time_and_percentage(monkeypatch):
+    _skip_if_no_flask()
+    monkeypatch.setenv("TZ", "Australia/Brisbane")
+    time.tzset()
+    try:
+        app_mod, c, _s = _client(enabled=[NUM5])
+        exam = _start(c, 5, "numeracy")
+        _begin(c, exam)
+        _answer_all(app_mod, c, exam, True)
+        _act(c, exam, go="finish_section")
+        app_mod._shared_store()._conn.execute("UPDATE naplan_attempt SET started_at = '2026-03-11T23:30:00Z'")
+        app_mod._shared_store()._conn.commit()
+        body = c.get("/parent/naplan").get_data(as_text=True)
+        assert "2026-03-12 09:30" in body and "23:30" not in body
+        assert "correct (100%)" in body
+    finally:
+        monkeypatch.undo()
+        time.tzset()
 
 
 def test_the_answer_key_never_reaches_the_browser():
