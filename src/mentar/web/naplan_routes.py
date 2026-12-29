@@ -1,0 +1,251 @@
+"""Screens for exam mode (NAPLAN-style practice tests). The rules are in mentar.naplan.
+
+No model is called anywhere here: questions are generated or authored, and marking is
+deterministic. Text a child types still goes through the safety check, like any other turn.
+The answer key never reaches the browser.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
+
+from mentar.naplan import constants as C
+from mentar.naplan.results import NOTICE, compute_result
+from mentar.naplan.session import ExamError, ExamSession
+
+
+@dataclass
+class Hooks:
+    learner_uuid: Callable[[], str]             # this browser's child, creating the cookie id
+    learner_id: Callable[[str], int]            # ...and its database row
+    store: Callable[[], object]                 # LearnerStore
+    screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
+    available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _at(state: dict) -> str:
+    """Which set a form was shown for, so a second POST of it (double click, old tab) is spotted."""
+    return f"{state['section']}:{state['stage']}"
+
+
+def _title(year: int, domain: str) -> str:
+    return f"{domain.capitalize()} — Year {year}"
+
+
+def pause_open_exams(store, learner_id: int) -> None:
+    """A safety freeze raised anywhere (a lesson in another tab, too) stops every unfinished
+    test's clock; resume() gives the time back once a grown-up releases it."""
+    for row in store.list_exams(learner_id):
+        if row["status"] != "in_progress":
+            continue
+        for _ in range(3):
+            exam = ExamSession(json.loads(row["state_json"]))
+            if exam.state["interrupted"] or exam.screen == "finished":
+                break
+            exam.interrupt(_now())
+            if store.save_exam(row["id"], row["version"], json.dumps(exam.state), exam.state["status"]):
+                break
+            row = store.get_exam(row["id"], learner_id)
+
+
+def create_blueprint(hooks: Hooks) -> Blueprint:
+    bp = Blueprint("naplan", __name__)
+
+    def child() -> tuple[str, int]:
+        who = hooks.learner_uuid()
+        return who, hooks.learner_id(who)
+
+    def load(exam_id: str, learner: int):
+        row = hooks.store().get_exam(exam_id, learner)
+        if row is None:
+            abort(404)
+        return row, ExamSession(json.loads(row["state_json"]))
+
+    def mutate(exam_id: str, learner: int, change) -> ExamSession:
+        """Read, apply, save only if nobody else saved in between; try again if they did."""
+        for _ in range(3):
+            row, exam = load(exam_id, learner)
+            before = json.dumps(exam.state)
+            try:
+                change(exam)
+            except RuntimeError:  # assembly ran out of questions: nothing was saved
+                abort(Response("This practice test cannot go on. Please ask a grown-up to start "
+                               "a different one.", 503, mimetype="text/plain"))
+            after = json.dumps(exam.state)
+            if after == before:
+                return exam
+            result = None
+            if exam.screen == "finished" and not row["result_json"]:
+                result = json.dumps(compute_result(exam.state))
+            if hooks.store().save_exam(exam_id, row["version"], after, exam.state["status"], result):
+                return exam
+        abort(409)
+
+    def settle(exam: ExamSession) -> None:
+        now = _now()
+        exam.resume(now)  # a released safety freeze: its time is given back
+        exam.tick(now)
+
+    @bp.get("/naplan")
+    def hub():
+        _who, learner = child()
+        attempts = [
+            {"id": r["id"], "title": _title(r["year"], r["domain"]), "status": r["status"],
+             "started": r["started_at"][:10]}
+            for r in hooks.store().list_exams(learner)
+        ]
+        tests = [{"year": y, "domain": d, "title": _title(y, d)} for y, d in hooks.available()]
+        return render_template("naplan/hub.html", tests=tests, attempts=attempts)
+
+    @bp.post("/naplan/new")
+    def new():
+        _who, learner = child()
+        try:
+            year, domain = int(request.form.get("year", "")), request.form.get("domain", "")
+        except ValueError:
+            abort(400)
+        if (year, domain) not in hooks.available():
+            abort(404)
+        for row in hooks.store().list_exams(learner):  # one open test of each kind
+            if row["status"] == "in_progress" and (row["year"], row["domain"]) == (year, domain):
+                return redirect(url_for("naplan.page", exam_id=row["id"]))
+        exam = ExamSession.new(year, domain, random.SystemRandom().randrange(2**31), _now())
+        exam_id = uuid.uuid4().hex
+        if not hooks.store().create_exam(exam_id, learner, year, domain, json.dumps(exam.state)):
+            # another request opened one between the check above and here: use that one
+            exam_id = next(r["id"] for r in hooks.store().list_exams(learner)
+                           if r["status"] == "in_progress" and (r["year"], r["domain"]) == (year, domain))
+        return redirect(url_for("naplan.page", exam_id=exam_id))
+
+    @bp.get("/naplan/<exam_id>")
+    def page(exam_id: str):
+        _who, learner = child()
+        exam = mutate(exam_id, learner, settle)
+        state = exam.state
+        view = {
+            "exam_id": exam_id, "title": _title(state["year"], state["domain"]), "screen": exam.screen,
+            "year": state["year"], "domain": state["domain"], "kind": exam.section["kind"],
+            "minutes": exam.section["minutes"], "seconds_left": exam.seconds_left(_now()),
+            "sections": [s["minutes"] for s in state["sections"]],
+        }
+        if exam.screen in ("testlet", "section_end"):
+            items = exam.items()
+            marks = [exam.response(i.uid) for i in items]
+            try:
+                index = min(max(int(request.args.get("q", 0)), 0), len(items) - 1)
+            except ValueError:
+                index = 0
+            item = items[index]
+            stages = 1 if exam.section["kind"] == "noncalc" else C.STAGES
+            view.update(
+                index=index, at=_at(state),
+                nav=[{"answered": bool(m["response"]), "flagged": m["flagged"]} for m in marks],
+                unanswered=sum(not m["response"] for m in marks), flagged=sum(m["flagged"] for m in marks),
+                # everything the browser may see about a question -- the key is not in it
+                item={"uid": item.uid, "kind": item.kind, "stem": item.stem, "choices": item.choices,
+                      "passage_title": item.passage_title, "passage": item.passage,
+                      "visual": item.visual},
+                response=marks[index]["response"], flag=marks[index]["flagged"],
+                last_stage=state["stage"] >= stages or bool(state.get("checking")),
+                more_sections=state["section"] + 1 < len(state["sections"]),
+            )
+        if exam.screen == "finished":
+            responses = state["responses"].values()
+            view.update(answered=sum(bool(r["response"]) for r in responses),
+                        total=sum(len(t["items"]) for s in state["sections"] for t in s["testlets"]),
+                        timed_out=state["status"] == "timed_out")
+        return render_template("naplan/exam.html", **view)
+
+    @bp.post("/naplan/<exam_id>/act")
+    def act(exam_id: str):
+        who, learner = child()
+        load(exam_id, learner)  # 404 before anything else
+        uid = request.form.get("uid", "")
+        response = request.form.get("response", "").strip()
+        flagged = request.form.get("flag") == "1"
+        go = request.form.get("go", "")
+        # Typed words are screened whatever happens to them as an answer (late, stale page).
+        if response and hooks.screen(who, response):
+            mutate(exam_id, learner, lambda exam: exam.interrupt(_now()))
+            return redirect(url_for("frozen"))
+        try:
+            index = int(request.form.get("q", 0))
+        except ValueError:
+            index = 0
+        target = {"q": index}
+
+        def change(exam: ExamSession) -> None:
+            now = _now()
+            exam.resume(now)
+            if uid and exam.screen == "testlet":
+                try:
+                    exam.answer(uid, response, flagged, now)
+                except ExamError:
+                    pass  # time up or a stale page: the screen below says where we are
+            if exam.tick(now):
+                target["q"] = 0
+                return
+            try:
+                if go == "start":
+                    exam.start(now)
+                elif go == "begin":
+                    exam.begin_section(now)
+                    target["q"] = 0
+                elif go == "advance":
+                    if request.form.get("at", _at(exam.state)) != _at(exam.state):
+                        return  # this set was already left: do not move on again
+                    before = len(exam.items())
+                    exam.advance_or_end(now)
+                    target["q"] = before if exam.screen == "testlet" else index
+                elif go == "back":
+                    exam.go_back(now)
+                    target["q"] = 0
+                elif go == "finish_section":
+                    exam.finish_section(now)
+                    target["q"] = 0
+                elif go == "next":
+                    target["q"] = index + 1
+                elif go == "prev":
+                    target["q"] = index - 1
+                elif go.startswith("q:"):
+                    target["q"] = int(go[2:])
+            except (ExamError, ValueError):
+                pass
+
+        mutate(exam_id, learner, change)
+        return redirect(url_for("naplan.page", exam_id=exam_id, q=max(target["q"], 0)))
+
+    @bp.post("/naplan/<exam_id>/beat")
+    def beat(exam_id: str):
+        _who, learner = child()
+
+        def change(exam: ExamSession) -> None:
+            now = _now()
+            exam.resume(now)
+            exam.heartbeat(now)  # before tick: a closed window is given its time back first
+            exam.tick(now)
+
+        exam = mutate(exam_id, learner, change)
+        return jsonify(screen=exam.screen, seconds_left=exam.seconds_left(_now()))
+
+    @bp.get("/parent/naplan")
+    def parent():
+        rows = []
+        for r in hooks.store().list_exams():
+            result = json.loads(r["result_json"]) if r["result_json"] else None
+            rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
+                         "started": r["started_at"][:16].replace("T", " "), "result": result})
+        return render_template("naplan/parent.html", rows=rows, notice=NOTICE)
+
+    return bp

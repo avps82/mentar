@@ -171,10 +171,12 @@ mentar/
 │   ├── engine/              # Concept graph (KST), BKT mastery, fringe, probe classifier,
 │   │                        #   item generators (see "How curriculum content is made" below)
 │   ├── dialogue/            # Turn-loop controller (session state machine)
+│   ├── naplan/              # Exam mode: timed NAPLAN-style practice tests (no Flask, no DB)
 │   ├── safety/              # Safety-layer implementation (escalation, output guard, filters)
 │   ├── grounding/           # ZIM reader + resolver + data-wrapper (retrieval grounding)
 │   ├── inference/           # LLM abstraction layer (swappable backends)
 │   ├── eval/                # Deterministic verifiers + model-eval harness
+│   ├── naplan/              # Exam mode: timed NAPLAN-style practice tests (no Flask, no DB)
 │   ├── db/                  # Local SQLite store (schema + access + adapter)
 │   ├── tools/               # Template validator, doc-path checker, etc.
 │   ├── cli/                 # Command-line entry points

@@ -944,3 +944,19 @@ details.settings-section[open] > summary { margin-bottom: 14px; padding-bottom: 
 /* While a toggle is in flight the switch is not interactive: the server rebuilds
    the whole curriculum per call, so a rapid second click would race the first. */
 .tabpanel input[type="checkbox"]:disabled { cursor: progress; }
+
+/* ── practice tests (exam mode) ─────────────────────────────────────────── */
+.exam-timer { display: flex; gap: 12px; align-items: center; justify-content: flex-end; font-size: 1.3rem; }
+.exam-link { background: none; border: none; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+.exam-passage { white-space: pre-wrap; border: 2px solid var(--border); border-radius: 12px; padding: 0 16px 16px; }
+.exam-stem { white-space: pre-wrap; font-size: 1.15rem; }
+.exam-choices { border: none; padding: 0; }
+.exam-choices label { display: block; padding: 10px; min-height: 44px; }
+.exam-moves, .exam-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.exam-nav button { min-width: 44px; min-height: 44px; border: 2px solid var(--border); border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+.exam-nav button.answered { border-width: 4px; }
+.exam-nav button.current { font-weight: 700; text-decoration: underline; }
+.exam-btn, .exam-moves button, #naplan-form > button[value="back"], #naplan-form > button[value="finish_section"] {
+  min-height: 44px; padding: 8px 18px; border: 2px solid var(--border); border-radius: 10px;
+  background: none; color: var(--text); font-size: 1rem; cursor: pointer; }
+.exam-moves button:disabled { opacity: 0.4; cursor: default; }

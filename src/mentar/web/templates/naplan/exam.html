@@ -1,0 +1,90 @@
+{% extends "_base.html" %}
+{% block title %}Mentar — {{ title }}{% endblock %}
+{% block content %}
+<h2>{{ title }} <span class="hint">practice test</span></h2>
+{% set action = "/naplan/" ~ exam_id ~ "/act" %}
+
+{% if screen == "intro" %}
+  <p>This is a practice test in the style of NAPLAN. It is not a real NAPLAN test.</p>
+  <ul>
+    {% if sections|length > 1 %}
+    <li>Part 1: no calculator, {{ sections[0] }} minutes.</li>
+    <li>Part 2: you may use a calculator, {{ sections[1] }} minutes. Have one ready.</li>
+    {% else %}
+    <li>You have {{ sections[0] }} minutes.</li>
+    {% endif %}
+    <li>No hints, and you will not see whether an answer is right.</li>
+    <li>The clock keeps going once you start. You cannot pause it.</li>
+    <li>You can move between questions and change answers until you leave a part.</li>
+    {% if domain == "reading" %}<li>This practice test is shorter than the real reading test.</li>{% endif %}
+  </ul>
+  <form method="POST" action="{{ action }}"><button type="submit" class="exam-btn" name="go" value="start">Continue</button></form>
+  <p><a href="/naplan">Not now</a></p>
+
+{% elif screen == "section_intro" %}
+  <h3>{{ "Without a calculator" if kind == "noncalc" else ("Calculator allowed" if kind == "calc" else "Ready?") }}</h3>
+  <p>{{ minutes }} minutes. The clock starts when you press Start.</p>
+  <form method="POST" action="{{ action }}"><button type="submit" class="exam-btn" name="go" value="begin">Start</button></form>
+
+{% elif screen in ("testlet", "section_end") %}
+  <div id="naplan-timer" class="exam-timer" data-left="{{ seconds_left }}" data-beat="/naplan/{{ exam_id }}/beat">
+    <span id="naplan-clock">{{ seconds_left // 60 }}:{{ "%02d" % (seconds_left % 60) }}</span>
+    <button type="button" id="naplan-clock-toggle" class="exam-link" hidden>Hide clock</button>
+    <span id="naplan-say" class="sr-only" aria-live="polite"></span>
+  </div>
+  {% if kind == "noncalc" %}<p class="hint">No calculator for this part.</p>{% endif %}
+
+  {% if screen == "section_end" %}
+    <h3>{{ "Before the calculator questions" if more_sections else "Finish your test?" }}</h3>
+    <p>{{ unanswered }} not answered, {{ flagged }} flagged.</p>
+    {% if more_sections %}<p><strong>When you go on, you cannot come back to these questions.</strong></p>{% endif %}
+    <form method="POST" action="{{ action }}" id="naplan-form">
+      <button type="submit" name="go" value="back">Go back and check</button>
+      <button type="submit" name="go" value="finish_section">{{ "Go on" if more_sections else "Finish test" }}</button>
+    </form>
+  {% else %}
+    <form method="POST" action="{{ action }}" id="naplan-form" autocomplete="off">
+      <input type="hidden" name="uid" value="{{ item.uid }}">
+      <input type="hidden" name="q" value="{{ index }}">
+      <input type="hidden" name="at" value="{{ at }}">
+      {# Enter in the answer box goes to the next question, never ends a part. #}
+      <button type="submit" name="go" value="next" class="sr-only" tabindex="-1" aria-hidden="true">Next</button>
+      {% if item.passage %}
+      <div class="exam-passage"><h3>{{ item.passage_title }}</h3>{{ item.passage }}</div>
+      {% endif %}
+      <p class="hint">Question {{ index + 1 }} of {{ nav|length }}</p>
+      <p class="exam-stem">{{ item.stem }}</p>
+      {% if item.visual %}<pre class="ascii-art">{{ item.visual|join("\n") }}</pre>{% endif %}
+      {% if item.kind == "mc" %}
+      <fieldset class="exam-choices"><legend class="sr-only">Choose one answer</legend>
+        {% for choice in item.choices %}
+        {% set letter = "ABCD"[loop.index0] %}
+        <label><input type="radio" name="response" value="{{ letter }}" {% if response == letter %}checked{% endif %}> {{ letter }}) {{ choice }}</label>
+        {% endfor %}
+      </fieldset>
+      {% else %}
+      <label class="exam-answer">Your answer <input type="text" name="response" value="{{ response }}" maxlength="200"></label>
+      {% endif %}
+      <p><label><input type="checkbox" name="flag" value="1" {% if flag %}checked{% endif %}> Flag to check later</label></p>
+      <div class="exam-moves">
+        <button type="submit" name="go" value="prev" {% if index == 0 %}disabled{% endif %}>Back</button>
+        <button type="submit" name="go" value="next" {% if index + 1 == nav|length %}disabled{% endif %}>Next</button>
+        <button type="submit" name="go" value="advance">{{ "Check and finish this part" if last_stage else "Go to the next set of questions" }}</button>
+      </div>
+      <div class="exam-nav" aria-label="Questions">
+        {% for n in nav %}
+        <button type="submit" name="go" value="q:{{ loop.index0 }}" class="{% if n.answered %}answered{% endif %} {% if loop.index0 == index %}current{% endif %}"
+                aria-label="Question {{ loop.index }}{{ ', answered' if n.answered else ', not answered' }}{{ ', flagged' if n.flagged else '' }}">{{ loop.index }}{% if n.flagged %}⚑{% endif %}</button>
+        {% endfor %}
+      </div>
+    </form>
+  {% endif %}
+  <script src="/static/naplan_exam.js"></script>
+
+{% else %}
+  <h3>{{ "Time is up" if timed_out else "You finished" }}</h3>
+  <p>You answered {{ answered }} of {{ total }} questions. Well done for having a go.</p>
+  <p>A grown-up can see how it went.</p>
+  <p><a href="/naplan">Back to practice tests</a></p>
+{% endif %}
+{% endblock %}

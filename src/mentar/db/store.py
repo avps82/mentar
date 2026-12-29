@@ -32,7 +32,7 @@ from mentar.engine.bkt import BktParams
 # Path to the schema DDL file alongside this module.
 _SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
-_EXPECTED_VERSION = 5
+_EXPECTED_VERSION = 6
 
 # v1 -> v2 (A3, 2026-07-04): escalation_log gained severity/session_id/turn_index so
 # SAFETY §3.3/§3.5's claim that every escalation row carries these is actually true.
@@ -79,6 +79,23 @@ _MIGRATIONS: dict[int, list[str]] = {
         "turn_index, freeze_started_at, parent_ack_at, session_outcome FROM escalation_log;",
         "DROP TABLE escalation_log;",
         "ALTER TABLE escalation_log_v5 RENAME TO escalation_log;",
+    ],
+    # v6: exam-mode attempts (additive only).
+    5: [
+        """CREATE TABLE IF NOT EXISTS naplan_attempt (
+    id          TEXT    PRIMARY KEY,
+    learner_id  INTEGER NOT NULL REFERENCES learner_profile(id) ON DELETE CASCADE,
+    year        INTEGER NOT NULL,
+    domain      TEXT    NOT NULL,
+    status      TEXT    NOT NULL DEFAULT 'in_progress',
+    version     INTEGER NOT NULL DEFAULT 0,
+    state_json  TEXT    NOT NULL,
+    result_json TEXT,
+    started_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    ended_at    TEXT
+);""",
+        "CREATE INDEX IF NOT EXISTS idx_naplan_attempt_learner ON naplan_attempt(learner_id, started_at);",
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_naplan_attempt_one_open ON naplan_attempt(learner_id, year, domain) WHERE status = 'in_progress';",
     ],
 }
 
@@ -284,6 +301,50 @@ class LearnerStore:
             "SELECT * FROM learner_profile WHERE name = ? ORDER BY id LIMIT 1;",
             (name,),
         ).fetchone()
+
+    # ── exam mode (NAPLAN-style practice tests) ──────────────────────────────
+
+    def create_exam(self, exam_id: str, learner_id: int, year: int, domain: str, state_json: str) -> bool:
+        """False when this learner already has an unfinished attempt of this test."""
+        try:
+            self._conn.execute(
+                "INSERT INTO naplan_attempt (id, learner_id, year, domain, state_json) VALUES (?, ?, ?, ?, ?);",
+                (exam_id, learner_id, year, domain, state_json),
+            )
+        except sqlite3.IntegrityError:
+            self._conn.rollback()
+            return False
+        self._conn.commit()
+        return True
+
+    def get_exam(self, exam_id: str, learner_id: int) -> sqlite3.Row | None:
+        """Scoped to the learner: another child's attempt id finds nothing."""
+        return self._conn.execute(
+            "SELECT * FROM naplan_attempt WHERE id = ? AND learner_id = ?;", (exam_id, learner_id),
+        ).fetchone()
+
+    def list_exams(self, learner_id: int | None = None) -> list[sqlite3.Row]:
+        """Newest first; every learner when *learner_id* is None (the parent page)."""
+        where, args = ("WHERE learner_id = ?", (learner_id,)) if learner_id is not None else ("", ())
+        return self._conn.execute(
+            f"SELECT * FROM naplan_attempt {where} ORDER BY started_at DESC, rowid DESC;", args,
+        ).fetchall()
+
+    def save_exam(self, exam_id: str, version: int, state_json: str, status: str,
+                  result_json: str | None = None) -> bool:
+        """Compare-and-set: False when the row moved on since it was read."""
+        cur = self._conn.execute(
+            """
+            UPDATE naplan_attempt SET state_json = ?, status = ?, version = version + 1,
+                   result_json = COALESCE(?, result_json),
+                   ended_at = CASE WHEN ? = 'in_progress' THEN NULL
+                              ELSE COALESCE(ended_at, strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) END
+             WHERE id = ? AND version = ?;
+            """,
+            (state_json, status, result_json, status, exam_id, version),
+        )
+        self._conn.commit()
+        return cur.rowcount == 1
 
     def assert_parent_mediated(self, learner_id: int) -> None:
         """A19: pilot scope is parent_mediated only. Raise a clear error if a

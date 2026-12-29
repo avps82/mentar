@@ -1,0 +1,28 @@
+{% extends "_base.html" %}
+{% block title %}Mentar — Practice tests{% endblock %}
+{% block content %}
+<h2>🎯 NAPLAN-style practice tests</h2>
+<p class="hint">Timed practice in the style of Australia's NAPLAN tests, written by Mentar. Not official
+  NAPLAN material, and not affiliated with or endorsed by ACARA. There are no hints and no feedback
+  during a test. For ordinary practice with help, <a href="/">choose a topic</a>.</p>
+{% if not tests %}
+<p>No practice tests are turned on. A grown-up can turn on a NAPLAN pack in <a href="/settings">⚙️ Settings</a>.</p>
+{% endif %}
+<div class="subject-grid">
+  {% for t in tests %}
+  <form method="POST" action="/naplan/new">
+    <input type="hidden" name="year" value="{{ t.year }}">
+    <input type="hidden" name="domain" value="{{ t.domain }}">
+    <button class="subject-card" type="submit"><span class="subject-icon">🎯</span>{{ t.title }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% if attempts %}
+<h3>Your tests</h3>
+<ul>
+  {% for a in attempts %}
+  <li><a href="/naplan/{{ a.id }}">{{ a.title }}</a> — {{ "not finished" if a.status == "in_progress" else "finished" }} ({{ a.started }})</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
