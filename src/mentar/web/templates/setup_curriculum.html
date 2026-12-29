@@ -32,11 +32,15 @@
         {% endfor %}
       </select>
     </label><br><br>
-    <label id="naplan-option" style="display:none">
+    {# Visible by default and hidden by the script below for years without NAPLAN
+       packs, so a browser without JavaScript can still tick it (it adds nothing for
+       a year that has none). #}
+    <label id="naplan-option">
       <input type="checkbox" name="add_sections" value="1">
       🎯 Also add NAPLAN practice for this year
-      <span class="hint">(timed-test style practice; off unless you tick it)</span>
-    </label><br id="naplan-br" style="display:none"><br>
+      <span class="hint">(test-style practice written by Mentar, not official NAPLAN material;
+        only some years have it; off unless you tick it)</span>
+    </label><br id="naplan-br"><br>
     <button type="submit">Turn these on</button>
     <a href="/" class="hint" style="margin-left:1rem">Skip for now</a>
   </form>

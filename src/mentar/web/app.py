@@ -409,7 +409,7 @@ app.jinja_env.globals["country_name"] = country_name
 
 # Optional template `section:` values -> the group name shown in the child picker.
 # A sectioned pack leaves the plain "Year N" groups and forms its own group, so a
-# timed-test style section (NAPLAN practice) reads as a separate thing.
+# test-style practice section (NAPLAN practice) reads as a separate thing.
 KNOWN_SECTIONS: dict[str, str] = {"naplan": "NAPLAN practice"}
 # Order of packs inside a section group, from the template's `naplan_domain:` key.
 _SECTION_DOMAIN_ORDER = {"numeracy": 0, "conventions": 1, "reading": 2, "writing": 3}
@@ -1226,7 +1226,7 @@ def setup_curriculum():
         return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
                                result={"ok": False,
                                        "error": "Pick a country and a year to continue."})
-    # A timed-test section (NAPLAN practice) is the parent's explicit choice, so the
+    # A test-style practice section (NAPLAN practice) is the parent's explicit choice, so the
     # bulk "turn on this year" leaves section packs off unless the box is ticked.
     with_sections = request.form.get("add_sections") == "1"
     picked = [p["key"] for p in _all_packs_with_state()

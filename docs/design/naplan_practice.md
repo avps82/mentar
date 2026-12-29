@@ -24,8 +24,8 @@ ACARA, so Mentar writes its own.
 - `engine/naplan_items.py`: nodes re-key existing generators under `nap{Y}{n|c}_` ids (so NAPLAN
   practice has its own mastery record) and add new generators: elapsed time, 24-hour time, column
   graph reading, metric conversion, ratio and rates, index laws, spelling, proofreading, sentence
-  punctuation, verb tense, subject–verb agreement. The spelling bank is Python data so it ships
-  in packaged builds.
+  punctuation, verb tense, subject–verb agreement. The spelling bank is Python data, kept next
+  to the generators that use it.
 - Picker: `section: naplan` front matter gives its own group, "NAPLAN practice (Australia)", with the
   exam target icon and a "not official" note. Sectioned packs stay off after the first-run year step
   unless the parent ticks "Also add NAPLAN practice for this year".

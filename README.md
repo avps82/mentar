@@ -206,7 +206,7 @@ deterministic verifier, never the LLM.
 This is a deliberate, proven design for the content it covers (see
 [`docs/EXPLAIN_METHOD_AUDIT.md`](docs/EXPLAIN_METHOD_AUDIT.md) — a node-by-node audit, last run
 in full on 2026-08-11 when the curriculum was 319 nodes; it has not yet been re-run over the
-growth to today's 934), but it doesn't
+growth to today's 1031), but it doesn't
 scale to broader/deeper subject coverage by itself — a **hybrid** direction (keep hand-authoring
 where it fits; add a retrieve→extract→verify→freeze pipeline sourced from real ZIM content for
 subjects that need it) has been ratified but **not yet built** — see

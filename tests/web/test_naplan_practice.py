@@ -126,6 +126,18 @@ def test_setup_page_offers_the_checkbox_only_for_years_that_have_naplan():
     assert "AU|Year 4" not in body and "AU|Year 10" not in body
 
 
+def test_setup_checkbox_works_without_javascript_and_does_not_overclaim():
+    """The script hides the box for years without NAPLAN; the markup itself must not,
+    or a parent without JavaScript can never tick it. And there is no timer in this
+    practice, so the hint must not call it timed -- it must say it is not official."""
+    _skip_if_no_flask()
+    _app, c, _s = _client()
+    body = c.get("/setup/curriculum").get_data(as_text=True)
+    label = body[body.index('id="naplan-option"'):body.index("</label>", body.index('id="naplan-option"'))]
+    assert "display:none" not in label.replace(" ", "")
+    assert "timed" not in label.lower() and "not official" in label.lower()
+
+
 @pytest.mark.parametrize("key", [NUM3, NUM5, CONV5, "au_naplan_year9_conventions", "au_naplan_year7_numeracy"])
 def test_a_naplan_pack_runs_a_tutored_session(key):
     """/choose then /learn serves a real question from a NAPLAN node, and an answer is
