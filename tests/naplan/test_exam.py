@@ -300,12 +300,54 @@ def test_a_harder_path_scores_higher_and_the_bands_follow():
     assert band_for(0.75) == "Exceeding" and band_for(0.5) == "Strong" and band_for(0.3) == "Developing"
 
 
+def _finished(year, domain, path, share):
+    """A finished state with the given path, answering `share` of all questions correctly."""
+    state = run(_started(year, domain, 2), 1.0).state
+    testlets = state["sections"][-1]["testlets"]
+    for testlet, code in zip(testlets, path, strict=True):
+        testlet["code"] = code
+    items = [ExamItem.from_dict(d) for t in testlets for d in t["items"]]
+    for n, item in enumerate(items):
+        state["responses"][item.uid] = {"response": item.answer if n < round(share * len(items)) else "",
+                                        "flagged": False}
+    return compute_result(state)
+
+
+@pytest.mark.parametrize("path,share,band", [
+    ("ABC", 0.70, "Strong"),                      # 21 of 30: was shown as "Developing"
+    ("ABC", 0.67, "Strong"),
+    ("ABE", 0.80, "Exceeding"),
+    ("ADF", 0.67, "Strong"),
+    ("ADF", 0.70, "Exceeding"),                   # the hard sets count extra
+    ("ACC", 0.43, "Developing"),
+    ("ACC", 0.23, "Needs additional support"),
+    ("ADF", 0.20, "Needs additional support"),
+])
+def test_the_level_follows_the_share_correct(path, share, band):
+    result = _finished(5, "reading", path, share)
+    assert result["band"] == band, (result["percent"], result["weighted"])
+
+
+def test_the_same_share_scores_higher_on_a_harder_path():
+    assert _finished(5, "reading", "ADF", 0.6)["weighted"] > _finished(5, "reading", "ACC", 0.6)["weighted"]
+
+
 def test_unreached_sets_count_against_the_score():
     exam = begun()
     fill(exam, 1.0)
     exam.tick(at(60))
     result = compute_result(exam.state)
-    assert result["raw_correct"] == 14 and 0 < result["weighted"] < 0.35
+    assert result["raw_correct"] == 14 and result["raw_total"] == 14
+    assert result["weighted"] == pytest.approx(14 / 42, abs=1e-4), "two sets of three never reached"
+    # The share shown beside the level is out of the whole test, not "14 of 14 (100%)".
+    assert result["expected"] == 42 and result["not_reached"] == 28 and result["percent"] == 33
+
+
+def test_the_nudge_only_moves_a_level_a_little():
+    for path in ("ABC", "ABE", "ACC", "ACB", "ADE", "ADF"):
+        for share in (0.0, 0.3, 0.5, 0.75, 1.0):
+            result = _finished(5, "reading", path, share)
+            assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
 
 
 if __name__ == "__main__":

@@ -33,10 +33,9 @@ ROUTING = {
     (2, "C"): [(0.60, "B"), (0.0, "C")],
 }
 
-# Points per correct answer by testlet. The denominator is always the hardest path (A, D, F),
-# so a harder path is worth more.
-WEIGHTS = {"C": 1.0, "B": 1.5, "A0": 2.0, "A": 2.0, "E": 2.5, "D": 3.0, "F": 3.5}
-TOP_PATH = ("A", "D", "F")
+# The level comes mainly from the share of questions correct. Reaching harder or easier sets
+# nudges it: the average of these over the second and third sets is added to that share.
+PATH_NUDGE = {"C": -0.10, "B": 0.0, "E": 0.05, "D": 0.05, "F": 0.10}
 BANDS = ((0.75, "Exceeding"), (0.50, "Strong"), (0.30, "Developing"), (0.0, "Needs additional support"))
 
 GRACE_SECONDS = 3          # late answers accepted this long after the deadline

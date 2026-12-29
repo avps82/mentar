@@ -39,6 +39,15 @@ def _at(state: dict) -> str:
     return f"{state['section']}:{state['stage']}"
 
 
+def _local(stamp: str) -> str:
+    """The database stores UTC; a family reads the clock on their own wall (the app runs on
+    the family's computer, so its local time is theirs). An unreadable stamp is shown as it is."""
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    except (AttributeError, ValueError):
+        return str(stamp)
+
+
 def _title(year: int, domain: str) -> str:
     return f"{domain.capitalize()} — Year {year}"
 
@@ -102,7 +111,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         _who, learner = child()
         attempts = [
             {"id": r["id"], "title": _title(r["year"], r["domain"]), "status": r["status"],
-             "started": r["started_at"][:10]}
+             "started": _local(r["started_at"])[:10]}
             for r in hooks.store().list_exams(learner)
         ]
         tests = [{"year": y, "domain": d, "title": _title(y, d)} for y, d in hooks.available()]
@@ -245,7 +254,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         for r in hooks.store().list_exams():
             result = json.loads(r["result_json"]) if r["result_json"] else None
             rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
-                         "started": r["started_at"][:16].replace("T", " "), "result": result})
+                         "started": _local(r["started_at"]), "result": result})
         return render_template("naplan/parent.html", rows=rows, notice=NOTICE)
 
     return bp
