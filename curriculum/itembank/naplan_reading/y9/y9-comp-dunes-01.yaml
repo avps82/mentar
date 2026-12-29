@@ -1,0 +1,64 @@
+schema: naplan-reading/1
+id: "y9-comp-dunes-01"
+year: 9
+text_type: persuasive
+title: "A Boardwalk for Kestrel Point? Two Views"
+difficulty: "A"
+word_count: 493
+body: |
+  Text A
+
+  Every summer, hundreds of people make their way from the car park at Kestrel Point to the beach by the quickest route they can find. At the moment, that means scrambling over the dunes on a maze of sandy tracks, some of them steep, most of them crumbling. As a volunteer lifesaver at the Kestrel Point Surf Club, I see the results every weekend: twisted ankles, parents carrying prams over soft sand, older visitors who give up halfway and turn back.
+
+  That is why the surf club supports the plan for a raised timber boardwalk from the car park to the beach. A single, clearly marked path would be safer for everyone. It would allow people with prams, wheelchairs or walking frames to reach the sand, many for the first time. It would also allow our lifesavers to reach the water more quickly in an emergency, carrying equipment along a firm surface instead of struggling through loose sand.
+
+  Some people worry that a boardwalk would spoil the natural look of the dunes. I understand that, but the dunes are hardly untouched now. Dozens of informal tracks already cut through them. A well-designed boardwalk would replace those tracks with one path, and the rest of the dune could be fenced and allowed to recover. Kestrel Point belongs to all of us. Everyone should be able to enjoy it.
+
+  Text B
+
+  I have been a member of the Kestrel Point Dunecare group for eleven years. On the first Saturday of every month, a handful of us plant spinifex and other native grasses on the dunes, pull out weeds and repair fencing. It is slow, sandy work, and we love it.
+
+  Our group agrees that the current tracks are a problem. When people walk over the dunes, they crush the plants whose roots hold the sand in place. Without those plants, wind and waves carry the sand away, and the dune can be worn down or broken through. We have watched this happen at the northern end of the beach.
+
+  So we are not against better access. But we have serious concerns about the boardwalk plan as it stands. The proposed route runs through the tallest and most stable section of the dune, where some of our oldest plantings are. Building it would mean heavy machinery and digging footings deep into the sand. We would rather see a boardwalk follow the line of the existing main track, which is already damaged, so that the healthy dune is left alone.
+
+  We also want to know who will look after it. Timber in salty sea air needs regular maintenance, and a boardwalk that is allowed to rot becomes a hazard of its own. Before the council approves anything, we ask for a proper plan for the route, the construction and the upkeep. Done carefully, a boardwalk could help the dunes. Done in a hurry, it could harm the very thing that makes Kestrel Point worth visiting.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Text B, what happens to a dune when the plants on it are crushed?"
+    choices: ["It grows taller and more stable over time.", "It quickly becomes covered in weeds.", "Wind and waves carry the sand away.", "It is fenced off by the local council."]
+    answer: "C"
+    evidence: "Without those plants, wind and waves carry the sand away"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What can be inferred about the writer of Text A from the first paragraph?"
+    choices: ["They rarely visit Kestrel Point in summer.", "Safety problems they have seen shape their view.", "They designed the boardwalk for the council.", "They have never used the dune tracks themselves."]
+    answer: "B"
+    evidence: "I see the results every weekend"
+  - id: "q3"
+    skill: compare
+    kind: mc
+    stem: "On which point do the writers of Text A and Text B agree?"
+    choices: ["The boardwalk should follow the route proposed.", "Work on the boardwalk should begin immediately.", "The dunes should be left with no path at all.", "The existing informal tracks are causing harm."]
+    answer: "D"
+    evidence: "Our group agrees that the current tracks are a problem."
+  - id: "q4"
+    skill: compare
+    kind: mc
+    stem: "How does the main concern of Text B differ from the main concern of Text A?"
+    choices: ["Text B focuses on protecting the dune; Text A on access and safety.", "Text B focuses on lifesaving; Text A on planting native grasses.", "Text B focuses on parking; Text A on rubbish left on the beach.", "Text B focuses on the view; Text A on the overall cost of the new timber."]
+    answer: "A"
+    evidence: "The proposed route runs through the tallest and most stable section of the dune"
+  - id: "q5"
+    skill: compare
+    kind: mc
+    stem: "Which statement best describes the difference in tone between the two texts?"
+    choices: ["Text A is bitter, while Text B is light-hearted.", "Text A is hesitant, while Text B is dismissive.", "Text A is confident, while Text B is cautious.", "Text A is sarcastic, while Text B is hostile."]
+    answer: "C"
+    evidence: "Done carefully, a boardwalk could help the dunes."

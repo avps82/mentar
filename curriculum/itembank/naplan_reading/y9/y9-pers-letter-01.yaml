@@ -1,0 +1,64 @@
+schema: naplan-reading/1
+id: "y9-pers-letter-01"
+year: 9
+text_type: persuasive
+title: "Letter to the Editor: Water on the Foreshore"
+difficulty: "B"
+word_count: 381
+body: |
+  Dear Editor,
+
+  I am writing about something small that would make a big difference to everyone who uses the Marlow Bay foreshore: a drinking fountain.
+
+  Every weekend, the foreshore is busy from early morning until dusk. There are joggers on the path, families at the playground, people walking dogs, teenagers at the skate bowl and older residents doing their morning laps. Yet along the entire two-kilometre stretch, there is not one place to fill a water bottle. The nearest tap is inside the surf club, which is only open to members. Last Saturday, in the half hour I spent walking my dog, I heard at least six people ask the kiosk staff whether there was anywhere to fill a bottle.
+
+  On a hot day, this is more than an inconvenience. Anyone exercising in the summer heat needs to drink regularly, and young children and older people can become unwell quickly if they do not. At present, people who forget a drink, or who simply run out, have two choices: walk home, or buy a bottle of water from the kiosk. Not everyone can afford the second option, and the kiosk closes at four o'clock.
+
+  There is also the question of rubbish. Every Monday morning, the bins near the skate bowl are overflowing with empty plastic bottles, and some end up blowing into the dunes and onto the beach. A fountain with a bottle refill tap would give people a simple reason to carry a reusable bottle instead.
+
+  I understand that the council has many projects competing for its budget. However, a drinking fountain is not an expensive luxury. Many other councils have already installed them along their beaches and walking paths, where they have become such an ordinary part of the scenery that it is hard to imagine those places without one.
+
+  I ask the council to install at least two fountains: one near the playground and one near the skate bowl, where they would be used most. A fountain near the playground would also mean that parents no longer have to pack extra bottles for every child. Our foreshore is one of the best things about living in Marlow Bay. Surely everyone who enjoys it deserves something as basic as a drink of water.
+
+  Yours sincerely,
+  Ruby Anand
+  Marlow Bay
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Why can't most foreshore visitors use the tap at the surf club?"
+    choices: ["It is broken and has no water.", "It is too far from the main path.", "It is shut after four o'clock.", "It is only open to members."]
+    answer: "D"
+    evidence: "which is only open to members"
+  - id: "q2"
+    skill: persuasive
+    kind: mc
+    stem: "Which persuasive technique is used in the final sentence of the letter, beginning 'Surely everyone'?"
+    choices: ["A statistic that proves the writer's point", "A quotation from a council official", "An appeal to fairness using strong modality", "A detailed description of a personal experience"]
+    answer: "C"
+    evidence: "Surely everyone who enjoys it deserves something as basic as a drink of water."
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "What is the main role of the paragraph beginning 'I understand that the council'?"
+    choices: ["To describe the different people who use the foreshore", "To respond to a likely objection about the cost", "To explain exactly where the fountains should go", "To describe the rubbish problem in more detail"]
+    answer: "B"
+    evidence: "However, a drinking fountain is not an expensive luxury."
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "In the sentence 'On a hot day, this is more than an inconvenience', what does 'inconvenience' mean?"
+    choices: ["minor nuisance", "serious danger", "local law", "public event"]
+    answer: "A"
+    evidence: "this is more than an inconvenience"
+  - id: "q5"
+    skill: inference
+    kind: mc
+    stem: "Why does the writer point out that the kiosk closes at four o'clock?"
+    choices: ["To suggest the kiosk should stay open all night", "To complain that the kiosk's water costs too much", "To show that buying water is not always possible", "To explain why the surf club is closed to the public"]
+    answer: "C"
+    evidence: "and the kiosk closes at four o'clock"

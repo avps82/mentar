@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y5-narr-carnival-01"
+year: 5
+text_type: narrative
+title: "The Last Leg"
+difficulty: "E"
+word_count: 315
+body: |
+  Aisha had been chosen to swim the final leg of the Year 5 freestyle relay at the Coolabah Primary swimming carnival. It was the last race of the day, and her team, Wattle House, was only four points behind the leaders.
+
+  Behind the starting blocks, Aisha's stomach was a washing machine. She could hear her heart thudding in her ears. The other swimmers in her team, Josh, Priya and Leo, were doing arm circles and jumping on the spot.
+
+  "Just swim like you do at training," said Priya. "We'll get you in front."
+
+  The whistle blew. Josh dived first and came back level with the others. Priya swam strongly and pulled ahead by half a body length. Then Leo set off, and halfway down the pool his goggles slipped over his nose. He slowed, struggled to fix them, and finished his lap well behind.
+
+  Aisha crouched on the block, watching Leo's hand reach for the wall. The moment he touched it, she dived.
+
+  She didn't think about the points or the crowd. She thought about her coach's voice: long arms, kick from the hips, breathe every third stroke. The water rushed past her ears. Halfway down the pool, she could see two swimmers ahead of her. Near the end, there was only one.
+
+  Aisha touched the wall and looked up. Second place. Wattle House had not won the carnival, but the whole yellow stand was on its feet, cheering.
+
+  Leo was waiting for her with his goggles in his hand and his face red. "Sorry," he mumbled. "I let everyone down."
+
+  Aisha pulled herself out of the pool and dripped all over him on purpose. "You swam half a lap with your goggles over your nose," she said. "That was the bravest lap of the day."
+
+  Leo laughed, and the four of them walked back to the stand together, arms around each other's wet shoulders.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What went wrong during Leo's lap?"
+    choices:
+      - "He dived in before the whistle."
+      - "He swallowed a mouthful of water."
+      - "His goggles slipped over his nose."
+      - "He got a cramp in his leg."
+    answer: "C"
+    evidence: "halfway down the pool his goggles slipped over his nose"
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "The author writes that 'Aisha's stomach was a washing machine'. What does this tell the reader?"
+    choices:
+      - "She was hungry after a long day."
+      - "She had swallowed some pool water."
+      - "She was calm and ready to race."
+      - "She felt nervous and churned up."
+    answer: "D"
+    evidence: "Aisha's stomach was a washing machine"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "What can the reader work out about Aisha's swim?"
+    choices:
+      - "She overtook another swimmer."
+      - "She was the slowest in her team."
+      - "She swam more slowly than Leo."
+      - "She stopped to look at the crowd."
+    answer: "A"
+    evidence: "Near the end, there was only one."
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does Aisha drip water all over Leo on purpose?"
+    choices:
+      - "to pay him back for losing the race"
+      - "to cheer him up with a silly joke"
+      - "to show the crowd she was not tired"
+      - "to get the pool water off her arms"
+    answer: "B"
+    evidence: "dripped all over him on purpose"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "How are the events in this story organised?"
+    choices:
+      - "in the order they happened, from before the race to after it"
+      - "as a list of swimming tips that the coach gave the team"
+      - "starting at the end of the race, then going back to the start"
+      - "as a comparison between two different swimming carnivals"
+    answer: "A"
+    evidence: "The whistle blew."

@@ -1,0 +1,66 @@
+schema: naplan-reading/1
+id: "y9-pers-speech-01"
+year: 9
+text_type: persuasive
+title: "Fix It, Don't Bin It"
+difficulty: "E"
+word_count: 532
+body: |
+  Good morning, Ms Haddad, teachers and fellow students.
+
+  Last month, my little brother's scooter stopped working. One wheel had jammed, and it wobbled so badly that he could not ride it to the end of our driveway. Dad looked at it, sighed, and said what I suspect many of your parents would say: "We might as well get a new one." Instead, our neighbour, who spent forty years as a fitter and turner, took the wheel off, cleaned out a clump of dirt and hair, fitted a new bearing that cost less than a sausage sizzle, and handed it back in twenty minutes. My brother has been riding it ever since.
+
+  That twenty minutes is why I am standing here today. I want to propose that our school starts a repair cafe.
+
+  If you have not heard of one, a repair cafe is a simple idea. People bring along things that are broken: a toaster that will not pop, a jacket with a torn zip, a bike with a flat tyre, a lamp with a loose switch. Volunteers who know how to fix things sit down with them and repair the item together. The point is not just to fix the object. It is to show the owner how it was done, so that next time they might be able to do it themselves.
+
+  Think about what we throw away. Most of us have a drawer or a cupboard at home with something broken in it, waiting to be thrown out. How many of those things are actually beyond repair? How many just need a screw tightened, a seam stitched or a part replaced? When we throw them away, we do not just lose the object. We waste the materials and energy that went into making it, and we add to the rubbish that ends up in landfill.
+
+  A repair cafe would also give us something that a classroom sometimes cannot. Our school is full of hidden expertise. Mr Pham in the design and technology department can fix almost anything with a motor. Mrs Kowalski in the library is a brilliant sewer. Some of our grandparents grew up in a time when repairing things was simply what you did. Imagine bringing those people together with students who are curious and willing to learn. That is not just a repair session. That is a community.
+
+  I know what some of you are thinking. Isn't this a lot of work? It does not have to be. We would need one room, a few tables, some basic tools and a sign-up sheet. We could start small, with one session a term, and grow from there. Our Student Representative Council has already offered to help organise it, and I have spoken to Mr Pham, who said, and I quote, "Count me in."
+
+  We live in a world that often tells us that when something breaks, the answer is to buy a new one. I think we can do better. We can be the school that fixes things, shares skills and wastes less.
+
+  So bring your broken toasters, your wobbly chairs and your torn backpacks. Bring your questions. Bring your grandparents. Let's fix it, together.
+
+  Thank you.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "How did the neighbour fix the scooter?"
+    choices: ["He cleaned out the wheel and fitted a new bearing.", "He replaced the jammed wheel with a brand-new one.", "He tightened the handlebars and oiled the frame.", "He took it to a shop that repairs bikes and scooters."]
+    answer: "A"
+    evidence: "fitted a new bearing that cost less than a sausage sizzle"
+  - id: "q2"
+    skill: persuasive
+    kind: mc
+    stem: "Why does the speaker begin with the story about her brother's scooter?"
+    choices: ["To complain about how often her brother breaks things", "To give a familiar example that makes the idea seem real", "To prove that new scooters are badly made these days", "To show that her father is skilled at repairing things"]
+    answer: "B"
+    evidence: "That twenty minutes is why I am standing here today."
+  - id: "q3"
+    skill: persuasive
+    kind: mc
+    stem: "In the paragraph beginning 'Think about what we throw away', what is the effect of the questions the speaker asks?"
+    choices: ["They show that the speaker does not know the answers.", "They ask the audience to call out their replies during the speech.", "They prompt listeners to think of their own broken belongings.", "They suggest that most broken things should be thrown away."]
+    answer: "C"
+    evidence: "How many of those things are actually beyond repair?"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does the speaker mention what Mr Pham said to her?"
+    choices: ["To show that teachers will be required to run the cafe", "To make fun of the way Mr Pham usually speaks", "To suggest the cafe will only fix things with motors", "To show that the plan already has support from staff"]
+    answer: "D"
+    evidence: "I have spoken to Mr Pham"
+  - id: "q5"
+    skill: inference
+    kind: mc
+    stem: "What does the speaker expect some of the audience might think about her proposal?"
+    choices: ["That a repair cafe would cost far too much money", "That running a repair cafe would take too much effort", "That nobody at the school owns anything broken", "That teachers would want to charge for repairs"]
+    answer: "B"
+    evidence: "Isn't this a lot of work?"

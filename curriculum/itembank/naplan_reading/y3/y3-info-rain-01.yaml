@@ -1,0 +1,56 @@
+schema: naplan-reading/1
+id: "y3-info-rain-01"
+year: 3
+text_type: information
+title: "Where Does Rain Come From?"
+difficulty: "E"
+word_count: 195
+body: |
+  Have you ever wondered where rain comes from? Rain is part of a never-ending journey called the water cycle. The same water moves around our planet again and again.
+
+  The journey begins when the sun warms the water in oceans, lakes and rivers. Some of the water turns into an invisible gas called water vapour. This is called evaporation. You cannot see water vapour, but it is in the air all around you.
+
+  The warm water vapour rises high into the sky, where the air is much colder. The cold air turns the vapour back into tiny drops of water. Millions of these drops gather together to make a cloud.
+
+  Inside a cloud, the tiny drops bump into each other and join up. They grow bigger and heavier. When they become too heavy to float, they fall to the ground as rain. When the air is very cold, they may fall as snow instead.
+
+  Rain fills creeks, rivers and dams. Some of it soaks into the soil, where plants take it up through their roots. Much of it flows back to the sea. Then the sun warms it, and the journey starts all over again.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What does the sun's warmth turn some water into?"
+    choices: ["a puffy white cloud", "an invisible gas", "heavy drops of rain", "soft flakes of snow"]
+    answer: "B"
+    evidence: "Some of the water turns into an invisible gas called water vapour."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Which kind of day would most likely dry up a puddle the fastest?"
+    choices: ["a cold, cloudy night", "a day of heavy showers", "a hot, sunny day", "a dark, shady morning"]
+    answer: "C"
+    evidence: "The journey begins when the sun warms the water"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the text, what does the word \"gather\" mean?"
+    choices: ["fall down to the ground", "grow warmer and lighter", "break apart into pieces", "come together in one place"]
+    answer: "D"
+    evidence: "Millions of these drops gather together to make a cloud."
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best sums up this text?"
+    choices: ["Water keeps moving between the land, sky and sea.", "Clouds are made of millions of tiny, soft snowflakes.", "Plants need rain so they can grow strong roots.", "The sun is the hottest thing in the whole sky."]
+    answer: "A"
+    evidence: "The same water moves around our planet again and again."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer begin the text with a question?"
+    choices: ["to make the reader curious about rain", "to show that the writer does not know", "to test the reader on the water cycle", "to ask the reader to go outside and look"]
+    answer: "A"
+    evidence: "Have you ever wondered where rain comes from?"

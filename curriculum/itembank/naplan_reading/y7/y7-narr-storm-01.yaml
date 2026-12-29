@@ -1,0 +1,84 @@
+schema: naplan-reading/1
+id: "y7-narr-storm-01"
+year: 7
+text_type: narrative
+title: "Before the Storm"
+difficulty: "A"
+word_count: 359
+body: |
+  Mei had spent the first three days at her grandmother's farm counting the hours until she could go home. There was no phone signal past the front gate, the nearest shop was forty minutes away, and the only sound at night was the creak of the windmill.
+
+  On the fourth afternoon, the sky in the west turned the colour of a bruise. Nana Lin stood on the verandah with her hands on her hips, reading the clouds the way Mei read messages.
+
+  "That one's coming fast," she said. "Hens first, then the shed doors. Grab your boots."
+
+  Mei almost argued. Then she saw that her grandmother was already halfway down the steps, and something in her quick, steady stride made the argument die in her throat.
+
+  The wind arrived before the rain. It snatched at Mei's hair and sent dry leaves skittering across the yard. Together they herded the hens towards the coop, Nana clucking softly to calm them while Mei flapped her arms at the stragglers. The last hen, a stubborn brown one called Duchess, refused to move until Mei scooped her up and carried her inside, feathers and all.
+
+  Next came the machinery shed. The big doors were heavy, and the wind leaned against them as if it wanted to get in. Mei pushed with her shoulder while Nana dropped the iron bar into place. They reached the verandah just as the first fat drops hit the tin roof, slowly at first, then all at once, drumming so loudly that they had to shout to hear each other.
+
+  They sat on the old cane lounge and watched silver sheets of rain sweep across the paddocks. Mei noticed that her heart was still racing, but not with fear. It felt more like the moment after crossing a finish line.
+
+  "You were quick out there," Nana said, passing her a mug of hot chocolate. "Your mum was never that quick with the hens."
+
+  Mei grinned. For the first time since she had arrived, she was not thinking about the phone in her pocket. She was wondering what the paddocks would look like in the morning, washed clean and shining.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Nana Lin say they should do first when she saw the storm coming?"
+    choices:
+      - "Close and bar the doors of the machinery shed."
+      - "Move the hens into the safety of the coop."
+      - "Carry the old cane lounge in off the verandah."
+      - "Check the windmill and the front gate for damage."
+    answer: "B"
+    evidence: "Hens first, then the shed doors."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Mei decide not to argue with her grandmother?"
+    choices:
+      - "She was worried that Nana would send her home early."
+      - "She wanted to prove to Nana that she knew more about storms than her."
+      - "She thought that catching the hens would be easy."
+      - "She could tell from the way Nana moved that the job was urgent."
+    answer: "D"
+    evidence: "something in her quick, steady stride made the argument die in her throat"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The writer says the wind 'leaned against them as if it wanted to get in'. What is the effect of this description?"
+    choices:
+      - "It suggests that the shed doors were old and about to break."
+      - "It shows that Mei was too tired to keep pushing the doors."
+      - "It makes the wind seem like a living thing pushing to get inside."
+      - "It explains why the machinery had been left inside the shed."
+    answer: "C"
+    evidence: "the wind leaned against them as if it wanted to get in"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does Nana most likely tell Mei that her mum 'was never that quick with the hens'?"
+    choices:
+      - "To praise Mei and show that she is proud of her."
+      - "To complain that Mei's mum never helped on the farm."
+      - "To warn Mei that the hens might escape again later."
+      - "To remind Mei that she should phone her mum soon."
+    answer: "A"
+    evidence: "You were quick out there"
+  - id: "q5"
+    skill: vocab
+    kind: mc
+    stem: "In the story, the word 'stragglers' refers to hens that were:"
+    choices:
+      - "sick or hurt and needed to be carried."
+      - "slower than the others and falling behind."
+      - "making the most noise in the yard."
+      - "laying their eggs outside the coop."
+    answer: "B"
+    evidence: "Mei flapped her arms at the stragglers"

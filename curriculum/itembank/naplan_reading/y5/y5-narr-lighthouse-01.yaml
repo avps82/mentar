@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y5-narr-lighthouse-01"
+year: 5
+text_type: narrative
+title: "The Keeper's Logbook"
+difficulty: "A"
+word_count: 303
+body: |
+  Every Saturday morning, Mei rode with her grandfather to the old lighthouse on Cape Wattle. The lighthouse no longer needed a keeper, because its light now switched on by itself, but the cottage beside it had become a small museum. Grandpa Lin was a volunteer guide there, and Mei was his official helper.
+
+  Her job was usually to dust the glass cases and hand out maps. This Saturday, however, Grandpa had a different task for her. "The museum has been given a box of old papers," he said. "Would you sort them for me?"
+
+  Mei carried the box to the window seat. Most of the papers were bills and faded postcards, but at the bottom lay a book with a cracked leather cover. Inside the front cover, someone had written "Walter Brennan, Keeper". On every page after that, in neat, curly handwriting, he had recorded the weather for each day: the wind direction, the state of the sea and the time the lamp was lit.
+
+  "It's a keeper's logbook," Grandpa said quietly, turning the pages as if they were made of butterfly wings. "This is exactly the kind of thing the museum has been hoping to find."
+
+  Mei noticed that on some pages the keeper had added little notes. "Saw a pod of dolphins near the rocks." "Daughter Ellen turned seven today. We baked a lemon cake." Suddenly Walter didn't feel like a stranger from long ago. He felt like someone Mei might have known.
+
+  That afternoon, Mei made a sign for the new display. She wrote the keeper's name in her best handwriting and added one line underneath: "He watched the sea so that others could cross it safely."
+
+  When the first visitors arrived the next weekend, Mei stood proudly beside the glass case and told them all about Ellen's lemon cake.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What was Mei's usual job at the museum?"
+    choices:
+      - "She sorted boxes of old papers."
+      - "She dusted cases and handed out maps."
+      - "She guided visitors around the cottage."
+      - "She helped to switch on the lamp."
+    answer: "B"
+    evidence: "Her job was usually to dust the glass cases and hand out maps."
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "Grandpa turned the pages 'as if they were made of butterfly wings'. What does this suggest?"
+    choices:
+      - "He was handling the book very gently."
+      - "He thought the pages were brightly coloured."
+      - "He was turning the pages in a hurry."
+      - "He was worried the book was dusty."
+    answer: "A"
+    evidence: "turning the pages as if they were made of butterfly wings"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "What does the word 'recorded' mean in this text?"
+    choices:
+      - "made a sound recording of"
+      - "argued about with others"
+      - "wrote down to keep track of"
+      - "looked up in another book"
+    answer: "C"
+    evidence: "he had recorded the weather for each day"
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "What do the keeper's little notes suggest about him?"
+    choices:
+      - "He found his job dull and tiring."
+      - "He wanted to leave the lighthouse."
+      - "He cared about nothing but the weather."
+      - "He enjoyed his family and the wildlife."
+    answer: "D"
+    evidence: "Daughter Ellen turned seven today. We baked a lemon cake."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does Mei tell the visitors about Ellen's lemon cake?"
+    choices:
+      - "She wants them to try the cake recipe."
+      - "She wants the keeper to feel real to them."
+      - "She has forgotten the facts about the lighthouse."
+      - "Grandpa Lin told her to talk about food."
+    answer: "B"
+    evidence: "Suddenly Walter didn't feel like a stranger from long ago."

@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y5-info-watercycle-01"
+year: 5
+text_type: information
+title: "The Never-Ending Journey of Water"
+difficulty: "D"
+word_count: 325
+body: |
+  The water you drink today may once have fallen as rain on a mountain, floated in a cloud over the ocean or sat in a puddle in a schoolyard. That is because Earth's water is always moving in a loop called the water cycle. The amount of water on Earth stays about the same. It simply keeps changing its form and its place.
+
+  The water cycle is powered by the sun. When sunlight warms the water in oceans, lakes and rivers, some of it evaporates. This means it turns from a liquid into an invisible gas called water vapour, which rises into the air. Plants add water vapour too. They draw water up from the soil through their roots and release it through tiny holes in their leaves. This is called transpiration.
+
+  As water vapour rises, it cools. Cool air cannot hold as much water vapour as warm air, so some of the vapour condenses. It turns back into tiny droplets of liquid water, or into ice crystals if the air is very cold. Billions of these droplets gather together to form clouds. You can see condensation at home, too. Think of the drops that form on the outside of a cold glass of water on a hot day.
+
+  Inside a cloud, droplets bump into each other and join to make bigger drops. When the drops become too heavy to stay in the air, they fall to the ground as precipitation. Precipitation can be rain, hail, sleet or snow, depending on how cold it is.
+
+  Once the water reaches the ground, it collects. Some runs over the land into creeks and rivers, which carry it back to the sea. Some soaks into the soil, where it can be taken up by plants or stored deep underground. Some is frozen in ice and snow for a long time.
+
+  Then the sun warms the water again, and the journey continues. It has no beginning and no end.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what powers the water cycle?"
+    choices:
+      - "the moon"
+      - "the wind"
+      - "the plants"
+      - "the sun"
+    answer: "D"
+    evidence: "The water cycle is powered by the sun."
+  - id: "q2"
+    skill: vocab
+    kind: mc
+    stem: "In this text, when water 'evaporates' it:"
+    choices:
+      - "turns from a gas into a liquid"
+      - "freezes into tiny ice crystals"
+      - "soaks down into the soil"
+      - "turns from a liquid into a gas"
+    answer: "D"
+    evidence: "This means it turns from a liquid into an invisible gas called water vapour"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "Using the text, why do clouds usually form high above the ground?"
+    choices:
+      - "Plants push the water vapour upwards."
+      - "Water vapour is too heavy to stay low."
+      - "The air higher up is cooler, so vapour condenses."
+      - "The sun is too far away to warm the air there."
+    answer: "C"
+    evidence: "As water vapour rises, it cools."
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "How is most of this text organised?"
+    choices:
+      - "It describes the stages of the cycle in order."
+      - "It compares two different kinds of weather."
+      - "It explains a problem and then a solution."
+      - "It tells the life story of a single raindrop."
+    answer: "A"
+    evidence: "Then the sun warms the water again, and the journey continues."
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best sums up this text?"
+    choices:
+      - "Rain is the most important kind of weather."
+      - "Earth's water keeps moving and changing in a loop."
+      - "Clouds are mostly made of water vapour and dust."
+      - "Plants need plenty of water to grow tall and healthy."
+    answer: "B"
+    evidence: "Earth's water is always moving in a loop called the water cycle"

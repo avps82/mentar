@@ -1,0 +1,64 @@
+schema: naplan-reading/1
+id: "y3-info-frogs-01"
+year: 3
+text_type: information
+title: "From Tadpole to Frog"
+difficulty: "A"
+word_count: 161
+body: |
+  Frogs do not start life looking like frogs. They change a great deal as they grow. This change is called metamorphosis.
+
+  Eggs
+
+  Many frogs lay their eggs in ponds, creeks or puddles. Each egg is a tiny dark dot inside a ball of clear jelly. The jelly helps to keep the egg safe.
+
+  Tadpoles
+
+  After a while, a tadpole wriggles out of each egg. A tadpole has a long tail for swimming. It lives underwater and breathes using gills, just like a fish. Many tadpoles nibble on tiny water plants called algae.
+
+  Growing legs
+
+  As the tadpole grows, its back legs appear first. Later, its front legs grow too. Its tail slowly gets shorter, and it grows lungs so it can breathe air.
+
+  A young frog
+
+  Soon the little frog is ready to climb out onto land. Now it hunts insects instead of nibbling plants. When it is fully grown, it may become a parent, and the whole cycle begins again.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Which legs does a tadpole grow first?"
+    choices: ["its back legs", "its front legs", "its left legs", "all four legs at once"]
+    answer: "A"
+    evidence: "its back legs appear first"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why is the young frog able to leave the water?"
+    choices: ["Its tail has grown much longer.", "It has eaten all of the algae.", "Its jelly ball keeps it dry.", "It now has lungs to breathe air."]
+    answer: "D"
+    evidence: "it grows lungs so it can breathe air"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the text, what does the word \"metamorphosis\" mean?"
+    choices: ["a ball of clear jelly around each egg", "a small pond in the bush", "a big change in how an animal looks", "the way a frog catches insects"]
+    answer: "C"
+    evidence: "This change is called metamorphosis."
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is this text mainly about?"
+    choices: ["where to find frogs in the bush", "how a frog changes as it grows", "why frogs like to eat insects", "how to keep tadpoles as pets"]
+    answer: "B"
+    evidence: "They change a great deal as they grow."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "Why does the text have headings such as \"Eggs\" and \"Tadpoles\"?"
+    choices: ["to name the different kinds of frogs", "to list the foods that frogs eat", "to show each stage of a frog's life", "to tell readers where frogs live"]
+    answer: "C"
+    evidence: "Growing legs"

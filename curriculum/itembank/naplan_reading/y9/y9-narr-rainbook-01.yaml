@@ -1,0 +1,76 @@
+schema: naplan-reading/1
+id: "y9-narr-rainbook-01"
+year: 9
+text_type: narrative
+title: "The Rain Book"
+difficulty: "E"
+word_count: 524
+body: |
+  At seven o'clock every morning, whatever the weather, Jasper Nguyen-Reid walked out past the shearing shed to the rain gauge. It stood on a post at the edge of the home paddock, a plain plastic cylinder marked in millimetres, and for the past fortnight it had held nothing but dust and the occasional drowned moth.
+
+  He tipped it out anyway, as he had been taught, and wrote the date and a zero in the book.
+
+  The book was not really a book. It was the fourth in a series of hardcover ledgers that lived on a shelf in the kitchen, their spines cracked and labelled in his grandmother's square handwriting: 1979 to 1990, 1991 to 2003, 2004 to 2016. The fourth one was barely a third full. The first entry in Jasper's handwriting was from last March.
+
+  That was when Nan had first asked him to take over. She had been standing at the kitchen bench, slicing bread, and she had said it the way she said most important things, as if it were nothing at all.
+
+  "My knees don't like that walk any more. You're up early anyway."
+
+  He had shrugged and agreed, thinking it would last a week. On the first morning she came out with him, leaning on the fence, and watched him read the gauge.
+
+  "Eye level," she said. "Not from above. If you look down at it, you'll read it wrong every time."
+
+  He crouched until the water line was level with his eye. Four millimetres.
+
+  "Write it down straight away," she said. "Don't trust yourself to remember. Everybody thinks they'll remember."
+
+  Back in the kitchen, she showed him the old ledgers. He had expected rows of numbers, and there were rows of numbers, but in the margins there was something else. Beside a run of zeros in one long dry summer, she had written: Dam down to the mud. Sold the last of the weaners. Beside a sudden eighty-two millimetres: Creek over the crossing. Kids home from school two days. Swam in the low paddock. Beside a single zero in a wet winter, for no reason he could see: Wedding anniversary. Fine and clear.
+
+  "You wrote a diary in the rain book," he said.
+
+  "I wrote down what the rain meant," she said. "The numbers are for the Bureau. The rest is for us."
+
+  Now, almost a year later, Jasper stood in the kitchen with the pen in his hand. Fourteen days of zeros ran down the page like a row of closed mouths. Outside, the paddocks were the colour of an old biscuit, and his father had started talking quietly on the phone about feed prices.
+
+  Jasper looked at the margin for a long time. Then, beside today's zero, he wrote: Dad up at four checking troughs. Nan says the dry always breaks. She has the books to prove it.
+
+  He closed the ledger and put it back on the shelf with the others. Through the window he could see his grandmother on the verandah, hands around a mug of tea, looking at the western sky the way some people read a newspaper: carefully, and without hurry.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Nan, how should the rain gauge be read?"
+    choices: ["From above, looking straight down into it", "Only after the water has settled for an hour", "With the water line level with your eye", "By holding it up against the morning light"]
+    answer: "C"
+    evidence: "If you look down at it, you'll read it wrong every time."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What can the reader infer from the notes Nan wrote in the margins of the ledgers?"
+    choices: ["She saw the rain as part of the story of her family and farm.", "She did not trust the Bureau to keep its own accurate records.", "She found the daily numbers dull and wanted to give them up.", "She hoped that Jasper would publish her notes as a book one day."]
+    answer: "A"
+    evidence: "I wrote down what the rain meant"
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "How is the story organised?"
+    choices: ["It follows one morning in order, with no break in time.", "It moves steadily through a whole year on the farm, one season at a time.", "It is made up entirely of Jasper's own diary entries.", "It starts in the present, recalls an earlier time, then returns."]
+    answer: "D"
+    evidence: "That was when Nan had first asked him to take over."
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "In the third paragraph, what does the word 'ledgers' mean?"
+    choices: ["storage shelves", "record books", "weather instruments", "photo albums"]
+    answer: "B"
+    evidence: "a series of hardcover ledgers that lived on a shelf in the kitchen"
+  - id: "q5"
+    skill: language
+    kind: mc
+    stem: "The zeros in the book run down the page 'like a row of closed mouths'. What does this simile suggest?"
+    choices: ["The family has stopped speaking to one another.", "Jasper has made careless mistakes in the book.", "The old ledger is worn out and falling apart.", "The sky is silent, giving nothing day after day."]
+    answer: "D"
+    evidence: "like a row of closed mouths"

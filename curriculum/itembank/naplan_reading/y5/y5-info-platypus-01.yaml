@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y5-info-platypus-01"
+year: 5
+text_type: information
+title: "The Platypus: A Puzzle of Parts"
+difficulty: "E"
+word_count: 284
+body: |
+  When European scientists first saw a platypus skin sent from Australia in the late 1700s, some of them thought it was a trick. An animal with a duck-like bill, a beaver-like tail and webbed feet seemed impossible. Yet the platypus is very real, and it is perfectly suited to its life in the water.
+
+  Where it lives
+  Platypuses live in creeks, rivers and lakes in eastern Australia, including Tasmania. They rest in burrows dug into the banks, and the entrance is often hidden among tree roots or plants.
+
+  How it hunts
+  A platypus usually feeds at night or around dawn and dusk. When it dives, it closes its eyes, ears and nostrils. Instead of looking for food, it uses its soft, rubbery bill, which can sense the tiny electrical signals made by moving animals. It sweeps its bill from side to side along the bottom of the creek, finding worms, insect larvae, freshwater shrimps and yabbies. The platypus stores its catch in pouches in its cheeks, then swims to the surface to eat.
+
+  Built for water
+  Thick, waterproof fur keeps a platypus warm in cold water. Its front feet are webbed for swimming, but on land the webbing folds back, showing claws that are useful for walking and digging. Its back feet and flat tail help it steer, and the tail also stores fat for times when food is hard to find.
+
+  An unusual mammal
+  The platypus is a mammal, so it has fur and feeds its young on milk. However, it is one of only a few mammals in the world that lay eggs. The mother lays her eggs in a burrow and curls around them to keep them warm until they hatch.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What does a platypus do with its food before it swims to the surface?"
+    choices:
+      - "It buries the food in the creek bed."
+      - "It carries the food in its webbed feet."
+      - "It keeps the food in pouches in its cheeks."
+      - "It takes the food straight to its burrow."
+    answer: "C"
+    evidence: "The platypus stores its catch in pouches in its cheeks"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why does a platypus need its bill, rather than its eyes, to find food under water?"
+    choices:
+      - "Its eyes are closed while it dives."
+      - "Its bill is the only waterproof part."
+      - "It only feeds in bright sunshine."
+      - "Its food is too large to see."
+    answer: "A"
+    evidence: "When it dives, it closes its eyes, ears and nostrils."
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the section 'Built for water', the word 'steer' means to:"
+    choices:
+      - "swim along faster"
+      - "choose its direction"
+      - "float on the surface"
+      - "dig into the riverbank"
+    answer: "B"
+    evidence: "Its back feet and flat tail help it steer"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "Why has the author used headings such as 'Where it lives' and 'How it hunts'?"
+    choices:
+      - "to tell the events of a story in order"
+      - "to show the reader the steps to follow"
+      - "to give the writer's opinion on each part"
+      - "to group the information into clear topics"
+    answer: "D"
+    evidence: "How it hunts"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "What is the main idea of this text?"
+    choices:
+      - "Scientists in the 1700s were easily tricked."
+      - "Its unusual body suits its life in water."
+      - "Platypuses can be found in every river in Australia."
+      - "The platypus is more like a duck than a mammal."
+    answer: "B"
+    evidence: "it is perfectly suited to its life in the water"

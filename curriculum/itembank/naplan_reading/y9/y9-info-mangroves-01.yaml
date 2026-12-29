@@ -1,0 +1,58 @@
+schema: naplan-reading/1
+id: "y9-info-mangroves-01"
+year: 9
+text_type: information
+title: "Forests Between the Tides"
+difficulty: "A"
+word_count: 455
+body: |
+  Where a sheltered coastline meets the sea, there is often a band of trees that seems to be in the wrong place. Their trunks stand in salt water at high tide and in thick grey mud at low tide. These are mangroves, a group of trees and shrubs adapted to one of the most demanding environments a plant can face: the intertidal zone, the strip of shore that is flooded and drained by the tides.
+
+  Most plants would die in these conditions. Salt water draws moisture out of ordinary roots, and waterlogged mud contains very little oxygen. Mangroves have developed several ways of coping. Some species stop most of the salt from entering at the roots. Others take salt in and then get rid of it through their leaves, and on a hot day you can sometimes see tiny salt crystals glinting on the leaf surface. Many mangroves also grow special roots that poke up out of the mud like rows of pencils. These roots, called pneumatophores, help the plant take in air when the ground around it is soaked.
+
+  Mangrove forests are far more than a curiosity. Their tangled roots slow the movement of water, so mud and sand settle out instead of being washed away. Over time this helps to hold the shoreline together and can reduce the damage caused by storms and waves. The same roots form a sheltered underwater maze. Young fish, prawns and crabs hide there from larger predators while they grow, which is why mangroves are often described as nurseries. Many of the fish that people later catch along the coast spent part of their early life among mangrove roots.
+
+  The forests also feed a wider food web. Fallen leaves break down in the mud and are eaten by crabs, snails and tiny organisms, which are in turn eaten by fish and birds. Wading birds pick through the mud at low tide, and in some places flying foxes and bees visit mangrove flowers.
+
+  For a long time, people regarded mangrove areas as smelly, mosquito-filled swamps that were best cleared or filled in. The smell comes from gases released as plant material breaks down in mud that has little oxygen, and it is a sign of a working ecosystem rather than a dirty one. Today, mangroves are widely recognised as valuable, and in Australia they are protected in many places. Boardwalks through mangrove forests allow visitors to see the roots, crabs and birds up close without trampling the soft mud.
+
+  The next time you see a line of dark green trees standing in the water, it is worth remembering what you are looking at: a living barrier between land and sea, and a cradle for the creatures of the coast.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What are pneumatophores?"
+    choices: ["Salt crystals that form on mangrove leaves", "Young fish and prawns that shelter among mangrove roots", "Gases released by plant material in the mud", "Roots that stick up out of the mud to take in air"]
+    answer: "D"
+    evidence: "help the plant take in air when the ground around it is soaked"
+  - id: "q2"
+    skill: vocab
+    kind: mc
+    stem: "In the sentence beginning 'For a long time, people regarded mangrove areas', what does 'regarded' mean?"
+    choices: ["visited", "considered", "avoided", "photographed"]
+    answer: "B"
+    evidence: "people regarded mangrove areas as smelly, mosquito-filled swamps"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "Based on the text, why might clearing mangroves affect people who fish along the coast?"
+    choices: ["The smell of the mud would no longer attract fish.", "Fewer people could reach the water without boardwalks.", "Fewer young fish would have shelter in which to grow.", "Bees would stop visiting the coast to collect nectar."]
+    answer: "C"
+    evidence: "Many of the fish that people later catch along the coast spent part of their early life among mangrove roots."
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "What is the main role of the paragraph beginning 'For a long time'?"
+    choices: ["To contrast an old negative view of mangroves with a newer one", "To explain step by step how mangroves remove salt from water", "To give instructions for building a boardwalk through mud", "To list all of the animals that eat fallen mangrove leaves"]
+    answer: "A"
+    evidence: "Today, mangroves are widely recognised as valuable"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best sums up the main idea of the text?"
+    choices: ["Mangroves are unpleasant swamps that attract mosquitoes.", "Mangroves can survive only along Australia's tropical coast.", "Mangroves are specially adapted and important to coastal life.", "Mangroves are risky places that visitors should stay away from."]
+    answer: "C"
+    evidence: "a living barrier between land and sea, and a cradle for the creatures of the coast"

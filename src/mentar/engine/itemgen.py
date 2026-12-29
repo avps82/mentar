@@ -474,7 +474,12 @@ class ItemGenerator:
         """
         recent = self._recent.setdefault(node_id, deque(maxlen=self._NO_REPEAT_WINDOW))
         item = None
-        for _ in range(self._NO_REPEAT_WINDOW):
+        # A generator that deals from its own shuffled deck (a small authored pool, e.g.
+        # NAPLAN reading passages) already never repeats before every question has been
+        # seen. Re-rolling against the window would only throw cards away: the pool is
+        # smaller than the window, so every roll "repeats" and the deck is used up.
+        own_deck = getattr(self._gens.get(node_id), "deals_own_deck", False)
+        for _ in range(1 if own_deck else self._NO_REPEAT_WINDOW):
             item = self._make(node_id)
             if item is None or _dedup_key(item) not in recent:
                 break

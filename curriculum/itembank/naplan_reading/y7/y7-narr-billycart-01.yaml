@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y7-narr-billycart-01"
+year: 7
+text_type: narrative
+title: "Second Place"
+difficulty: "B"
+word_count: 305
+body: |
+  Every March, the families on Wattle Crescent closed the street for the billycart derby. Amara had been planning her entry since Christmas. She had sketched designs in the back of her maths book, saved her pocket money for proper wheels and spent weekends in the carport sawing and sanding with her aunt.
+
+  Her little brother Kofi had helped too, in his own way. He sorted screws into jars, held the torch when the light faded and asked roughly four hundred questions. Amara answered most of them, though not always patiently.
+
+  The night before the race, she found him sitting on the back step, staring at the finished cart.
+
+  "I wish I could drive it," he said quietly. "But you're the one who built it."
+
+  Amara opened her mouth to agree. Then she remembered last year, when Kofi had been too small to enter and had watched every race from the footpath, cheering for everyone else.
+
+  On race morning, Kofi sat in the driver's seat, wearing a helmet that wobbled on his head. Amara crouched at the back, ready to push.
+
+  "Steer with small movements," she reminded him. "And lean into the corner."
+
+  She ran with the cart until her legs burned, then let go. Kofi rattled down the slope, wobbled once at the bend and crossed the line in second place, just behind a sleek red cart that the Nguyen twins had built from a kit.
+
+  He climbed out with a grin so wide it nearly reached his ears. "Did you see? Did you see the corner?"
+
+  Amara had seen. Later, her aunt asked whether she was disappointed not to have driven the cart herself. Amara thought about it honestly. She had wanted to win. But watching Kofi lean into that corner, exactly the way she had told him, had felt even better than winning.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the story, how did Kofi help to build the cart?"
+    choices:
+      - "He sorted screws and held the torch."
+      - "He sanded the wood with his aunt."
+      - "He drew the designs in a maths book."
+      - "He paid for the wheels with his savings."
+    answer: "A"
+    evidence: "He sorted screws into jars, held the torch when the light faded"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does the phrase 'though not always patiently' suggest about Amara?"
+    choices:
+      - "She did not know the answers to Kofi's questions."
+      - "She wanted her aunt to answer the questions instead."
+      - "She sometimes found Kofi's questions annoying."
+      - "She thought Kofi should stay out of the carport."
+    answer: "C"
+    evidence: "Amara answered most of them, though not always patiently."
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why did Amara let Kofi drive the cart in the race?"
+    choices:
+      - "She was too tall to fit in the driver's seat."
+      - "She remembered how he had missed out the year before."
+      - "Her aunt told her that it was Kofi's turn to drive."
+      - "She believed Kofi had a better chance of winning."
+    answer: "B"
+    evidence: "Then she remembered last year, when Kofi had been too small to enter"
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "The Nguyen twins' cart is described as 'sleek'. What does 'sleek' mean here?"
+    choices:
+      - "old and roughly put together"
+      - "heavy and slow to get moving"
+      - "painted in several bright colours"
+      - "smooth and stylish in shape"
+    answer: "D"
+    evidence: "a sleek red cart that the Nguyen twins had built from a kit"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best sums up the main idea of the story?"
+    choices:
+      - "Carts built from kits are faster than homemade carts."
+      - "Older children should always let younger ones go first."
+      - "Helping someone else succeed can be as good as winning."
+      - "Careful planning is the only way to win a race."
+    answer: "C"
+    evidence: "had felt even better than winning"

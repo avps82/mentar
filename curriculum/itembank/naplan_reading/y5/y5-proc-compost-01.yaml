@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y5-proc-compost-01"
+year: 5
+text_type: procedural
+title: "How to Start a Compost Bin"
+difficulty: "B"
+word_count: 230
+body: |
+  Composting turns kitchen scraps and garden waste into rich, dark material that feeds the soil in your garden. It also means less rubbish goes to landfill. Here is how to get started.
+
+  You will need: a compost bin with a lid, a spot on bare soil, a mix of green and brown materials, and a garden fork.
+
+  1. Place your bin on bare soil in a spot that gets some sun. Being on soil lets worms and other small creatures move in and help break down the waste.
+
+  2. Collect green materials, such as fruit and vegetable scraps, tea leaves and fresh grass clippings. Collect brown materials too, such as dry leaves, straw and torn-up newspaper.
+
+  3. Add your materials in layers, taking turns between green and brown. Mixing them helps everything break down evenly.
+
+  4. Keep the compost moist, like a damp sponge. If it is too dry, sprinkle it with water. If it is too wet and smelly, add more brown material.
+
+  5. Every week or two, turn the compost over with a garden fork. This lets in air, which the tiny living things that break down the waste need.
+
+  Tips: Do not add meat, dairy foods or oily food, because these can smell bad and attract pests. Your compost is ready when it is dark and crumbly and smells like earth. This usually takes a few months.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Which of these is a brown material?"
+    choices:
+      - "fresh grass clippings"
+      - "used tea leaves"
+      - "dry leaves"
+      - "vegetable scraps"
+    answer: "C"
+    evidence: "such as dry leaves, straw and torn-up newspaper"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "A family puts leftover chicken and cheese into their compost bin. What is most likely to happen?"
+    choices:
+      - "The compost will be ready much faster."
+      - "The bin may smell and attract pests."
+      - "The compost will become too dry."
+      - "The compost will turn green."
+    answer: "B"
+    evidence: "because these can smell bad and attract pests"
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "What is the main purpose of this text?"
+    choices:
+      - "to persuade people to stop making rubbish"
+      - "to tell a story about a family garden"
+      - "to compare different kinds of garden soil"
+      - "to explain how to make compost at home"
+    answer: "D"
+    evidence: "Here is how to get started."
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "Why are the steps in this text numbered?"
+    choices:
+      - "to show the order to do them in"
+      - "to show which step matters most"
+      - "to show how many days each step takes"
+      - "to show how many things you need"
+    answer: "A"
+    evidence: "1. Place your bin on bare soil"
+  - id: "q5"
+    skill: vocab
+    kind: mc
+    stem: "In step 4, the word 'moist' means:"
+    choices:
+      - "very warm"
+      - "slightly wet"
+      - "soaking wet"
+      - "dry and dusty"
+    answer: "B"
+    evidence: "Keep the compost moist, like a damp sponge."

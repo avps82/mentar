@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y7-pers-lunch-01"
+year: 7
+text_type: persuasive
+title: "Give Us Back Our Lunchtime"
+difficulty: "A"
+word_count: 349
+body: |
+  By Leila Haddad, Year 7 student representative
+
+  At our school, lunch lasts forty minutes. That sounds like plenty of time until you look at how it is actually spent. By the time students have packed away their books, queued at the canteen and found somewhere to sit, there are barely twenty minutes left. I believe our school should extend lunch to fifty minutes, and I am asking every reader to support this change.
+
+  First, a longer break would help us learn. Anyone who has sat through a double lesson after a rushed lunch knows how hard it is to concentrate with an empty stomach and a restless body. Teachers often tell us that we learn best when we are rested and ready. A proper break is how we get there.
+
+  Second, lunchtime is when many students are physically active. The basketball courts, the oval and the handball squares are full every day. Yet just as a game gets going, the bell rings. Regular exercise is good for our bodies and our minds, so why would we cut short the one part of the day when students choose to move?
+
+  Third, lunch is when friendships are made. Our Student Council surveyed every Year 7 class last term, and most students said lunchtime was the part of the day when they felt most connected to other people. For students who are new, shy or still finding their place, those minutes in the playground matter enormously.
+
+  Some people argue that a longer lunch would mean finishing school later. However, the ten extra minutes could be found by shortening morning roll call and announcements, which many students already find far too long. Surely a small adjustment like this is worth it.
+
+  We are not asking for a holiday. We are asking for time to eat, to move and to connect. Ask yourself this: when you look back on your school years, will you remember ten extra minutes of announcements, or the friends you made under the old fig tree? Support a longer lunch. Our minds, our bodies and our friendships depend on it.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Leila, how long is lunch at her school at the moment?"
+    choices:
+      - "fifty minutes"
+      - "forty minutes"
+      - "twenty minutes"
+      - "ten minutes"
+    answer: "B"
+    evidence: "At our school, lunch lasts forty minutes."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does Leila suggest about students who are new or shy?"
+    choices:
+      - "They may need more time at lunch to make friends."
+      - "They usually prefer to spend lunch in the library."
+      - "They are the students who want a shorter lunch."
+      - "They are often too busy studying to play sport."
+    answer: "A"
+    evidence: "For students who are new, shy or still finding their place, those minutes in the playground matter enormously."
+  - id: "q3"
+    skill: persuasive
+    kind: mc
+    stem: "In the paragraph about exercise, Leila asks why we would cut short the one part of the day when students choose to move. Which persuasive technique is this?"
+    choices:
+      - "a statistic from a survey"
+      - "a quotation from an expert"
+      - "a rhetorical question"
+      - "a personal story"
+    answer: "C"
+    evidence: "why would we cut short the one part of the day when students choose to move?"
+  - id: "q4"
+    skill: persuasive
+    kind: mc
+    stem: "How does Leila deal with the argument that a longer lunch would mean finishing school later?"
+    choices:
+      - "She agrees that it is a good reason to keep lunch the same."
+      - "She says that finishing later would be good for students."
+      - "She claims that most teachers want to finish school later."
+      - "She suggests a way to find the time without finishing later."
+    answer: "D"
+    evidence: "the ten extra minutes could be found by shortening morning roll call and announcements"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best sums up Leila's argument?"
+    choices:
+      - "A longer lunch would help students learn, move and connect."
+      - "The canteen needs more staff so that queues move faster."
+      - "Roll call and announcements should be removed altogether."
+      - "Sport should be moved from lunchtime into lesson time."
+    answer: "A"
+    evidence: "We are asking for time to eat, to move and to connect."

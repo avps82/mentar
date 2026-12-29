@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y5-pers-letter-01"
+year: 5
+text_type: persuasive
+title: "Letter to the Editor: Shade for Banksia Park"
+difficulty: "A"
+word_count: 270
+body: |
+  Dear Editor,
+
+  I am writing to ask the council to plant shade trees around the playground at Banksia Park.
+
+  My name is Zara Haddad and I am in Year 5 at Riverbend Primary. My friends and I love Banksia Park. It has the best flying fox in town and a climbing net that is taller than my dad. But from November to March, hardly anyone uses the playground in the middle of the day. The reason is simple: there is no shade.
+
+  Last summer, the metal slide got so hot that my little brother could not use it. Parents sit in their cars instead of on the benches, and children go home after only a few minutes. A playground that is too hot to play in is a playground wasted.
+
+  Trees would solve this problem. Shade helps to protect our skin from the sun, which in an Australian summer can burn skin in a short time. Trees also make the air around them feel cooler, give birds somewhere to nest and make the park more beautiful.
+
+  Some people say that trees take too long to grow. That is true, but if we plant them now, they will be shading the playground in a few years. If we wait, we will still be waiting in ten years.
+
+  I know that trees cost money. However, they last for many years, and everyone in our community can enjoy them for free. Surely that is money well spent.
+
+  Please, council, give Banksia Park the shade it deserves. Our families will thank you, and so will the birds.
+
+  Yours sincerely,
+  Zara Haddad, aged 10
+  Riverbend
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Zara, why does hardly anyone use the playground in the middle of the day in summer?"
+    choices:
+      - "The flying fox is broken."
+      - "There are no benches to sit on."
+      - "There is no shade there."
+      - "The climbing net is too tall."
+    answer: "C"
+    evidence: "The reason is simple: there is no shade."
+  - id: "q2"
+    skill: purpose
+    kind: mc
+    stem: "Why did Zara write this letter?"
+    choices:
+      - "to ask the council to plant shade trees"
+      - "to complain about her little brother"
+      - "to tell readers about a new flying fox"
+      - "to ask the council to build a new slide"
+    answer: "A"
+    evidence: "I am writing to ask the council to plant shade trees"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "What can the reader tell about the benches at Banksia Park?"
+    choices:
+      - "They are broken and unsafe."
+      - "They sit in the hot sun."
+      - "They are too far from the slide."
+      - "They have just been painted."
+    answer: "B"
+    evidence: "Parents sit in their cars instead of on the benches"
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "Zara writes, 'A playground that is too hot to play in is a playground wasted.' What is the effect of using the word 'playground' twice?"
+    choices:
+      - "It tells the reader the park's name."
+      - "It shows she knows very few words."
+      - "It makes the letter sound silly."
+      - "It makes her point strong and memorable."
+    answer: "D"
+    evidence: "A playground that is too hot to play in is a playground wasted."
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best states Zara's main argument?"
+    choices:
+      - "Banksia Park has the best flying fox in town."
+      - "Trees cost too much money for the council to buy."
+      - "Shade trees would let children play in summer."
+      - "Children should stay at home on hot days."
+    answer: "C"
+    evidence: "Trees would solve this problem."

@@ -1,0 +1,102 @@
+schema: naplan-reading/1
+id: "y7-poem-dusk-01"
+year: 7
+text_type: poetry
+title: "The Beach at Dusk"
+difficulty: "C"
+word_count: 182
+body: |
+  The sun lets go of the afternoon
+  the way a tired hand lets go of a rope,
+  slowly, then all at once,
+  and the sky catches fire behind the headland.
+
+  The gulls give up their arguments.
+  They fold themselves onto the sand
+  like grey paper boats
+  waiting for a tide that will not carry them.
+
+  Down by the rock pools
+  a boy in a faded blue cap
+  crouches over a crab
+  and does not hear his mother calling.
+
+  The waves keep their slow time,
+  breathing in, breathing out,
+  smoothing away every footprint
+  as if the day had never happened.
+
+  A dog races the last of the light,
+  barking at the foam,
+  then trots back, salty and pleased,
+  to the people folding up their chairs.
+
+  One by one, the houses on the hill
+  switch on their yellow windows.
+  The lifeguard flag comes down.
+  The kiosk shutter rattles shut.
+
+  And still the boy stays crouched,
+  his whole world the size of a rock pool,
+  until the first star blinks awake
+  and his mother's voice comes calling, calling,
+  closer now, and warm as a towel.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What is the boy in the poem looking at?"
+    choices:
+      - "the gulls resting on the sand"
+      - "the lifeguard flag coming down"
+      - "a dog barking at the foam"
+      - "a crab down by the rock pools"
+    answer: "D"
+    evidence: "crouches over a crab"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why does the boy not hear his mother calling?"
+    choices:
+      - "He is upset with his mother and is ignoring her."
+      - "He is completely caught up in what he is watching."
+      - "He is pretending to be fast asleep on the warm sand."
+      - "He is listening to the gulls arguing on the sand."
+    answer: "B"
+    evidence: "his whole world the size of a rock pool"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The poet compares the sun to 'a tired hand' letting go of a rope. What does this suggest about the sunset?"
+    choices:
+      - "It happens gradually at first and then quickly."
+      - "It is being dragged down into the ocean."
+      - "It has been hard work for the people at the beach."
+      - "It is over in a single moment without warning."
+    answer: "A"
+    evidence: "slowly, then all at once"
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "In the last line, the mother's voice is 'warm as a towel'. What does this simile suggest about her voice?"
+    choices:
+      - "It is loud and impatient."
+      - "It is muffled and hard to hear."
+      - "It is gentle and comforting."
+      - "It is tired and worried."
+    answer: "C"
+    evidence: "closer now, and warm as a towel"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "Which statement best describes how the poem is organised?"
+    choices:
+      - "It moves through scenes on the beach as night falls, then returns to the boy."
+      - "Each stanza describes what the boy does at a different time of the day."
+      - "The first half describes the morning and the second half describes the night."
+      - "Each stanza is spoken by a different person who is visiting the beach."
+    answer: "A"
+    evidence: "And still the boy stays crouched,"

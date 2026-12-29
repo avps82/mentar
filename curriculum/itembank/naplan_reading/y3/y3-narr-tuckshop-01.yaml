@@ -1,0 +1,60 @@
+schema: naplan-reading/1
+id: "y3-narr-tuckshop-01"
+year: 3
+text_type: narrative
+title: "The Tuckshop Helper"
+difficulty: "A"
+word_count: 188
+body: |
+  Every Friday, two Year 3 students helped Mrs Nguyen in the school tuckshop. This week it was Mateo's turn, and his tummy felt fluttery. He was worried about counting the change.
+
+  Mrs Nguyen gave him a green apron to wear and showed him the price list taped to the wall. "Take your time," she said. "Nobody minds waiting a moment."
+
+  When the bell rang for lunch, a long line formed at the window. Mateo handed out sausage rolls, fruit cups and cold bottles of water. A boy from Prep held out a handful of coins. Some slipped through his small fingers and rolled under the counter.
+
+  The little boy's lip began to wobble. Mateo crouched down, found every coin and counted them out loud, one by one. "You have just enough for a fruit cup," he said with a smile.
+
+  The boy beamed and hugged his fruit cup as he walked away.
+
+  At the end of lunch, Mrs Nguyen untied her apron. "You were patient and kind today," she said. "Would you like to help again next month?"
+
+  Mateo nodded. His tummy did not feel fluttery any more.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Mrs Nguyen give Mateo to wear?"
+    choices: ["a red apron", "a green school hat", "a tuckshop badge", "a green apron"]
+    answer: "D"
+    evidence: "Mrs Nguyen gave him a green apron to wear"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did the little boy's lip begin to wobble?"
+    choices: ["He did not like fruit cups.", "He was upset about dropping his coins.", "He was cold from holding the water bottle.", "He wanted a sausage roll instead."]
+    answer: "B"
+    evidence: "Some slipped through his small fingers and rolled under the counter."
+  - id: "q3"
+    skill: main_idea
+    kind: mc
+    stem: "What is this story mostly about?"
+    choices: ["a school tuckshop that sells sausage rolls", "a Prep boy who loses all of his money", "a nervous boy who does well at a new job", "a teacher who is looking for a helper"]
+    answer: "C"
+    evidence: "You were patient and kind today"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why did Mateo count the coins out loud?"
+    choices: ["so the boy could hear that he had enough", "so the long line at the window moved faster", "so Mrs Nguyen could add up the prices", "so he could practise his times tables"]
+    answer: "A"
+    evidence: "counted them out loud, one by one"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What does the last sentence of the story show the reader?"
+    choices: ["Mateo feels sick after lunch.", "Mateo wants to go home early.", "Mateo is hungry for a fruit cup.", "Mateo is no longer worried."]
+    answer: "D"
+    evidence: "His tummy did not feel fluttery any more."

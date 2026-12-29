@@ -1,0 +1,66 @@
+schema: naplan-reading/1
+id: "y3-poem-rain-01"
+year: 3
+text_type: poetry
+title: "Rain on the Tin Roof"
+difficulty: "C"
+word_count: 81
+body: |
+  At first it is a whisper,
+  a tap, tap, tap so small,
+  like tiny beetles marching
+  along the garden wall.
+
+  Then it turns to drumming,
+  a rattle and a roar,
+  as if the sky tipped buckets
+  of water by the door.
+
+  The gum trees drip and shiver,
+  the magpies fluff and hide,
+  but Nan and I sit snugly
+  with cocoa, warm inside.
+
+  At last the clouds grow sleepy,
+  the drumming fades away,
+  and sunshine paints a rainbow
+  across the washed-clean day.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Who is with the speaker during the storm?"
+    choices: ["Nan", "Mum", "Dad", "a friend"]
+    answer: "A"
+    evidence: "but Nan and I sit snugly"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "How does the speaker most likely feel while the rain is loud?"
+    choices: ["frightened and alone", "safe and cosy", "cold and wet", "bored and grumpy"]
+    answer: "B"
+    evidence: "with cocoa, warm inside."
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the poem, what does the word \"snugly\" mean?"
+    choices: ["in a quick, noisy way", "in a warm, cosy way", "in a sad, lonely way", "in a cold, damp way"]
+    answer: "B"
+    evidence: "sit snugly"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "How is the poem organised?"
+    choices: ["Each verse is about a different day.", "It lists animals from small to big.", "It moves from outside to inside a house.", "It follows the storm from start to end."]
+    answer: "D"
+    evidence: "At first it is a whisper,"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "What is the poem mostly about?"
+    choices: ["a girl who paints a rainbow", "magpies hiding in a gum tree", "a rain storm passing over a house", "a family fixing a leaky roof"]
+    answer: "C"
+    evidence: "the drumming fades away"

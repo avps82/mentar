@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y7-info-mangroves-01"
+year: 7
+text_type: information
+title: "Forests Between the Tides"
+difficulty: "A"
+word_count: 382
+body: |
+  Along many tropical and subtropical coastlines, where rivers meet the sea, grows a forest that spends part of every day standing in water. These are mangroves, a group of trees and shrubs that have adapted to life in salty, muddy places where few other plants could survive.
+
+  Australia has mangroves along much of its coastline, and they are most widespread across the warm north. Visitors often notice the smell of the mud first, and then the strange shapes of the roots.
+
+  Living between the tides is difficult. Each day, as the tide rises, salt water floods in around the trees. When it falls, it leaves behind thick, soft mud that contains very little oxygen. Mangroves have developed several ways of coping with these conditions. Some kinds can stop much of the salt from entering their roots, while others get rid of extra salt through their leaves. If you look closely at the leaves of some mangroves, you may even see tiny salt crystals on the surface.
+
+  The roots are perhaps the most remarkable adaptation. Some mangroves have arching stilt roots that prop the tree up in the soft mud, like the legs of a table. Others send up hundreds of pencil-like roots that poke out of the mud around the trunk. These roots help the tree take in air when the mud around it is waterlogged.
+
+  Mangroves are important for far more than their own survival. Their tangled roots slow down moving water, which allows mud and sand to settle and helps hold the shoreline together. This protects the coast from erosion and softens the force of waves during storms.
+
+  The roots also create a sheltered nursery for young animals. Many kinds of fish, prawns and crabs spend the early part of their lives among the mangroves, where the shallow water and maze of roots help hide them from larger predators. Birds come to feed on this rich supply of food, and some nest in the branches above.
+
+  For a long time, many people saw mangroves as useless swamps, and large areas were cleared for building and farming. Today, scientists and coastal communities better understand their value, and many mangrove areas in Australia are now protected. A muddy, smelly forest, it turns out, is one of the hardest-working places on the coast.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, how do some mangroves get rid of extra salt?"
+    choices:
+      - "by storing it deep inside their trunks"
+      - "by passing it out through their pencil-like roots"
+      - "by releasing it through their leaves"
+      - "by washing it away each time the tide falls"
+    answer: "C"
+    evidence: "others get rid of extra salt through their leaves"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why were large areas of mangroves cleared in the past?"
+    choices:
+      - "The mangroves were dying because of too much salt."
+      - "Scientists believed the roots were blocking the rivers."
+      - "The smell of the mud kept visitors away from the coast."
+      - "People did not understand how valuable mangroves were."
+    answer: "D"
+    evidence: "many people saw mangroves as useless swamps"
+  - id: "q3"
+    skill: main_idea
+    kind: mc
+    stem: "What is the main idea of the text?"
+    choices:
+      - "Mangroves are smelly places that are hard for visitors to explore."
+      - "Mangroves are well adapted to the coast and do important work there."
+      - "Mangroves grow mainly in the far north of Australia, near rivers."
+      - "Mangrove roots are the best places to find young fish and prawns."
+    answer: "B"
+    evidence: "Mangroves are important for far more than their own survival."
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "In the text, mangroves protect the coast from 'erosion'. What does 'erosion' mean?"
+    choices:
+      - "the gradual wearing away of land"
+      - "the sudden flooding of low land"
+      - "the building of houses near the sea"
+      - "the build-up of salt in the soil"
+    answer: "A"
+    evidence: "This protects the coast from erosion"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "How is the information in the text mainly organised?"
+    choices:
+      - "It compares mangroves with rainforests, one feature at a time."
+      - "It follows the life of one mangrove tree from seed to adult."
+      - "It lists the threats facing mangroves and then suggests some solutions."
+      - "It introduces mangroves, explains their adaptations, then their value."
+    answer: "D"
+    evidence: "The roots are perhaps the most remarkable adaptation."
