@@ -59,8 +59,9 @@ def gen_percentage_of_money(rng):
 
 def gen_best_buy(rng):
     unit = rng.choice([2, 3, 4, 5])
-    good_n = rng.choice([4, 5, 6])
-    bad_n = rng.choice([2, 3])
+    big_n, small_n = rng.choice([4, 5, 6]), rng.choice([2, 3])
+    # Either the big or the small pack is the better buy: "bigger is cheaper" must not work.
+    good_n, bad_n = (big_n, small_n) if rng.random() < 0.5 else (small_n, big_n)
     good = good_n * unit                          # exact unit price
     bad = bad_n * (unit + rng.choice([1, 2]))     # exact, and worse per bar
     # Which pack is the cheaper one is drawn too -- it used to be Pack A every single time.

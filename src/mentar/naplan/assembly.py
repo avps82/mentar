@@ -2,23 +2,21 @@
 authored passage bank.
 
 Difficulty is approximated by the YEAR LEVEL a numeracy skill comes from (nothing here is
-calibrated): easier testlets borrow from two years below, harder ones from two years above.
-Each testlet keeps a fixed spread across the strands.
+calibrated): easier testlets borrow from two years below; harder ones add this year's
+STRETCH_NODES (content not usually taught by the March test). Each testlet keeps a fixed
+spread across the strands, and no skill is asked more than twice in one testlet while
+another skill is still free.
 """
 
 from __future__ import annotations
 
+import collections
 import random
 from functools import cache
 
 import yaml
 
 from mentar.engine.au_items import AU_YEAR2_GENERATORS
-from mentar.engine.au_junior_maths_fill_items import (
-    gen_length_compare,
-    gen_position_words,
-    gen_time_oclock,
-)
 from mentar.engine.itemgen import ItemGenerator
 from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES, STRETCH_NODES
 from mentar.engine.naplan_reading import load_passages
@@ -41,6 +39,10 @@ _SHARES = (("number", 0.50), ("measurement", 0.20), ("space", 0.15), ("statistic
 # Nothing comes from above the year: NAPLAN's hard questions stay within the year tested.
 _LEVEL_MIX = {"C": (0.7, 0.3, 0.0), "B": (0.4, 0.6, 0.0), "A": (0.0, 1.0, 0.0), "A0": (0.0, 1.0, 0.0),
               "E": (0.0, 0.85, 0.15), "D": (0.0, 0.65, 0.35), "F": (0.0, 0.4, 0.6)}
+# Year 2 skills that are not Number (Year 3's easier testlets borrow these)
+_Y2_STRAND = {"au2_length_compare": "Measurement", "au2_time_oclock": "Measurement",
+              "au2_position_words": "Space"}
+_MAX_PER_SKILL = 2
 # reading passage difficulty preferred for each testlet code, best first
 _PASSAGE_PREF = {"C": "CBAEDF", "B": "BCAEDF", "A": "ABECDF", "E": "EADBFC", "D": "DEFABC", "F": "FDEABC"}
 
@@ -55,12 +57,8 @@ def numeracy_skills(year: int) -> tuple[tuple[str, str, str], ...]:
 
 def _pool(year: int) -> list[tuple[str, str, str, object]]:
     """(node, label, strand, generator) for a source year; empty if there is none."""
-    if year == 1:  # Year 3's easier testlets borrow Year 2 skills
-        return [(n, "Number skills", "Number", fn) for n, fn in AU_YEAR2_GENERATORS.items()] + [
-            ("nap3n_time_oclock", "Reading o'clock time", "Measurement", gen_time_oclock),
-            ("nap3n_length_compare", "Comparing lengths", "Measurement", gen_length_compare),
-            ("au2_position_words", "Position words", "Space", gen_position_words),
-        ]
+    if year == 1:  # Year 3's easier testlets borrow Year 2 skills, each under its own strand
+        return [(n, "Year 2 skills", _Y2_STRAND.get(n, "Number"), fn) for n, fn in AU_YEAR2_GENERATORS.items()]
     if year not in C.YEARS:
         return []
     gens = NAPLAN_ITEM_SOURCES[f"naplan_y{year}_numeracy"]
@@ -110,27 +108,33 @@ def numeracy_testlet(year: int, code: str, size: int, rng: random.Random, seen: 
     rng.shuffle(groups)
 
     out: list[ExamItem] = []
-    used_nodes: set[str] = set()
+    uses: collections.Counter[str] = collections.Counter()
     for i, (level, group) in enumerate(zip(slots, groups, strict=True)):
         # this level and strand, else (for a stretch slot) any stretch skill, else this
-        # year's strand, else anything at this year
-        for rows in ([r for r in levels[level] if _STRAND_GROUP[r[2]] == group],
-                     levels["stretch"] if level == "stretch" else [],
-                     [r for r in levels["own"] if _STRAND_GROUP[r[2]] == group],
-                     levels["own"]):
-            if rows:
+        # year's strand, else anything at this year. A list whose skills have all been asked
+        # _MAX_PER_SKILL times is passed over: Year 9's one Number-strand stretch skill once
+        # took 7 of a hard set's 16 questions.
+        candidates = ([r for r in levels[level] if _STRAND_GROUP[r[2]] == group],
+                      levels["stretch"] if level == "stretch" else [],
+                      [r for r in levels["own"] if _STRAND_GROUP[r[2]] == group],
+                      levels["own"])
+        for c in candidates:
+            if rows := [r for r in c if uses[r[0]] < _MAX_PER_SKILL]:
                 break
-        fresh = [r for r in rows if r[0] not in used_nodes] or rows
+        else:  # every skill is at the limit: repeat one
+            rows = next(c for c in candidates if c)
+        fresh = [r for r in rows if not uses[r[0]]] or rows
         node, label, strand, fn = rng.choice(fresh)
         item = _draw(node, label, strand, fn, rng, seen, f"{prefix}-{i}")
         if item is None:  # that skill has run out of new questions: any other one
-            for node, label, strand, fn in rng.sample(levels["own"], len(levels["own"])):
+            spare = rng.sample(levels["own"], len(levels["own"]))
+            for node, label, strand, fn in sorted(spare, key=lambda r: uses[r[0]]):
                 item = _draw(node, label, strand, fn, rng, seen, f"{prefix}-{i}")
                 if item:
                     break
         if item is None:
             raise RuntimeError(f"cannot build a Year {year} numeracy testlet {code}: out of new questions")
-        used_nodes.add(item.node)
+        uses[item.node] += 1
         out.append(item)
     return out
 

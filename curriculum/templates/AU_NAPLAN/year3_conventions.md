@@ -69,7 +69,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which is the correct way to punctuate these words?\n\n“how many apples are in the bowl” A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl?. Answer with the letter."
+      - "Which is the correct way to punctuate these words?\n\n“how many apples are in the bowl” A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl? Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -81,7 +81,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is MISSING its speech marks? A) “Wait for me,” called Ben.  B) Ben ran to catch the bus.  C) Mia said, “It's my turn now.”  D) Mia said, it's my turn now.. Answer with the letter."
+      - "Which of these is MISSING its speech marks? A) “Wait for me,” called Ben.  B) Ben ran to catch the bus.  C) Mia said, “It's my turn now.”  D) Mia said, it's my turn now. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -105,7 +105,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is in the past tense? A) Grandpa writes a letter.  B) Grandpa will write a letter.  C) Ella played soccer on Fridays.  D) My uncle will run to school.. Answer with the letter."
+      - "Which sentence is in the past tense? A) Grandpa writes a letter.  B) Grandpa will write a letter.  C) Ella played soccer on Fridays.  D) My uncle will run to school. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

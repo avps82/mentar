@@ -80,7 +80,10 @@ def compose_mc_problem(stem: str, choices: tuple[str, ...] | list[str]) -> str:
     by every mc generator via ItemGenerator._make, so CLI/transcript output
     (which has no radio buttons) still gets the full readable question."""
     opts = "  ".join(f"{ltr}) {opt}" for ltr, opt in zip(_LETTERS, choices, strict=True))
-    return f"{stem} {opts}. Answer with the letter."
+    # An option that is a whole sentence already ends in its own mark ("It rained." gave
+    # "It rained.. Answer with the letter.").
+    end = "" if str(choices[-1]).rstrip().rstrip("”’\"')").endswith((".", "?", "!")) else "."
+    return f"{stem} {opts}{end} Answer with the letter."
 
 
 def mc_which_is(

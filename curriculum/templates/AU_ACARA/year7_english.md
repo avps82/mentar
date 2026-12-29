@@ -81,7 +81,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) Fresh apple's for sale.  C) Both teams' rooms were locked.  D) I think it's raining.. Answer with the letter."
+      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) We picked three apple's.  C) Both teams' rooms were locked.  D) I think it's raining. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

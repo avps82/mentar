@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a compound sentence (two main clauses joined by and/but/so)? A) The train left early.  B) Although the train left early, we caught it.  C) The lights went out.  D) She writes poetry and she paints.. Answer with the letter."
+      - "Which of these is a compound sentence (two main clauses joined by and/but/so)? A) The train left early.  B) Although the train left early, we caught it.  C) The lights went out.  D) She writes poetry and she paints. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -129,7 +129,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) Fresh apple's for sale.  C) Both teams' rooms were locked.  D) I think it's raining.. Answer with the letter."
+      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) We picked three apple's.  C) Both teams' rooms were locked.  D) I think it's raining. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -153,7 +153,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is punctuated correctly? A) I wanted to go however; the tickets had sold out.  B) I wanted to go; however the, tickets had sold out.  C) I wanted to go, however the tickets had sold out.  D) I wanted to go; however, the tickets had sold out.. Answer with the letter."
+      - "Which sentence is punctuated correctly?\n\n“I wanted to go however the tickets had sold out” A) I wanted to go however; the tickets had sold out.  B) I wanted to go; however the, tickets had sold out.  C) I wanted to go, however the tickets had sold out.  D) I wanted to go; however, the tickets had sold out. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

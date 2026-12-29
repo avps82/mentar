@@ -23,6 +23,7 @@ with the generators that use it: nothing extra to bundle or keep in step.
 from __future__ import annotations
 
 import random
+import re
 import weakref
 from functools import reduce
 from math import gcd
@@ -255,11 +256,15 @@ def gen_area_rectangle(rng: random.Random):
 
 
 def _choice(stem: str, table: list[tuple[str, tuple[str, str, str]]]) -> GenFn:
-    """One right and three wrong sentences or words, authored row by row."""
+    """One right and three wrong punctuations of the same words, authored row by row.
+
+    The stem quotes the bare words, so each row is its own question: the no-repeat window
+    keys an mc4 item on its stem, and one fixed stem made every row look the same."""
     def gen(rng: random.Random):
         right, wrong = rng.choice(table)
         options, idx = _place(rng, right, list(wrong))
-        return _mc(stem, options, idx)
+        bare = " ".join(re.sub(r"[,;:()—.]", " ", right).split())
+        return _mc(f"{stem}\n\n“{bare}”", options, idx)
     return gen
 
 
@@ -273,16 +278,20 @@ def _fill(rows: list[tuple[str, str, tuple[str, str, str]]], lead: str) -> GenFn
 
 
 # Year 3: comparing words, asked without the terms "comparative" or "superlative".
-gen_comparing_words = _fill([
-    ("Sam is the _____ child in the class.", "tallest", ("taller", "tall", "more tall")),
+# A superlative row needs "of all" or "ever": "Sam is the tall child in the class" is good
+# English, so "tall" would fit too. Two-syllable words get double forms as the "more/most"
+# option, since "most funny" and "more heavy" are heard and printed.
+_COMPARING = [
+    ("Of all the children in the class, Sam is the _____.", "tallest", ("taller", "tall", "more tall")),
     ("A horse is _____ than a dog.", "bigger", ("biggest", "big", "more big")),
     ("Today is _____ than yesterday.", "colder", ("coldest", "cold", "more cold")),
-    ("That was the _____ joke I have ever heard.", "funniest", ("funnier", "funny", "most funny")),
-    ("My bag is _____ than yours.", "heavier", ("heaviest", "heavy", "more heavy")),
-    ("The cheetah is the _____ animal on land.", "fastest", ("faster", "fast", "more fast")),
+    ("That was the _____ joke I have ever heard.", "funniest", ("funnier", "funny", "most funniest")),
+    ("My bag is _____ than yours.", "heavier", ("heaviest", "heavy", "more heavier")),
+    ("Of all the animals on land, the cheetah is the _____.", "fastest", ("faster", "fast", "more fast")),
     ("This path is _____ than that one.", "longer", ("longest", "long", "more long")),
-    ("January was the _____ month of the trip.", "hottest", ("hotter", "hot", "most hot")),
-], "Choose the word that fits the gap.")
+    ("Of all the months on the trip, January was the _____.", "hottest", ("hotter", "hot", "most hot")),
+]
+gen_comparing_words = _fill(_COMPARING, "Choose the word that fits the gap.")
 
 gen_punct_marks_y7 = _choice("Which sentence is punctuated correctly?", [
     ("We packed three things: a hat, a towel and some water.",
@@ -348,19 +357,19 @@ gen_punct_marks_y9 = _choice("Which sentence is punctuated correctly?", [
 _SPELL = {
     3: {
         "because": ("becuase", "becouse", "becase"), "friend": ("freind", "frend", "frind"),
-        "said": ("siad", "sed", "sayed"), "again": ("agen", "agian", "agane"),
+        "said": ("siad", "saied", "sayed"), "again": ("aggain", "agian", "agane"),
         "different": ("diffrent", "diferent", "differant"),
         "beautiful": ("beutiful", "beautifull", "butiful"),
-        "believe": ("beleive", "belive", "beleve"), "bought": ("bougt", "bawt", "boght"),
-        "caught": ("cought", "caugt", "cawt"), "choose": ("chooze", "choos", "chuse"),
+        "believe": ("beleive", "beleev", "beleve"), "bought": ("bougt", "bawt", "boght"),
+        "caught": ("cought", "caugt", "cawt"), "choose": ("chooze", "choos", "chewse"),
         "enough": ("enouf", "enogh", "inough"), "every": ("evry", "evary", "evrey"),
-        "heard": ("heared", "hurd", "hearrd"), "island": ("iland", "islan", "ieland"),
+        "heard": ("heared", "herad", "hearrd"), "island": ("iland", "islan", "ieland"),
         "knew": ("kneu", "knw", "knue"), "learn": ("lern", "learne", "laern"),
         "minute": ("minit", "minnute", "minuite"),
         "neighbour": ("nieghbour", "naybour", "neigbour"),
         "often": ("offen", "ofen", "oftan"), "people": ("peeple", "peopel", "pepole"),
         "quiet": ("quiat", "quiett", "qiuet"), "straight": ("stright", "straigt", "straite"),
-        "through": ("throo", "throgh", "thorugh"), "thought": ("thort", "thougt", "thaught"),
+        "through": ("throo", "throgh", "thorugh"), "thought": ("thougth", "thougt", "thaught"),
         "tomorrow": ("tommorow", "tomorow", "tomorrw"), "usually": ("usualy", "usally", "usualley"),
         "whole": ("whol", "wholl", "whoel"), "year": ("yeer", "yeare", "yaer"),
         "young": ("yung", "youg", "yonng"), "write": ("writte", "wrte", "wirte"),
@@ -397,12 +406,12 @@ _SPELL = {
         "appearance": ("appearence", "apearance", "appearanse"), "awkward": ("akward", "awkword", "aukward"),
         "conscience": ("conscence", "consience", "concience"), "conscious": ("concious", "consious", "conscius"),
         "curiosity": ("curiousity", "curiosty", "curosity"),
-        "desperate": ("desparate", "desperet", "despirate"), "develop": ("develope", "devellop", "devolop"),
+        "desperate": ("desparate", "desperet", "despirate"), "develop": ("divelop", "devellop", "devolop"),
         "dilemma": ("dilema", "dillemma", "dilemna"), "discipline": ("disipline", "disciplin", "discepline"),
         "exaggerate": ("exagerate", "exaggarate", "exagggerate"),
         "existence": ("existance", "existense", "exsistence"),
         "fascinate": ("facinate", "fascinat", "fasinate"), "foreign": ("foriegn", "foreing", "forein"),
-        "guarantee": ("garantee", "guarentee", "guarante"), "harass": ("harrass", "haras", "harras"),
+        "guarantee": ("garantee", "guarentee", "guarante"), "harass": ("harrass", "herass", "harras"),
         "height": ("hieght", "heigth", "heigt"), "humorous": ("humourous", "humerous", "humorus"),
         "immediately": ("immediatly", "imediately", "immedietly"),
         "independent": ("independant", "indepedent", "independint"),
@@ -426,7 +435,7 @@ _SPELL = {
         "correspondence": ("correspondance", "corespondence", "correspondense"),
         "criticism": ("critisism", "critcism", "critisicm"), "eligible": ("eligable", "elegible", "eligeble"),
         "entrepreneur": ("entrepeneur", "enterpreneur", "entreprenuer"),
-        "fluorescent": ("florescent", "flourescent", "fluoresent"),
+        "fluorescent": ("fluorescant", "flourescent", "fluoresent"),
         "hierarchy": ("heirarchy", "hierachy", "hiearchy"), "hypocrisy": ("hypocricy", "hipocrisy", "hypocracy"),
         "jeopardy": ("jeapordy", "jeopardey", "jepardy"), "labyrinth": ("labrynth", "labirinth", "labyrinthe"),
         "liaison": ("liason", "liaision", "laison"),
@@ -571,41 +580,41 @@ _PROOF = {y: {**_PROOF_FIRST[y], **_PROOF_REST[y]} for y in _PROOF_FIRST}
 _SPELL_EASY = {
     3: {
         "went": ("wint", "whent", "wentt"),
-        "night": ("nite", "nigth", "niht"),
+        "night": ("nihgt", "nigth", "niht"),
         "train": ("trane", "trayn", "trian"),
         "happy": ("hapy", "happey", "hapey"),
         "green": ("grene", "gren", "greun"),
-        "school": ("skool", "schol", "scool"),
+        "school": ("schoool", "schol", "scool"),
         "three": ("thre", "threa", "tharee"),
         "house": ("houce", "howse", "huose"),
-        "mother": ("muther", "mothor", "mothar"),
+        "mother": ("mothre", "mothor", "mothar"),
         "little": ("littel", "litle", "lital"),
-        "where": ("whear", "wher", "whare"),
+        "where": ("whear", "wher", "wehre"),
         "water": ("warter", "watta", "watar"),
         "family": ("famly", "familey", "famaly"),
         "rain": ("rane", "rayn", "rian"),
         "jump": ("jumpt", "jomp", "jummp"),
     },
     5: {
-        "stopped": ("stoped", "stopt", "stoppd"),
-        "hoping": ("hopeing", "hoppin", "hopin"),
+        "stopped": ("stopd", "stoppt", "stoppd"),
+        "hoping": ("hopeing", "hopeng", "hopin"),
         "carried": ("carryed", "carred", "carrid"),
-        "answer": ("anser", "answar", "ansewr"),
+        "answer": ("anwser", "answar", "ansewr"),
         "weather": ("weathr", "weathar", "waether"),
         "station": ("staton", "stashun", "stasion"),
         "circle": ("circel", "sircle", "cirkle"),
         "remember": ("remeber", "rememmber", "remembor"),
-        "country": ("countrey", "contry", "cuntry"),
+        "country": ("countery", "contry", "coutnry"),
         "decide": ("descide", "deside", "decied"),
         "early": ("erly", "earley", "eerly"),
         "finally": ("finaly", "finelly", "finnally"),
         "suddenly": ("sudenly", "suddenley", "suddnly"),
         "journey": ("journy", "jurney", "jorney"),
-        "thought": ("thort", "thougt", "thaught"),
+        "thought": ("thougth", "thougt", "thaught"),
     },
     7: {
         "actually": ("actualy", "acturally", "actully"),
-        "although": ("allthough", "althogh", "altho"),
+        "although": ("allthough", "althogh", "althouh"),
         "decision": ("desision", "decison", "decission"),
         "excellent": ("excelent", "exellent", "excellant"),
         "favourite": ("favourit", "favrite", "faverite"),
@@ -624,7 +633,7 @@ _SPELL_EASY = {
         "frequently": ("frequentley", "frequenly", "freqently"),
         "package": ("packege", "pacage", "packadge"),
         "dividing": ("deviding", "divideing", "dividding"),
-        "mystery": ("mistery", "mysterey", "mystry"),
+        "mystery": ("mystary", "mysterey", "mystry"),
         "achieve": ("acheive", "achive", "acheeve"),
         "recommend": ("reccommend", "recomend", "reccomend"),
         "occasion": ("occassion", "ocasion", "occation"),
@@ -640,7 +649,7 @@ _SPELL_EASY = {
 }
 _PROOF_EASY = {
     3: {
-        "went": "It {w} home after school.",
+        "went": "We {w} home after school.",
         "night": "The stars came out at {w}.",
         "train": "We caught the {w} to the city.",
         "happy": "The puppy looked very {w}.",
@@ -1082,7 +1091,11 @@ STRETCH_NODES: frozenset[str] = frozenset({
     "nap5n_add_sub_decimals", "nap5n_division_remainder", "nap5n_percent", "nap5n_unit_convert",
     "nap5n_24h_time",
     "nap7n_mult_decimals", "nap7n_ratio", "nap7n_area_triangle", "nap7n_volume", "nap7n_median",
-    "nap9n_index_laws", "nap9n_scatter", "nap9n_pythagoras", "nap9n_two_stage",
+    # Pythagoras (AC9M8M06) is Year 8 content, so at level by the check; it is here so Year 9's
+    # harder sets have a third skill until harder Year 9 variants exist. Scatterplots are Year 10
+    # content (AC9M10ST02). Two-stage chance (Year 8) is NOT here: it is Year 9's only
+    # probability skill, and probability is 5-10% of the test.
+    "nap9n_index_laws", "nap9n_scatter", "nap9n_pythagoras",
 })
 
 NAPLAN_ITEM_SOURCES: dict[str, dict[str, GenFn]] = {

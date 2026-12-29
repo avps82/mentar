@@ -412,3 +412,78 @@ def test_negative_multiplication_always_has_a_negative_and_fractions_never_land_
         assert "-" in it.problem or "−" in it.problem, it.problem
     for it in _draw("naplan_y7_numeracy", "nap7n_fractions", 300):
         assert not it.answer.endswith("/1"), it.problem
+
+
+# ── review fixes (2026-12-30) ────────────────────────────────────────────────────────
+
+# Listed "misspellings" that a dictionary accepts as a word or a variant spelling: nite and
+# altho (informal), agen (dialect), whare (Maori, in NZ and Australian dictionaries), stoped
+# (past tense of the mining verb stope), stopt (archaic), florescent (flowering), haras (a stud
+# farm), anser (the goose genus), belive/chuse/develope/countrey/mistery (archaic forms),
+# hurd (hurds, flax fibre), sed/skool/thort/muther (eye dialect), hoppin (hopping, dropped g).
+_ALSO_REAL = {"nite", "altho", "agen", "whare", "stoped", "stopt", "florescent", "haras", "anser",
+              "belive", "chuse", "develope", "countrey", "mistery", "hurd", "sed", "skool", "thort",
+              "muther", "hoppin"}
+_RUDE = ("cunt", "fuck", "shit", "piss", "cock", "dick", "slut", "wank", "twat", "arse")
+
+
+def test_no_misspelling_is_a_dictionary_word_or_rude():
+    for year, bank in ni._SPELL.items():
+        for word, wrong in bank.items():
+            assert not set(wrong) & _ALSO_REAL, f"Year {year} {word}: {set(wrong) & _ALSO_REAL}"
+            for w in wrong:
+                assert not any(r in w for r in _RUDE), f"Year {year} {word}: {w}"
+
+
+def test_an_apostrophe_error_cannot_also_be_read_as_a_contraction():
+    """"Fresh apple's for sale." reads as "Fresh apple is for sale", a contraction: two right
+    answers when the question asks for one. A plural error must sit after a counting word."""
+    errors = set()
+    for it in _draw("naplan_y7_conventions", "nap7c_apostrophes", 400):
+        if "ERROR" in it.stem:
+            errors.add(it.choices["ABCD".index(it.answer)])
+    assert errors
+    for e in errors:
+        for m in re.finditer(r"(\w+)'s\b", e):
+            before = e[: m.start()].split()
+            assert before and before[-1].lower() in {"two", "three", "four", "five", "some", "many"}, e
+
+
+def test_comparing_words_have_one_fitting_word():
+    for sentence, right, wrong in ni._COMPARING:
+        if right.endswith("est"):  # "Sam is the tall child" is good English: force the superlative
+            assert "of all" in sentence.lower() or " ever " in sentence, sentence
+        for w in wrong:  # "most funny" and "more heavy" are heard and printed: not safely wrong
+            if w.startswith(("more ", "most ")):
+                adj = w.split()[1]
+                assert adj.endswith(("er", "est")) or adj in {"tall", "big", "cold", "fast", "long", "hot"}, w
+
+
+@pytest.mark.parametrize("nid,src", [("nap7c_punctuation_marks", "naplan_y7_conventions"),
+                                     ("nap9c_punctuation_marks", "naplan_y9_conventions")])
+def test_each_punctuation_row_is_its_own_question(nid, src):
+    """The no-repeat window keys an mc4 item on its stem: one fixed stem made every row look
+    like the same question, so the window could never stop a repeat."""
+    stems = {it.stem for it in _draw(src, nid, 300)}
+    assert len(stems) == 6, stems
+
+
+def test_the_bigger_pack_is_not_always_the_better_buy():
+    bigger_wins = collections.Counter()
+    for it in _draw("naplan_y7_numeracy", "nap7n_best_buy", 300):
+        (an, _), (bn, _) = [(int(n), int(c)) for n, c in re.findall(r"(\d+) bars for \$(\d+)", it.problem)]
+        bigger_wins[(an > bn) == (it.answer == "A")] += 1
+    assert bigger_wins[True] > 60 and bigger_wins[False] > 60, bigger_wins
+
+
+def test_an_option_ending_in_a_full_stop_gets_no_second_one():
+    from mentar.engine.itemgen import compose_mc_problem
+    assert compose_mc_problem("Q?", ["a", "b", "c", "It rained."]).endswith("D) It rained. Answer with the letter.")
+    assert compose_mc_problem("Q?", ["a", "b", "c", "Did it?"]).endswith("D) Did it? Answer with the letter.")
+    assert compose_mc_problem("Q?", ["a", "b", "c", "“Go.”"]).endswith("D) “Go.” Answer with the letter.")
+    assert compose_mc_problem("Q?", ["a", "b", "c", "4"]).endswith("D) 4. Answer with the letter.")
+
+
+def test_one_red_marble_is_singular():
+    for it in _draw("naplan_y7_numeracy", "nap7n_probability", 200):
+        assert "1 of them are" not in it.problem, it.problem

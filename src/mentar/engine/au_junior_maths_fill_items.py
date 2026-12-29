@@ -291,7 +291,7 @@ def gen_quadrant(rng):
 def gen_probability_decimal(rng):
     red, total, ans = rng.choice([(1, 2, "0.5"), (1, 4, "0.25"), (3, 4, "0.75"),
                                   (1, 10, "0.1"), (3, 10, "0.3"), (7, 10, "0.7")])
-    p = (f"A bag holds {total} marbles and {red} of them are red. "
+    p = (f"A bag holds {total} marbles and {red} of them {'is' if red == 1 else 'are'} red. "
          "What is the probability of picking a red marble? Give a decimal.")
     card = _card("PROBABILITY AS A DECIMAL", p, ans,
                  "  Probability = red marbles ÷ total marbles",

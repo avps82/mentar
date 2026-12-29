@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) Fresh apple's for sale.  C) Both teams' rooms were locked.  D) I think it's raining.. Answer with the letter."
+      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) We picked three apple's.  C) Both teams' rooms were locked.  D) I think it's raining. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -69,7 +69,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside.. Answer with the letter."
+      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -81,7 +81,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is punctuated correctly? A) My brother who is nine, can juggle.  B) My brother who, is nine, can juggle.  C) My brother, who is nine can juggle.  D) My brother, who is nine, can juggle.. Answer with the letter."
+      - "Which sentence is punctuated correctly?\n\n“My brother who is nine can juggle” A) My brother who is nine, can juggle.  B) My brother who, is nine, can juggle.  C) My brother, who is nine can juggle.  D) My brother, who is nine, can juggle. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is correct? A) Both of the answers was correct.  B) The students in the library was very quiet.  C) The box of pencils are on the desk.  D) The boxes of pencils are on the desk.. Answer with the letter."
+      - "Which sentence is correct? A) Both of the answers was correct.  B) The students in the library was very quiet.  C) The box of pencils are on the desk.  D) The boxes of pencils are on the desk. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
