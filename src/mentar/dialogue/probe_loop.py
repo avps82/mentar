@@ -107,11 +107,12 @@ def _do_probe_score(ctrl) -> tuple[str, bool]:
         llm_output=ctx.probe_answer or "",
         ground_truth=ground_truth,
     )
-    if outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
+    reask = ctrl._wrong_form(answer_type, outcome)
+    if reask or outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
         # E2.4: same re-ask treatment as _do_score/_do_help_recheck_score — an
         # unreadable probe answer must not count as a failed probe (it would
         # feed the false-confidence classifier a phantom miss).
-        nudge, cap_hit = ctrl._handle_unreadable(answer_type)
+        nudge, cap_hit = ctrl._handle_unreadable(answer_type, reask)
         if cap_hit:
             ctx.state = FSMState.HELP_MODALITY_SELECT
             return ("", True)

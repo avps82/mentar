@@ -339,12 +339,13 @@ def _do_help_recheck_score(ctrl) -> tuple[str, bool]:
         llm_output=ctx.help_answer or "",
         ground_truth=ground_truth,
     )
-    if outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
+    reask = ctrl._wrong_form(answer_type, outcome)
+    if reask or outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
         # E2.4: an unreadable re-check answer must get the same "couldn't read
         # that" re-ask the first ask gets — previously it scored flatly WRONG
         # against mastery/retry-count (the only scoring site with that branch
         # was _do_score; recheck and probe silently lacked it).
-        nudge, cap_hit = ctrl._handle_unreadable(answer_type)
+        nudge, cap_hit = ctrl._handle_unreadable(answer_type, reask)
         if cap_hit:
             ctx.state = FSMState.HELP_MODALITY_SELECT
             return ("", True)

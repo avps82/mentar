@@ -239,6 +239,10 @@ def alert_while_frozen(text: str) -> tuple[str, str, str] | None:
     return None
 
 
+# "... but with denominator 18." The answer has to have that bottom number.
+_ASKED_DENOMINATOR = re.compile(r"\bwith (?:a |the )?denominator (?:of )?(\d+)", re.IGNORECASE)
+
+
 def _is_stop(text: str) -> bool:
     return text.strip().lower() in STOP_WORDS
 
@@ -1345,7 +1349,22 @@ class SessionController:
         ctx.state = FSMState.SCORE
         return ("", True)
 
-    def _handle_unreadable(self, answer_type: str) -> tuple[str, bool]:
+    def _wrong_form(self, answer_type: str, outcome) -> str | None:
+        """A re-ask when the question names the bottom number and a correct amount
+        came with another one, such as the question's own fraction typed back.
+        The checker is right that they are equal; it just was not what was asked."""
+        item = self._ctx.current_item
+        if item is None or answer_type != "fraction" or outcome.result is not CheckResult.PASS:
+            return None
+        asked = _ASKED_DENOMINATOR.search(item.problem)
+        if not asked:
+            return None
+        given = re.search(r"/\s*(\d+)\s*$", outcome.extracted or "")
+        if given and int(given[1]) == int(asked[1]):
+            return None
+        return f"That's the same amount! The question asks for {asked[1]} as the bottom number."
+
+    def _handle_unreadable(self, answer_type: str, nudge: str | None = None) -> tuple[str, bool]:
         """A9/E2.4 shared: one unreadable (SAFE_REJECT/EXTRACT_FAIL) answer on the
         live question. Increments the per-question streak; at UNREADABLE_STREAK_CAP
         primes a fresh Help chain (NOT child-initiated — help_by_node deliberately
@@ -1362,6 +1381,8 @@ class SessionController:
             ctx.help_n = 1
             ctx.help_modalities_used = []
             return ("", True)
+        if nudge:
+            return (nudge, False)
         if answer_type == "mc4":
             return ("I didn't catch a letter there — please answer with A, B, C or D.", False)
         return ("Hmm, I couldn't read a number there — give it another go.", False)
@@ -1376,12 +1397,13 @@ class SessionController:
             llm_output=ctx.current_answer or "",
             ground_truth=ground_truth,
         )
-        if outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
+        reask = self._wrong_form(answer_type, outcome)
+        if reask or outcome.result in (CheckResult.SAFE_REJECT, CheckResult.EXTRACT_FAIL):
             # Couldn't read a checkable answer (blank / gibberish / malformed). Don't
             # penalise or log — re-ask the SAME question with answer-type-aware guidance.
             # (The question itself stays live via TurnResult.question / question_display;
             # no need to re-embed it in the nudge prose.)
-            nudge, cap_hit = self._handle_unreadable(answer_type)
+            nudge, cap_hit = self._handle_unreadable(answer_type, reask)
             if cap_hit:
                 ctx.state = FSMState.HELP_MODALITY_SELECT
                 return ("", True)
