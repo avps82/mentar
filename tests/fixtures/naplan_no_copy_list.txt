@@ -1,0 +1,7 @@
+# Question texts that must NEVER appear in NAPLAN practice items, one per line.
+# Purpose: ACARA owns the real NAPLAN questions (docs/CONTENT_LICENSES.md). If a reviewer
+# ever finds a generated item that matches a real test question, add its stem here so the
+# copy cannot come back. Lines starting with # and blank lines are ignored. Matching is
+# case-insensitive substring. The list starts empty on purpose: it is a tripwire, and
+# nobody should paste real NAPLAN text into the repo to seed it -- add only the MATCHING
+# fragment (a few words) when a copy is found.

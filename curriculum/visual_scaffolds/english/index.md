@@ -32,10 +32,12 @@ Visual scaffold hints for English topics including vocabulary, grammar, and writ
 * [rhetorical_devices](rhetorical_devices.md) — Visual scaffold hints for naming the persuasive device in a short example
 * [rhyming_words](rhyming_words.md) — Visual scaffold hints for words that share an ending sound
 * [sentence_types](sentence_types.md) — Visual scaffold hints for classifying sentence structure by its clauses
+* [subject_verb_agreement](subject_verb_agreement.md) — Visual scaffold hints for matching a verb to a singular or plural subject (NAPLAN practice)
 * [suffixes](suffixes.md) — Visual scaffold hints for the meaning a suffix adds to the end of a word
 * [synonyms_antonyms](synonyms_antonyms.md) — Visual scaffold hints for same-meaning and opposite-meaning words
 * [syntax_for_effect](syntax_for_effect.md) — Visual scaffold hints for deliberate short and long sentence choices
 * [tone](tone.md) — Visual scaffold hints for identifying tone from word choice
+* [verb_tense](verb_tense.md) — Visual scaffold hints for telling when an action happens from the verb (NAPLAN practice)
 * [vocabulary](vocabulary.md) — Visual scaffold hints for word-study questions using the Frayer model (definition, characteristics, examples, non-examples)
 * [word_forms](word_forms.md) — Visual scaffold hints for word formation including plurals, compound words, and rhyming pairs
 * [senior_workplace_texts](senior_workplace_texts.md) — Visual scaffold for recognising workplace text types and their features

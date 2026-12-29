@@ -2,7 +2,7 @@
 {% block title %}Mentar — Choose your child's year{% endblock %}
 {% block content %}
 <h1 style="font-size:1.4rem">Which year is your child in?</h1>
-<p class="hint">Mentar ships 157 curriculum packs — nothing to download. Only a small
+<p class="hint">Mentar ships 165 curriculum packs — nothing to download. Only a small
   starter set is switched on, so pick the country and year that fit your child and
   Mentar will turn those on now. You can change this any time in
   <strong>⚙️ Settings → Curriculum packs</strong>, and you can add more years later.</p>
@@ -32,6 +32,15 @@
         {% endfor %}
       </select>
     </label><br><br>
+    {# Visible by default and hidden by the script below for years without NAPLAN
+       packs, so a browser without JavaScript can still tick it (it adds nothing for
+       a year that has none). #}
+    <label id="naplan-option">
+      <input type="checkbox" name="add_sections" value="1">
+      🎯 Also add NAPLAN practice for this year
+      <span class="hint">(test-style practice written by Mentar, not official NAPLAN material;
+        only some years have it; off unless you tick it)</span>
+    </label><br id="naplan-br"><br>
     <button type="submit">Turn these on</button>
     <a href="/" class="hint" style="margin-left:1rem">Skip for now</a>
   </form>
@@ -51,8 +60,18 @@
     all.filter(function (o) { return o.dataset.country === country.value; })
        .forEach(function (o) { year.appendChild(o); });
   }
-  country.addEventListener('change', sync);
+  var sectionYears = {{ section_years|tojson }};
+  var opt = document.getElementById('naplan-option');
+  var optBr = document.getElementById('naplan-br');
+  function showOpt() {
+    var has = sectionYears.indexOf(country.value + '|' + year.value) !== -1;
+    if (opt) { opt.style.display = has ? '' : 'none'; if (!has) opt.querySelector('input').checked = false; }
+    if (optBr) optBr.style.display = has ? '' : 'none';
+  }
+  country.addEventListener('change', function () { sync(); showOpt(); });
+  year.addEventListener('change', showOpt);
   sync();
+  showOpt();
 })();
 </script>
 {% endblock %}

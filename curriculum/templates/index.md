@@ -9,6 +9,7 @@ Curriculum and practice templates powering the Mentar AI tutor. Each file define
 ## Subdirectories
 
 * [AU_ACARA](AU_ACARA/index.md) — Australian Curriculum v9 (ACARA), Years 2–8, Maths and English
+* [AU_NAPLAN](AU_NAPLAN/index.md) — NAPLAN-style practice (Australia), Years 3/5/7/9, Numeracy and Conventions of language. Original items; not official
 * [IN_GENERIC](IN_GENERIC/index.md) — India board-agnostic, Class 3 Maths
 * [_pilot](_pilot/index.md) — Phase 0 cross-country pilot content (Fractions, Arithmetic, Science)
 * [practice](practice/index.md) — Evergreen practice content, country-agnostic

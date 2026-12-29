@@ -16,7 +16,8 @@
 {# R3.2: Year > Subject grouping (SUBJECT_GROUPS is derived server-side by
    R3.1's template-catalog scan, not hand-maintained here). #}
 {% for group_label, keys in subject_groups %}
-<h3 class="year-group-heading">{{ group_label }}</h3>
+<h3 class="year-group-heading">{% set _icon = section_icon_for(group_label) %}{% if _icon %}{{ _icon }} {% endif %}{{ group_label }}</h3>
+{% set _note = section_note_for(group_label) %}{% if _note %}<p class="hint section-note">{{ _note }}</p>{% endif %}
 <div class="subject-grid">
   {% for key in keys %}
   {% set s = subjects[key] %}
@@ -34,7 +35,7 @@
       {% if p %}<div class="subject-progress">{{ p.mastered }} of {{ p.total }} skills mastered</div>{% endif %}
     </button>
   </form>
-  <a class="topic-jump" href="/topics?subject={{ key }}">🎯 Jump to a topic</a>
+  <a class="topic-jump" href="/topics?subject={{ key }}">🧭 Jump to a topic</a>
   </div>
   {% endfor %}
 </div>

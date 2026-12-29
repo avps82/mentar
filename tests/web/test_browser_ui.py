@@ -276,6 +276,37 @@ def test_country_master_switch_turns_off_every_row_under_it():
         server.stop()
 
 
+def test_first_run_naplan_box_follows_the_chosen_year():
+    """The "Also add NAPLAN practice" box shows only for a country+year that has
+    NAPLAN packs, and hiding it also UNticks it, so a parent who ticked it for Year 5
+    and then picked Year 4 does not submit a hidden tick."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        browser.goto(server.url + "/setup/curriculum")
+        shown = "getComputedStyle(document.getElementById('naplan-option')).display !== 'none'"
+        pick = """(function (c, y) {
+            var cs = document.getElementById('country-select');
+            cs.value = c; cs.dispatchEvent(new Event('change'));
+            var ys = document.getElementById('year-select');
+            ys.value = y; ys.dispatchEvent(new Event('change'));
+            return ys.value;
+        })"""
+        assert browser.js(pick + "('AU', 'Year 5')") == "Year 5"
+        assert browser.js(shown) is True
+        browser.js("document.querySelector('[name=add_sections]').checked = true")
+        assert browser.js(pick + "('AU', 'Year 4')") == "Year 4"
+        assert browser.js(shown) is False
+        assert browser.js("document.querySelector('[name=add_sections]').checked") is False
+        assert browser.js(pick + "('AU', 'Year 9')") == "Year 9"
+        assert browser.js(shown) is True
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
 def test_a_toggle_shows_it_is_working_before_it_says_on_or_off():
     """2026-08-15 (maintainer): "when toggle happens... maybe a spinner next to it
     before ON or OFF".

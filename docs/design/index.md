@@ -34,3 +34,4 @@ Deeper design decisions and build contracts behind specific workstreams. Point-i
 * [year7_12_math_templates_reference](year7_12_math_templates_reference.md) — Year 7–12 maths visual template dump.
 * [year1_12_english_templates_reference](year1_12_english_templates_reference.md) — Year 1–12 English/literature visual template dump.
 * [year1_12_science_templates_reference](year1_12_science_templates_reference.md) — Year 1–12 science visual template dump.
+* [naplan_practice](naplan_practice.md) — NAPLAN practice section (Australia, Years 3/5/7/9): what phase 1 ships and what is not built.

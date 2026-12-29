@@ -40,3 +40,14 @@ Templates are intentionally lightweight. They capture:
 - What's out of scope (to redirect gracefully)
 
 They do NOT try to be complete textbooks. The LLM fills in subject-matter knowledge; the template scopes and calibrates the dialogue.
+
+---
+
+## Sections (NAPLAN practice)
+
+A template may carry `section: <name>` (and `naplan_domain: numeracy|conventions|reading|writing`
+to order packs inside it). A sectioned pack leaves its year group in the child picker and joins its
+own group, e.g. **NAPLAN practice (Australia)**. `KNOWN_SECTIONS` in `web/app.py` lists the allowed
+names; an unknown one stops the app at startup. Sectioned packs are **off** after the first-run
+"turn on this year" step unless the parent ticks the NAPLAN box. The NAPLAN templates are generated
+by `scripts/build_naplan_templates.py` (seeds are real generator draws): edit the specs there.

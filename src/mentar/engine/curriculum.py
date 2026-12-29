@@ -45,6 +45,11 @@ def load_template_meta(path: Path) -> dict:
         # normal case fully automatically; a template only needs this if the
         # automatic rule genuinely collides with something.
         "subject_key": raw.get("subject_key"),
+        # Optional grouping keys (NAPLAN practice, 2026-12): `section` pulls a pack
+        # out of the plain Year > Subject picker into its own group; `naplan_domain`
+        # orders the packs inside that group. Neither changes how the pack runs.
+        "section": raw.get("section"),
+        "naplan_domain": raw.get("naplan_domain"),
     }
 
 
