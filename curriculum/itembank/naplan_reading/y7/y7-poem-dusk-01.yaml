@@ -8,7 +8,7 @@ word_count: 182
 body: |
   The sun lets go of the afternoon
   the way a tired hand lets go of a rope,
-  slowly, then all at once,
+  slowly, then in a rush,
   and the sky catches fire behind the headland.
 
   The gulls give up their arguments.
@@ -77,7 +77,7 @@ questions:
       - "It has been hard work for the people at the beach."
       - "It is over in a single moment without warning."
     answer: "A"
-    evidence: "slowly, then all at once"
+    evidence: "slowly, then in a rush"
   - id: "q4"
     skill: language
     kind: mc

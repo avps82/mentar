@@ -59,6 +59,6 @@ questions:
     skill: main_idea
     kind: mc
     stem: "Which statement best describes the main idea of the story?"
-    choices: ["A setback can reveal another valuable way to contribute.", "Truly talented musicians never need help from others.", "Teachers should always choose experience over talent.", "Rivalry between students makes an orchestra worse."]
+    choices: ["A setback can reveal another valuable way to contribute.", "Truly talented musicians never need help from others.", "Teachers should choose experience over talent.", "Rivalry between students makes an orchestra worse."]
     answer: "A"
     evidence: "It was steadier than that, and she liked it better."

@@ -16,7 +16,7 @@ body: |
 
   Think about what we throw away. Most of us have a drawer or a cupboard at home with something broken in it, waiting to be thrown out. How many of those things are actually beyond repair? How many just need a screw tightened, a seam stitched or a part replaced? When we throw them away, we do not just lose the object. We waste the materials and energy that went into making it, and we add to the rubbish that ends up in landfill.
 
-  A repair cafe would also give us something that a classroom sometimes cannot. Our school is full of hidden expertise. Mr Pham in the design and technology department can fix almost anything with a motor. Mrs Kowalski in the library is a brilliant sewer. Some of our grandparents grew up in a time when repairing things was simply what you did. Imagine bringing those people together with students who are curious and willing to learn. That is not just a repair session. That is a community.
+  A repair cafe would also give us something that a classroom sometimes cannot. Our school is full of hidden expertise. Mr Pham in the design and technology department can fix almost anything with a motor. Mrs Kowalski in the library is brilliant at sewing. Some of our grandparents grew up in a time when repairing things was simply what you did. Imagine bringing those people together with students who are curious and willing to learn. That is not just a repair session. That is a community.
 
   I know what some of you are thinking. Isn't this a lot of work? It does not have to be. We would need one room, a few tables, some basic tools and a sign-up sheet. We could start small, with one session a term, and grow from there. Our Student Representative Council has already offered to help organise it, and I have spoken to Mr Pham, who said, and I quote, "Count me in."
 
@@ -39,8 +39,8 @@ questions:
   - id: "q2"
     skill: persuasive
     kind: mc
-    stem: "Why does the speaker begin with the story about her brother's scooter?"
-    choices: ["To complain about how often her brother breaks things", "To give a familiar example that makes the idea seem real", "To prove that new scooters are badly made these days", "To show that her father is skilled at repairing things"]
+    stem: "Why does the speaker begin with the story about the scooter?"
+    choices: ["To complain about how often the speaker's brother breaks things", "To give a familiar example that makes the idea seem real", "To prove that new scooters are badly made these days", "To show that the speaker's father is skilled at repairing things"]
     answer: "B"
     evidence: "That twenty minutes is why I am standing here today."
   - id: "q3"
@@ -53,14 +53,14 @@ questions:
   - id: "q4"
     skill: purpose
     kind: mc
-    stem: "Why does the speaker mention what Mr Pham said to her?"
+    stem: "Why does the speaker mention what Mr Pham said?"
     choices: ["To show that teachers will be required to run the cafe", "To make fun of the way Mr Pham usually speaks", "To suggest the cafe will only fix things with motors", "To show that the plan already has support from staff"]
     answer: "D"
     evidence: "I have spoken to Mr Pham"
   - id: "q5"
     skill: inference
     kind: mc
-    stem: "What does the speaker expect some of the audience might think about her proposal?"
+    stem: "What does the speaker expect some of the audience might think about the proposal?"
     choices: ["That a repair cafe would cost far too much money", "That running a repair cafe would take too much effort", "That nobody at the school owns anything broken", "That teachers would want to charge for repairs"]
     answer: "B"
     evidence: "Isn't this a lot of work?"

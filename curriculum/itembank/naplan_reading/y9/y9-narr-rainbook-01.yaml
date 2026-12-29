@@ -10,7 +10,7 @@ body: |
 
   He tipped it out anyway, as he had been taught, and wrote the date and a zero in the book.
 
-  The book was not really a book. It was the fourth in a series of hardcover ledgers that lived on a shelf in the kitchen, their spines cracked and labelled in his grandmother's square handwriting: 1979 to 1990, 1991 to 2003, 2004 to 2016. The fourth one was barely a third full. The first entry in Jasper's handwriting was from last March.
+  The book was not really a book. It was the fourth in a series of hardcover ledgers that lived on a shelf in the kitchen, their spines cracked and labelled in his grandmother's square handwriting: 1983 to 1995, 1996 to 2008, 2009 to 2021. The fourth one was barely a third full. The first entry in Jasper's handwriting was from last March.
 
   That was when Nan had first asked him to take over. She had been standing at the kitchen bench, slicing bread, and she had said it the way she said most important things, as if it were nothing at all.
 
@@ -45,7 +45,7 @@ questions:
     stem: "According to Nan, how should the rain gauge be read?"
     choices: ["From above, looking straight down into it", "Only after the water has settled for an hour", "With the water line level with your eye", "By holding it up against the morning light"]
     answer: "C"
-    evidence: "If you look down at it, you'll read it wrong every time."
+    evidence: "He crouched until the water line was level with his eye."
   - id: "q2"
     skill: inference
     kind: mc

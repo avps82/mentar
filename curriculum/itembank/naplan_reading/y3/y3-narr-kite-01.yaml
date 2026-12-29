@@ -50,7 +50,7 @@ questions:
   - id: "q5"
     skill: structure
     kind: mc
-    stem: "What happens in the story after the kite crashes for the first time?"
+    stem: "What happens in the story after the kite crashes into the sand?"
     choices: ["Grandad gives Priya some advice.", "Priya builds a second, bigger kite.", "Priya walks home with Grandad.", "Priya adds a longer tail."]
     answer: "A"
     evidence: "Try running into the wind,"
