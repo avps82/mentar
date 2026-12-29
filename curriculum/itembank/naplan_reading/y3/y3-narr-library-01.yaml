@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y3-narr-library-01"
+year: 3
+text_type: narrative
+title: "Library Day"
+difficulty: "C"
+word_count: 110
+body: |
+  Every Thursday, Class 3K walks to the library. Aroha always borrows a book about sharks. This week, the shark shelf was empty.
+
+  "Someone has borrowed them all," said Mr Daly, the librarian.
+
+  Aroha frowned. She looked along the shelves until she found a book with a bright yellow cover. It was about a girl who sailed a little boat around an island.
+
+  "I'll try it," she said, but she did not sound sure.
+
+  That night, she read it under her blanket with a torch. She read until her eyes kept closing.
+
+  On Friday morning, she ran to the library before the bell. "Do you have the next one?" she asked.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What kind of book does Aroha usually borrow?"
+    choices:
+      - "a book about boats"
+      - "a book about islands"
+      - "a book about sharks"
+      - "a book with a yellow cover"
+    answer: "C"
+    evidence: "Aroha always borrows a book about sharks."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Aroha run to the library on Friday morning?"
+    choices:
+      - "She had lost the yellow book on the way to school."
+      - "She wanted more of the story she had enjoyed."
+      - "She needed to give back a book about sharks."
+      - "Mr Daly had asked her to come in early to help."
+    answer: "B"
+    evidence: "Do you have the next one?"
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer say that Aroha read \"until her eyes kept closing\"?"
+    choices:
+      - "to show that the torch was too dim to read by"
+      - "to show that Aroha was feeling unwell that night"
+      - "to show that the book was too hard for Aroha"
+      - "to show that Aroha did not want to stop reading"
+    answer: "D"
+    evidence: "She read until her eyes kept closing."
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is the story mostly about?"
+    choices:
+      - "a girl who finds she likes a new kind of book"
+      - "a librarian who cannot find any of the shark books"
+      - "a class that walks to the beach on Thursday"
+      - "a girl who learns how to sail a little boat"
+    answer: "A"
+    evidence: "Do you have the next one?"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What problem happens near the start of the story?"
+    choices:
+      - "Aroha's torch stops working."
+      - "Mr Daly is away sick."
+      - "The shark shelf is empty."
+      - "The library is closed."
+    answer: "C"
+    evidence: "This week, the shark shelf was empty."

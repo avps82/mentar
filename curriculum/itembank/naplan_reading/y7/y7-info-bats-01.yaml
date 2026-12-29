@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y7-info-bats-01"
+year: 7
+text_type: information
+title: "Seeing With Sound"
+difficulty: "D"
+word_count: 398
+body: |
+  Long after the last light has drained from the sky, the air above a suburban park may be full of hunters that most people never notice. They are microbats: small, insect-eating bats, some of them light enough to rest on a teaspoon. Because they are so small, so quick and so active in darkness, they are rarely seen, even by people who have lived near them for years.
+
+  How, then, does a microbat find a moth in the dark? The answer lies in a technique called echolocation. As it flies, the bat produces a rapid series of high-pitched calls, most of them too high for human ears to detect. When these calls strike an object, part of the sound is reflected back as an echo. By interpreting the echoes, the bat can judge how far away an object is, how large it is and in which direction it is moving. In effect, the bat builds a picture of its surroundings out of sound.
+
+  The process is remarkably precise. As a bat closes in on an insect, its calls become faster and faster, so that the information it receives is updated many times each second. Scientists who have recorded these calls with special equipment describe the final burst, just before the catch, as a "feeding buzz".
+
+  Not all bats rely on echolocation, however. Flying foxes, the large fruit bats often seen squabbling in fig trees, find their food mainly by sight and smell. Their large eyes, which help them to see in dim light, are one clue to the way they live. Their faces differ too: a flying fox has a long, fox-like snout, which is how it got its name, whereas many microbats have small eyes and large, complex ears.
+
+  Both kinds of bat are valuable, although in different ways. A microbat can eat a great many insects in a single night, including moths whose caterpillars damage crops. Flying foxes, meanwhile, carry pollen from flower to flower as they feed, and they spread seeds in their droppings, sometimes over long distances. In this way, they help forests to regrow.
+
+  Because they are small and active at night, microbats are easily overlooked, and their roosts in tree hollows, caves and occasionally the roofs of buildings can be lost without anyone realising that bats lived there at all. Understanding how these animals live is the first step towards protecting them.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what happens to a microbat's calls as it closes in on an insect?"
+    choices:
+      - "They become louder and lower."
+      - "They become faster and faster."
+      - "They stop until the catch is made."
+      - "They change into a feeding song."
+    answer: "B"
+    evidence: "its calls become faster and faster"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why does the writer describe the large eyes of flying foxes as \"one clue to the way they live\"?"
+    choices:
+      - "Large eyes help flying foxes to hear the echoes of their calls."
+      - "Large eyes show that flying foxes mostly feed in bright daylight."
+      - "Large eyes suggest an animal that finds its way mainly by sight."
+      - "Large eyes explain why flying foxes squabble in the fig trees."
+    answer: "C"
+    evidence: "find their food mainly by sight and smell"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "As it is used in the text, \"echolocation\" is best described as:"
+    choices:
+      - "calling out loudly to warn other bats of nearby danger."
+      - "sheltering in caves and tree hollows by day."
+      - "flying long distances to find ripe fruit."
+      - "finding objects by listening to returning sounds."
+    answer: "D"
+    evidence: "By interpreting the echoes, the bat can judge how far away an object is"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "How is the information in the text mainly organised?"
+    choices:
+      - "It explains how microbats hunt, then contrasts them with flying foxes."
+      - "It tells the story of one bat's night, from sunset to sunrise."
+      - "It lists Australian bats from the smallest to the largest."
+      - "It argues that bats are pests in the suburbs, then gives the opposing view."
+    answer: "A"
+    evidence: "Not all bats rely on echolocation, however."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "What is the main purpose of the final paragraph?"
+    choices:
+      - "to describe the many different places where bats roost and sleep"
+      - "to encourage people to understand and protect bats"
+      - "to warn readers not to let bats live in their roofs"
+      - "to explain why scientists record the calls of bats"
+    answer: "B"
+    evidence: "Understanding how these animals live is the first step towards protecting them."

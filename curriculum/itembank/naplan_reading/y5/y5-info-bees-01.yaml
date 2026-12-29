@@ -1,0 +1,88 @@
+schema: naplan-reading/1
+id: "y5-info-bees-01"
+year: 5
+text_type: information
+title: "Inside a Beehive"
+difficulty: "A"
+word_count: 261
+body: |
+  A honeybee hive can be home to tens of thousands of bees, yet it runs smoothly because every bee has a job to do.
+
+  The queen
+
+  Each hive has one queen. She is larger than the other bees, and her main job is to lay eggs. In the busiest months, a queen can lay well over a thousand eggs in a single day.
+
+  The workers
+
+  Most of the bees in a hive are workers, and all of them are female. A worker's jobs change as she grows older. Young workers clean the cells and feed the growing young, which are called larvae. Older workers build honeycomb from wax that they make in their own bodies, and they guard the entrance. The oldest workers fly out to collect nectar and pollen from flowers.
+
+  The drones
+
+  Drones are male bees. They do not collect food or make wax. Their job is to mate with a young queen from another hive.
+
+  Making honey
+
+  Worker bees carry nectar back to the hive. They pass it from bee to bee and store it in six-sided wax cells. As water slowly dries out of the nectar, it thickens into honey. The bees then seal each full cell with a cap of wax. Honey is the food that keeps the colony alive through the cold months, when few flowers bloom.
+
+  Sharing news
+
+  When a worker finds a good patch of flowers, she returns to the hive and performs a "waggle dance" on the honeycomb. The direction and length of her dance tell the other workers where to fly.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what do the oldest worker bees do?"
+    choices:
+      - "They guard the entrance to the hive."
+      - "They feed the larvae and clean the cells."
+      - "They build honeycomb out of wax."
+      - "They collect nectar and pollen."
+    answer: "D"
+    evidence: "The oldest workers fly out to collect nectar and pollen from flowers."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What would most likely happen to a hive if the workers could not collect enough nectar in the warm months?"
+    choices:
+      - "The queen would stop being the largest bee."
+      - "The colony could run short of food in winter."
+      - "The drones would start to collect the pollen."
+      - "The waggle dance would become much longer."
+    answer: "B"
+    evidence: "Honey is the food that keeps the colony alive through the cold months"
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "Why has the writer used headings such as \"The queen\" and \"The drones\"?"
+    choices:
+      - "to divide the information into topics"
+      - "to show which bees are the most important"
+      - "to tell the reader which bees can sting"
+      - "to list the bees from smallest to largest"
+    answer: "A"
+    evidence: "The workers"
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "In the text, the word \"larvae\" means:"
+    choices:
+      - "cells made of wax."
+      - "young bees that are still growing."
+      - "bees that guard the hive."
+      - "the sweet liquid found inside flowers."
+    answer: "B"
+    evidence: "feed the growing young, which are called larvae"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best states the main idea of the text?"
+    choices:
+      - "Honeybees make their honey from the nectar they collect from flowers."
+      - "A queen bee can lay a great many eggs each day."
+      - "The bees in a hive share the work in different roles."
+      - "Bees dance on the honeycomb to share their news."
+    answer: "C"
+    evidence: "it runs smoothly because every bee has a job to do"

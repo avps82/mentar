@@ -1,0 +1,84 @@
+schema: naplan-reading/1
+id: "y9-comp-library-01"
+year: 9
+text_type: persuasive
+title: "Quiet, Please? Two Views of the School Library"
+difficulty: "D"
+word_count: 490
+body: |
+  Text A
+
+  When I first became the teacher-librarian at Corella Bay High, the library was the quietest room in the school, and I confess I guarded that quiet jealously. I have since retired, but I have read with some concern the proposal to turn the reading room into a "collaborative learning hub", with movable furniture, group booths and, I am told, a coffee machine.
+
+  I do not doubt the good intentions behind the plan. Students need places to work together, and the school has too few of them. But I would ask the school council to consider what would be lost. For some students, the library is the one quiet space they have all day. They come from crowded homes, or noisy classrooms, or simply from a world that rarely stops talking. In the reading room they could sit with a book for forty minutes without being interrupted, and some of them, I watched, became readers there for the first time. I remember one boy who first came in simply to escape the noise of the playground and left, months later, asking me what he should read next.
+
+  Silence, in other words, is not an absence. It is a resource, as real as the shelves and the computers, and once it has been given away it is remarkably difficult to win back. A hub may well be lively and useful. I simply hope it need not be built where the quiet used to be.
+
+  Text B
+
+  As a member of the Student Representative Council, I spent last term surveying students about how they use the library. The results were clear. Of the more than three hundred students who replied, nearly two thirds said they had no suitable place at school to meet with a group. Most students who visit the library at lunchtime come to work on group assignments, and they are regularly asked to leave the reading room for talking. Meanwhile, the reading room itself is often close to empty.
+
+  The proposal for a collaborative learning hub responds to that reality. Movable tables would let groups of different sizes work together. Booths with screens would allow students to rehearse presentations. None of this is radical; it simply reflects how students are now asked to learn, through projects that require planning, discussion and shared research. The teachers we spoke to agreed.
+
+  We have heard the concern that quiet readers would lose their space, and we take it seriously. That is why the plan keeps a smaller silent study area at the back of the library, separated by a glass wall. We are not trying to remove quiet. We are trying to stop it from occupying the largest room in the building while students who need to talk are sent out into the corridors.
+
+  As for the coffee machine, it was a suggestion made in the survey, not part of the plan. We would happily trade it for more power points.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Text B, what does the plan include for students who want silence?"
+    choices:
+      - "a reading room that stays exactly as it is now"
+      - "a smaller silent study area behind a glass wall"
+      - "quiet booths with screens for each student"
+      - "a new building next door, set aside for quiet reading"
+    answer: "B"
+    evidence: "the plan keeps a smaller silent study area at the back of the library, separated by a glass wall"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What can be inferred from Text B about why the reading room is \"often close to empty\"?"
+    choices:
+      - "Most students who come to the library need to talk while they work."
+      - "The reading room has been closed at lunchtime for building repairs."
+      - "Students prefer to read at home rather than in the school library."
+      - "The library does not have enough books to interest older students."
+    answer: "A"
+    evidence: "they are regularly asked to leave the reading room for talking"
+  - id: "q3"
+    skill: compare
+    kind: mc
+    stem: "On which point do the writers of Text A and Text B agree?"
+    choices:
+      - "The reading room should stay exactly as it is."
+      - "A coffee machine should be put in the library."
+      - "Students need places to work together."
+      - "Group work is best done in the corridors."
+    answer: "C"
+    evidence: "Students need places to work together"
+  - id: "q4"
+    skill: compare
+    kind: mc
+    stem: "Which statement best describes the difference in tone between the endings of the two texts?"
+    choices:
+      - "Text A ends angrily, while Text B ends in a humble, apologetic way."
+      - "Text A ends humorously, while Text B ends bitterly."
+      - "Text A ends uncertainly, while Text B ends with hostility."
+      - "Text A ends wistfully, while Text B ends lightly and practically."
+    answer: "D"
+    evidence: "We would happily trade it for more power points."
+  - id: "q5"
+    skill: persuasive
+    kind: mc
+    stem: "Why does the writer of Text B mention the coffee machine in the final paragraph?"
+    choices:
+      - "to show that a detail critics noticed is not central to the plan"
+      - "to admit that the survey results were not reliable"
+      - "to persuade the council to buy a coffee machine"
+      - "to suggest that students would rather have food and drink than books"
+    answer: "A"
+    evidence: "it was a suggestion made in the survey, not part of the plan"

@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y7-narr-chess-01"
+year: 7
+text_type: narrative
+title: "The Long Game"
+difficulty: "E"
+word_count: 349
+body: |
+  Nadia had lost to Theo Marsh four Fridays in a row, and every game had followed the same pattern. She attacked early, charging her queen across the board in search of a quick win, while Theo, who did not seem to know how to hurry, waited. Somewhere around the twentieth move, her attack would run out of steam, and his pieces, which had been quietly gathering on the edges of the board, would close in.
+
+  "You play like you're late for a bus," Mr Lindqvist, who ran the chess club, told her after the fourth defeat. He said it kindly, but it stung. Nadia knew he was right, which somehow made it worse. She had long believed that the fastest player was the bravest one, and that waiting was just a polite word for being scared.
+
+  That week, Nadia did something she had not done before. Instead of playing more games, she watched them. She sat beside the senior players at lunchtime and said nothing, which, for Nadia, required enormous effort. She noticed that the best of them spent more time thinking about their opponent's plans than about their own. Before every move, they seemed to ask a silent question: what does the other player want?
+
+  On Friday, she sat down opposite Theo and folded her hands in her lap. When he opened with his usual quiet pawn move, she did not reach for her queen. She moved a knight instead, then a bishop, building slowly, the way she had seen the seniors do. Twice she caught herself about to launch an attack and sat on her hands until the urge passed.
+
+  The game lasted forty minutes, the longest she had ever played. It ended in a draw.
+
+  Theo looked up at her for what felt like the first time. "Where did that come from?" he asked.
+
+  Nadia shrugged, trying not to smile. She had not won. Yet as she packed the pieces back into their box, she felt more satisfied than she had after any victory, because for the first time she understood why she had not lost.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Nadia do differently in the week before her fifth game against Theo?"
+    choices:
+      - "She played extra practice games against Mr Lindqvist."
+      - "She read a book of famous chess games."
+      - "She watched the senior players without speaking."
+      - "She practised attacking with her queen."
+    answer: "C"
+    evidence: "She sat beside the senior players at lunchtime and said nothing"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Nadia's early attacks against Theo usually fail?"
+    choices:
+      - "She attacked before her other pieces were ready to help."
+      - "Theo kept moving his queen out before she could move hers."
+      - "Mr Lindqvist kept interrupting her games to give her advice."
+      - "She lost concentration because the games went on for so long."
+    answer: "A"
+    evidence: "her attack would run out of steam"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "Mr Lindqvist tells Nadia \"You play like you're late for a bus.\" What does he mean?"
+    choices:
+      - "She often arrives late to chess club on Fridays."
+      - "She rushes her moves instead of thinking ahead."
+      - "She should leave the club early to catch her bus."
+      - "She is too slow to finish her games in time."
+    answer: "B"
+    evidence: "charging her queen across the board in search of a quick win"
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "Why does Theo look up at Nadia \"for what felt like the first time\"?"
+    choices:
+      - "He is annoyed that the game has gone on for so long."
+      - "He wants to ask her to join a different chess club."
+      - "He wants her to finish quickly so that he can go home."
+      - "Her new way of playing has made him take her seriously."
+    answer: "D"
+    evidence: "Where did that come from?"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "Why does the writer describe Nadia's first four games in the opening paragraph?"
+    choices:
+      - "to set up a pattern that Nadia later breaks"
+      - "to explain the rules of chess to the reader"
+      - "to show that Theo is a better player than Mr Lindqvist"
+      - "to suggest that Nadia should give up playing chess"
+    answer: "A"
+    evidence: "every game had followed the same pattern"

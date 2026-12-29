@@ -1,0 +1,84 @@
+schema: naplan-reading/1
+id: "y9-comp-fog-01"
+year: 9
+text_type: information
+title: "Morning Fog: Two Ways of Seeing"
+difficulty: "E"
+word_count: 441
+body: |
+  Text A
+
+  Radiation fog, the most common kind of fog over land, forms in a predictable sequence. During the day, the ground absorbs heat from the Sun. After sunset it loses that heat by radiating it into the sky, and on clear nights, with no blanket of cloud to hold the warmth in, it cools rapidly. The air lying directly above the ground cools with it, and over several hours a shallow layer of cold air settles close to the surface.
+
+  Cool air cannot hold as much water vapour as warm air. If the air near the ground cools to a particular temperature, known as the dew point, some of its invisible water vapour condenses into droplets so small that they remain suspended in the air. When there are enough of these droplets to reduce visibility to less than one kilometre, forecasters call it fog.
+
+  Because cold air is denser than warm air, it drains downhill, and so radiation fog often gathers in valleys and low-lying paddocks. A valley can lie thick with fog while a hilltop nearby stays clear. It usually clears during the morning. As the Sun warms the ground, the air above it warms too, the droplets evaporate, and the fog appears to "lift" or "burn off", although nothing is actually burning.
+
+  Text B
+
+  On winter mornings at our farm, the fog came up from the creek flats before dawn and filled the bottom paddock like milk poured into a bowl. By the time Dad and I went out to bring the cows in, the world had shrunk to a circle perhaps twenty steps across.
+
+  I loved it and was a little afraid of it. Familiar things arrived without warning: a fence post, a gum tree, the shape of a cow looming out of the white and turning, with great dignity, into an ordinary cow. Sounds behaved strangely too. I could hear the milk tanker changing gears on the highway, kilometres away, yet Dad, ten steps ahead, seemed to vanish into silence.
+
+  Dad never hurried. "The fog knows the way home," he would say, "and so do the cows." He was right about the cows, at least. They walked the track to the dairy as if it were a line drawn in their heads.
+
+  Then, somewhere around eight o'clock, the light would change. The white would thin to grey, then gold, and the hills would reappear one at a time, as though someone were patiently drawing them back in. By the time I left for the school bus, the paddock was simply a paddock again, beaded with water, and I was always a little sorry to see it.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Text A, why does radiation fog often gather in valleys?"
+    choices:
+      - "Valleys hold far more water vapour than the hills around them."
+      - "Cold air is denser than warm air and drains downhill."
+      - "Clouds form a blanket over valleys at night."
+      - "The Sun warms valleys more slowly in the morning."
+    answer: "B"
+    evidence: "Because cold air is denser than warm air, it drains downhill"
+  - id: "q2"
+    skill: vocab
+    kind: mc
+    stem: "In Text A, the \"dew point\" is best described as:"
+    choices:
+      - "the place in a valley where fog is thickest."
+      - "the time of night when the ground is coldest."
+      - "the temperature at which vapour condenses."
+      - "the distance a person can see through the fog."
+    answer: "C"
+    evidence: "some of its invisible water vapour condenses into droplets"
+  - id: "q3"
+    skill: compare
+    kind: mc
+    stem: "Which detail in Text B is best explained by information in Text A?"
+    choices:
+      - "the fog filling the bottom paddock near the creek"
+      - "the narrator hearing the milk tanker changing gears on the highway"
+      - "the cows walking the track as if it were a line drawn in their heads"
+      - "Dad saying that the fog knows the way home"
+    answer: "A"
+    evidence: "radiation fog often gathers in valleys and low-lying paddocks"
+  - id: "q4"
+    skill: compare
+    kind: mc
+    stem: "How do the purposes of the two texts mainly differ?"
+    choices:
+      - "Text A argues that fog is dangerous; Text B argues that it is safe."
+      - "Text A describes one farm; Text B describes fog around the world."
+      - "Text A gives advice to drivers; Text B gives advice to farmers."
+      - "Text A explains a process; Text B recreates an experience of it."
+    answer: "D"
+    evidence: "forms in a predictable sequence"
+  - id: "q5"
+    skill: inference
+    kind: mc
+    stem: "Why was the narrator of Text B \"always a little sorry\" when the fog cleared?"
+    choices:
+      - "It meant that the cows had to be milked again."
+      - "It meant that the narrator would miss the school bus."
+      - "The fog's strange, magical effect was gone."
+      - "The clear weather meant that it would soon rain on the farm."
+    answer: "C"
+    evidence: "the paddock was simply a paddock again"

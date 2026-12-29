@@ -1,0 +1,76 @@
+schema: naplan-reading/1
+id: "y7-pers-boredom-01"
+year: 7
+text_type: persuasive
+title: "In Defence of Boredom"
+difficulty: "E"
+word_count: 373
+body: |
+  Think about the last time you were bored, truly bored, with no screen to reach for and nothing to do. Most of us treat that feeling as a problem to be solved as quickly as possible. I want to argue the opposite: that boredom is not a waste of time but one of the most useful states a young person can experience, and that we should stop trying so hard to avoid it.
+
+  Consider what happens when there is nothing to fill the empty minutes. At first the feeling is uncomfortable, even irritating. But if you resist the urge to escape it, something interesting tends to happen. Your mind begins to wander. You notice the pattern of shadows on the wall, or remember a half-finished idea, or start to wonder how a bridge is built. Many people find that their most original thoughts arrive not when they are busy, but in these idle, unplanned moments.
+
+  Boredom also teaches us to entertain ourselves. A child who is handed a new activity every time they complain may never learn how to invent one. A child who is left alone with a cardboard box, a ball of string and a long, slow afternoon may end up building a marble run, writing a comic or designing an imaginary city. Boredom is not the obstacle to creativity; it is often the spark.
+
+  Of course, some will object that boredom is simply unpleasant, and that there is no reason to suffer it when so much entertainment is available. It is true that nobody enjoys being bored for hours on end, and I am not suggesting that we should be. But there is a difference between a dull afternoon and a life without any empty space at all. When every gap in the day is instantly filled, we lose the chance to find out what we might do on our own.
+
+  So here is my suggestion. Once a week, try leaving a little time unplanned. Put the devices in another room. Sit on the back step, lie on the grass or stare out of a bus window. Let yourself be bored for a while, and see where your mind takes you. You may be surprised by what you find there.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the writer, when do many people find that their most original thoughts arrive?"
+    choices:
+      - "in idle, unplanned moments"
+      - "when they are talking with their friends"
+      - "when they are busy with a new activity"
+      - "late at night before they sleep"
+    answer: "A"
+    evidence: "in these idle, unplanned moments"
+  - id: "q2"
+    skill: persuasive
+    kind: mc
+    stem: "How does the writer respond to people who say that boredom is simply unpleasant?"
+    choices:
+      - "by saying that they are completely wrong and that boredom is actually enjoyable"
+      - "by agreeing in part, then arguing that some empty time is still needed"
+      - "by ignoring the objection and moving on to a new point"
+      - "by suggesting that they should watch less entertainment"
+    answer: "B"
+    evidence: "But there is a difference between a dull afternoon and a life without any empty space at all."
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The writer says that boredom is \"often the spark\". What does this metaphor suggest?"
+    choices:
+      - "Boredom can be dangerous if it is not controlled."
+      - "Boredom passes very quickly, like a flash of light."
+      - "Boredom makes people feel angry and heated."
+      - "Boredom can be what starts the creative process."
+    answer: "D"
+    evidence: "Boredom is not the obstacle to creativity; it is often the spark."
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "What does the writer most likely think about filling every spare moment with entertainment?"
+    choices:
+      - "It stops people finding out what they could do themselves."
+      - "It is the best way to keep young people out of trouble."
+      - "It is harmless as long as the entertainment is educational."
+      - "It is something that adults need more than children do."
+    answer: "A"
+    evidence: "we lose the chance to find out what we might do on our own"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best sums up the writer's argument?"
+    choices:
+      - "Young people should spend more time outdoors and less time on devices."
+      - "Some boredom is good for us because it helps us think and create."
+      - "Boredom is unpleasant, so it should be avoided whenever possible."
+      - "Children need to be given more activities to keep them busy."
+    answer: "B"
+    evidence: "boredom is not a waste of time but one of the most useful states a young person can experience"

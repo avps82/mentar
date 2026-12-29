@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y5-pers-trees-01"
+year: 5
+text_type: persuasive
+title: "A Tree for Every Student"
+difficulty: "E"
+word_count: 272
+body: |
+  Good morning, everyone. My name is Priya, and I am here to ask every class at Wattle Grove Primary to help with something big. I would like our school to plant one tree for every student, here on our own grounds and along the creek behind the oval.
+
+  Look around the playground at lunchtime. Where does everybody sit? Under the two old fig trees, squashed together in the one patch of shade. On hot days, the rest of the playground is too hot to play on comfortably. More trees would give us more shade, and they would help to keep our school cooler.
+
+  Trees also give animals a home. Birds nest in them, insects feed on their leaves, and when the trees grow old, possums shelter in their hollows. The creek behind our oval is almost bare. If we planted native trees there, we could bring more birds to our school.
+
+  Some people might say that planting four hundred trees is too much work. But if each student plants just one, the job is shared. A small tree takes only a few minutes to plant. Our local nursery has offered us seedlings at a lower price, and the parents' committee has said it will help to pay for them.
+
+  Finally, think about the future. A seedling planted this year might be taller than the school building by the time our own children come here. We would be giving them something that we never had: a green, shady school.
+
+  So please, talk to your teacher, tell your family, and sign up at the office. Let's plant a forest, one tree at a time.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Apart from the school grounds, where does Priya want trees to be planted?"
+    choices:
+      - "around the local nursery"
+      - "along the creek behind the oval"
+      - "beside the two old fig trees"
+      - "in the gardens of students' homes"
+    answer: "B"
+    evidence: "along the creek behind the oval"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What can the reader tell about the school from the second paragraph?"
+    choices:
+      - "There is not enough shade for all of the students."
+      - "The two fig trees are too old and need to be removed."
+      - "Students are not allowed to play outside on hot days."
+      - "The classrooms are too small for the number of students."
+    answer: "A"
+    evidence: "squashed together in the one patch of shade"
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why does Priya mention the nursery and the parents' committee?"
+    choices:
+      - "to thank them for planting the fig trees"
+      - "to ask them to come to the next assembly"
+      - "to show that paying for the trees is possible"
+      - "to explain who will water all the trees each day"
+    answer: "C"
+    evidence: "the parents' committee has said it will help to pay for them"
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "Priya ends with \"Let's plant a forest, one tree at a time.\" What is the effect of this sentence?"
+    choices:
+      - "It warns that the plan could take many years."
+      - "It tells students exactly which trees to plant."
+      - "It suggests that the school is already a forest."
+      - "It makes a big goal sound possible if all help."
+    answer: "D"
+    evidence: "Let's plant a forest, one tree at a time."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What does Priya do in the paragraph that begins \"Some people might say\"?"
+    choices:
+      - "She describes where the trees will go."
+      - "She tells students how to sign up."
+      - "She explains how trees help animals."
+      - "She answers a worry others might have."
+    answer: "D"
+    evidence: "Some people might say that planting four hundred trees is too much work."

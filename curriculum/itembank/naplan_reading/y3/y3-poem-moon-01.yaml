@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y3-poem-moon-01"
+year: 3
+text_type: poetry
+title: "The Moon Comes Up"
+difficulty: "C"
+word_count: 100
+body: |
+  When the sun slips down behind the hill
+  and the magpies end their song,
+  I watch the moon climb past our shed
+  and hum my own moon song.
+
+  It looks a little like a plate,
+  a round and silver one,
+  but Dad says it has no light itself.
+  It borrows from the sun.
+
+  It peeps in through my window
+  as I snuggle into bed.
+  It paints the rug with silver light
+  and the pillow by my head.
+
+  Some nights it's thin, a fingernail,
+  some nights a shining ball,
+  but every night I look for it
+  before I sleep at all.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Who told the child that the moon has no light of its own?"
+    choices:
+      - "Mum"
+      - "Dad"
+      - "a teacher"
+      - "a neighbour"
+    answer: "B"
+    evidence: "Dad says it has no light itself"
+  - id: "q2"
+    skill: vocab
+    kind: mc
+    stem: "The poem says the moon \"peeps\" in through the window. What does \"peeps\" mean here?"
+    choices:
+      - "shouts in loudly"
+      - "knocks on the glass"
+      - "looks in quietly"
+      - "rushes in quickly"
+    answer: "C"
+    evidence: "It peeps in through my window"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "What does the child mean when they say that some nights the moon is \"a fingernail\"?"
+    choices:
+      - "The moon looks pink on some nights."
+      - "The moon comes very close to the house."
+      - "The moon makes a scratching sound at night."
+      - "The moon looks thin and curved."
+    answer: "D"
+    evidence: "Some nights it's thin, a fingernail"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is the poem mostly about?"
+    choices:
+      - "a child who watches the moon each night"
+      - "a dad who builds a shed in the garden"
+      - "magpies that sing early in the morning"
+      - "a child who is scared of the dark at night"
+    answer: "A"
+    evidence: "every night I look for it"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What does the first verse of the poem tell the reader?"
+    choices:
+      - "what the moon is made of"
+      - "how big the shed is"
+      - "why the magpies sing"
+      - "when the moon comes up"
+    answer: "D"
+    evidence: "When the sun slips down behind the hill"
