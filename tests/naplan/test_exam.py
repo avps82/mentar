@@ -337,8 +337,17 @@ def test_unreached_sets_count_against_the_score():
     fill(exam, 1.0)
     exam.tick(at(60))
     result = compute_result(exam.state)
-    assert result["raw_correct"] == 14 and result["percent"] == 100
+    assert result["raw_correct"] == 14 and result["raw_total"] == 14
     assert result["weighted"] == pytest.approx(14 / 42, abs=1e-4), "two sets of three never reached"
+    # The share shown beside the level is out of the whole test, not "14 of 14 (100%)".
+    assert result["expected"] == 42 and result["not_reached"] == 28 and result["percent"] == 33
+
+
+def test_the_nudge_only_moves_a_level_a_little():
+    for path in ("ABC", "ABE", "ACC", "ACB", "ADE", "ADF"):
+        for share in (0.0, 0.3, 0.5, 0.75, 1.0):
+            result = _finished(5, "reading", path, share)
+            assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
 
 
 if __name__ == "__main__":

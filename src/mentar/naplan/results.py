@@ -64,7 +64,9 @@ def compute_result(state: dict) -> dict:
                      key=lambda n: (nodes[n][0] / nodes[n][1], -nodes[n][1], n))[:5]
     return {
         "raw_correct": raw_correct, "raw_total": raw_total, "weighted": round(weighted, 4),
-        "percent": round(100 * raw_correct / raw_total) if raw_total else 0,
+        # out of the whole test, as the level is: a test cut short must not read "8 of 8 (100%)"
+        "expected": expected, "not_reached": expected - raw_total,
+        "percent": round(100 * raw_correct / expected) if expected else 0,
         "band": band_for(weighted), "pathway": " | ".join(pathway),
         "groups": {k: {"correct": v[0], "total": v[1]} for k, v in sorted(groups.items())},
         "practise_next": weakest,

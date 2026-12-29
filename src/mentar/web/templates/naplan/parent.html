@@ -10,8 +10,13 @@
 <section class="settings-section">
   <h3>{{ r.title }} <span class="hint">{{ r.started }} · {{ r.status.replace("_", " ") }}</span></h3>
   {% if r.result %}
-  <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct{% if r.result.percent is defined %} ({{ r.result.percent }}%){% endif %}. Indicative level: <strong>{{ r.result.band }}</strong>.
+  {% if r.result.expected is defined %}
+  <p>{{ r.result.raw_correct }} of {{ r.result.expected }} correct ({{ r.result.percent }}%). Indicative level: <strong>{{ r.result.band }}</strong>.
+  {% else %}{# saved before the share was kept: count and level as they were worked out then #}
+  <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct. Indicative level: <strong>{{ r.result.band }}</strong>.
+  {% endif %}
      <span class="hint">Path taken: {{ r.result.pathway }}</span></p>
+  {% if r.result.not_reached %}<p class="hint">{{ r.result.not_reached }} questions were not reached before the time ran out. They count as not correct.</p>{% endif %}
   {% if r.result.minutes_given_back %}<p class="hint">{{ r.result.minutes_given_back }} minutes were added back because the test page was closed or the computer stopped.</p>{% endif %}
   <ul>{% for name, g in r.result.groups.items() %}<li>{{ name.replace("_", " ") }}: {{ g.correct }} of {{ g.total }}</li>{% endfor %}</ul>
   {% else %}<p>Not finished.</p>{% endif %}

@@ -40,8 +40,12 @@ def _at(state: dict) -> str:
 
 
 def _local(stamp: str) -> str:
-    """The database stores UTC; a family reads the clock on their own wall."""
-    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    """The database stores UTC; a family reads the clock on their own wall (the app runs on
+    the family's computer, so its local time is theirs). An unreadable stamp is shown as it is."""
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    except (AttributeError, ValueError):
+        return str(stamp)
 
 
 def _title(year: int, domain: str) -> str:

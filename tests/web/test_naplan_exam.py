@@ -129,6 +129,52 @@ def test_parent_page_shows_local_time_and_percentage(monkeypatch):
         time.tzset()
 
 
+def test_local_time_follows_daylight_saving(monkeypatch):
+    _skip_if_no_flask()
+    from mentar.web.naplan_routes import _local
+    monkeypatch.setenv("TZ", "Australia/Sydney")
+    time.tzset()
+    try:
+        assert _local("2026-01-15T13:30:00Z") == "2026-01-16 00:30"    # summer, UTC+11
+        assert _local("2026-07-15T13:30:00Z") == "2026-07-15 23:30"    # winter, UTC+10
+        assert _local("2026-04-04T15:30:00Z") == "2026-04-05 02:30"    # the repeated hour, still +11
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
+def test_parent_page_counts_questions_never_reached(monkeypatch):
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    items = _items(app_mod, exam)
+    for n, item in enumerate(items):
+        _act(c, exam, uid=item["uid"], q=str(n), response=item["answer"], go="next")
+    import mentar.web.naplan_routes as routes
+    later = datetime.fromisoformat(_state(app_mod, exam)[0]["sections"][0]["deadline"]) + timedelta(seconds=30)
+    monkeypatch.setattr(routes, "_now", lambda: later)
+    assert "Time is up" in _page(c, exam)
+    body = c.get("/parent/naplan").get_data(as_text=True)
+    assert "14 of 42 correct (33%)" in body and "(100%)" not in body
+    assert "28 questions were not reached" in body
+
+
+def test_parent_page_survives_older_results_and_odd_stamps():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    _start(c, 5, "numeracy")
+    old = {"raw_correct": 3, "raw_total": 14, "weighted": 0.1, "band": "Developing", "pathway": "A",
+           "groups": {}, "practise_next": [], "minutes_given_back": 0}
+    conn = app_mod._shared_store()._conn
+    conn.execute("UPDATE naplan_attempt SET status = 'timed_out', result_json = ?, started_at = 'garbled'",
+                 (json.dumps(old),))
+    conn.commit()
+    body = c.get("/parent/naplan").get_data(as_text=True)
+    assert "3 of 14 correct." in body and "garbled" in body
+    assert c.get("/naplan").status_code == 200
+
+
 def test_the_answer_key_never_reaches_the_browser():
     _skip_if_no_flask()
     app_mod, c, _s = _client(enabled=[NUM5, READ3])
