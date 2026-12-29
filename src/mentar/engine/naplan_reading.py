@@ -67,6 +67,11 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
+def _plain(s: str) -> str:
+    """_norm without punctuation: 'Four.' and 'four' are the same choice to a child."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s']", " ", _norm(s))).strip()
+
+
 def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
     """Every rule a passage must meet. Returns a list of problems (empty = valid)."""
     where = source or str(p.get("id", "?"))
@@ -142,8 +147,12 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
             errs.append(f"{qwhere}: duplicate stem in this passage")
         stems.add(stem)
         ch = q.get("choices")
-        if not isinstance(ch, list) or len(ch) != 4 or len({_norm(str(c)) for c in ch}) != 4 \
-                or any(not str(c).strip() for c in ch):
+        if isinstance(ch, list) and any(not isinstance(c, str) for c in ch):
+            # YAML turns a bare 4 or yes/no into a number or a bool; quote every choice.
+            errs.append(f"{qwhere}: every choice must be text (quote numbers and yes/no in YAML)")
+            continue
+        if not isinstance(ch, list) or len(ch) != 4 or len({_plain(c) for c in ch}) != 4 \
+                or any(not c.strip() for c in ch):
             errs.append(f"{qwhere}: needs exactly 4 distinct non-empty choices")
             continue
         if q.get("answer") not in ("A", "B", "C", "D"):
@@ -153,8 +162,17 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
             errs.append(f"{qwhere}: missing evidence")
         elif _norm(ev) not in nbody:
             errs.append(f"{qwhere}: evidence is not a verbatim part of the body: {ev!r}")
-        if isinstance(stem, str) and any(_norm(str(c)) == _norm(stem) for c in ch):
+        elif count_words(ev) < 2:
+            errs.append(f"{qwhere}: evidence is too short to show why the answer is right: {ev!r}")
+        if isinstance(stem, str) and any(_norm(c) == _norm(stem) for c in ch):
             errs.append(f"{qwhere}: a choice repeats the stem")
+        elif isinstance(stem, str):
+            pstem = f" {_plain(stem)} "
+            for c in ch:
+                if count_words(c) >= 2 and f" {_plain(c)} " in pstem:
+                    errs.append(f"{qwhere}: choice {c!r} appears word-for-word in the stem (gives it away)")
+        if skill == "compare" and not ("Text A" in body and "Text B" in body):
+            errs.append(f"{qwhere}: a compare question needs a body with Text A and Text B")
     if "find_info" not in skills:
         bad("needs at least one find_info question")
     if "inference" not in skills:

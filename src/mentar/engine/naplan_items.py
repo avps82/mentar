@@ -622,7 +622,7 @@ def make_reading_gen(year: int, skill: str) -> GenFn:
     every (passage, question) pair is its own question to the no-repeat window.
 
     The authored choice order is shuffled each draw (authors put the answer anywhere), and the
-    explanation card quotes the evidence sentence from the text and names the answer."""
+    explanation card names the question, quotes the evidence from the text and names the answer."""
     def gen(rng: random.Random):
         pool = questions_for(year, skill)
         if not pool:
@@ -633,7 +633,10 @@ def make_reading_gen(year: int, skill: str) -> GenFn:
         rng.shuffle(options)
         # Plain-text title line: the app turns "**x**" into an exponent "^x^", so no bold markers.
         stem = f"{passage['title']}\n\n{passage['body'].strip()}\n\n{q['stem'].strip()}"
-        card = ("READING", f'The text says: "{q["evidence"].strip()}"', f"Answer: {right}")
+        # The question line makes the card self-contained: Help hands a SIBLING's card to the
+        # tutor as the worked example, and without it there was no question to work through.
+        card = ("READING", f"Question: {q['stem'].strip()}",
+                f'The text says: "{q["evidence"].strip()}"', f"Answer: {right}")
         return _mc(stem, options, options.index(right), card)
     gen.passage_based = True  # type: ignore[attr-defined]  # the answer is in the text by design
     gen.deals_own_deck = True  # type: ignore[attr-defined]  # see _deal; itemgen skips the re-roll window

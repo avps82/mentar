@@ -423,11 +423,11 @@ class ItemGenerator:
     def has(self, node_id: str) -> bool:
         return node_id in self._gens
 
-    def _make(self, node_id: str) -> Item | None:
+    def _make(self, node_id: str, rng: random.Random | None = None) -> Item | None:
         gen = self._gens.get(node_id)
         if gen is None:
             return None
-        result = gen(self._rng)
+        result = gen(rng or self._rng)
         answer_type, checker, third, answer = result[:4]
         # mc generators return a 5th element (the structured choice texts, A/B/C/D
         # order) -- when present, `third` is the STEM (no inline options) and the
@@ -490,6 +490,11 @@ class ItemGenerator:
     def example(self, node_id: str, exclude_id: str | None = None) -> Item | None:
         # Doesn't consume/record — an example must not push a live question out of
         # the no-repeat window. exclude_id is irrelevant (ids are unique per draw).
+        # A self-dealing generator keeps its deck per rng it is handed, so an example drawn
+        # with the session rng would pop a card from the LIVE deck (Help asks up to 8 times
+        # per press): a scratch rng, seeded from the session's, gives it a deck of its own.
+        if getattr(self._gens.get(node_id), "deals_own_deck", False):
+            return self._make(node_id, rng=random.Random(self._rng.getrandbits(64)))
         return self._make(node_id)
 
 

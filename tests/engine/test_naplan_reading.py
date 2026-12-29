@@ -215,7 +215,7 @@ def test_the_question_carries_the_whole_passage_and_its_evidence_is_in_it():
     for src, nid in READING_NODES[:12]:
         for it in _draw(src, nid, 20):
             body_part = it.stem.split("\n\n", 1)[1]
-            ev = re.search(r'The text says: "(.+)"', it.method_steps[1]).group(1)
+            ev = re.search(r'The text says: "(.+)"', it.method_steps[2]).group(1)
             assert nr._norm(ev) in nr._norm(body_part)
             assert "**" not in it.stem, "bold markers would be shown as an exponent"
             assert it.stem.count("\n\n") >= 3
@@ -287,3 +287,53 @@ def test_itemgen_skips_the_reroll_window_only_for_self_dealing_generators():
         gen.sample("d")
     assert calls["deck"] == 2, "a self-dealing generator must be called once per sample"
     assert calls["plain"] > 2, "ordinary generators still re-roll against the no-repeat window"
+
+
+# ── audit 2026-12-29: gaps found by an independent review ─────────────────────────────
+
+def test_help_examples_do_not_deal_cards_from_the_live_deck():
+    """The Help flow asks the item source for a worked example (controller._worked_example_for,
+    up to 8 draws per press). ItemGenerator.example() promises not to consume the session's
+    questions; for a self-dealing generator a draw from the session rng would pop a card from the
+    live deck, so after two Help presses at the end of a lap the question just answered could be
+    dealt again straight away."""
+    for src, nid in READING_NODES:
+        year, skill = int(src.split("_")[1][1:]), nid.split("_", 1)[1]
+        pool = len(nr.questions_for(year, skill))
+        gen = ItemGenerator({nid: ni.NAPLAN_ITEM_SOURCES[src][nid]}, rng=random.Random(3))
+        seq = []
+        for _ in range(pool * 3):
+            seq.append(gen.sample(nid).stem)
+            gen.example(nid)
+            gen.example(nid)
+        for lap in range(3):
+            chunk = seq[lap * pool:(lap + 1) * pool]
+            assert len(set(chunk)) == pool, f"{nid}: Help examples ate live questions in lap {lap}"
+
+
+def test_the_explanation_card_names_the_question_it_answers():
+    """A sibling's card is handed to the LLM as the worked example; without the question line it
+    read 'The text says: ... Answer: a hot, sunny day' with no question to work through."""
+    for src, nid in READING_NODES:
+        for it in _draw(src, nid, 3):
+            question = it.stem.rsplit("\n\n", 1)[1]
+            assert f"Question: {question}" in it.method_steps
+
+
+GAP_MUTATIONS = {
+    "one-word evidence": (_mut("questions.0.evidence", "crabs"), "evidence is too short"),
+    "choices equal after punctuation": (_mut("questions.0.choices", ["Three", "Four", "Four.", "Six"]), "4 distinct"),
+    "a choice is quoted in the stem": (_mut("questions.1.stem", "Did Ella lose count because a wave refilled the pool?"),
+                                       "word-for-word in the stem"),
+    "non-text choice (YAML number)": (_mut("questions.0.choices", [3, 4, 5, 6]), "must be text"),
+    "compare without two texts": (lambda p: p.__setitem__("year", 9) or p.__setitem__("id", "y9-narr-test-01")
+                                  or p["questions"][2].update(skill="compare") or p, "Text A and Text B"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(GAP_MUTATIONS))
+def test_validator_rejects_audit_gaps(name):
+    mutate, needle = GAP_MUTATIONS[name]
+    p = mutate(copy.deepcopy(_good()))
+    errs = nr.validate_passage(p, p["year"], "t")
+    assert any(needle in e for e in errs), f"{name}: expected a problem mentioning {needle!r}, got {errs}"
