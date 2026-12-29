@@ -12,8 +12,11 @@ import copy
 import pathlib
 import random
 import re
+import sys
 
 import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
 from mentar.engine import naplan_items as ni
 from mentar.engine import naplan_reading as nr
@@ -35,7 +38,7 @@ def _good() -> dict:
     return {
         "schema": nr.SCHEMA, "id": "y5-narr-test-01", "year": 5, "text_type": "narrative",
         "title": "The Rock Pool", "difficulty": "C", "body": body, "word_count": nr.count_words(body),
-        "author": "mentar", "provenance": "original",
+        "author": "mentar", "provenance": "original", "created": "2026-12-29",
         "questions": [
             {"id": "q1", "skill": "find_info", "kind": "mc", "stem": "How many crabs did Ella count first?",
              "choices": ["Three", "Four", "Five", "Six"], "answer": "B", "evidence": "She counted four crabs"},
@@ -78,6 +81,8 @@ MUTATIONS = {
     "wrong year": (_mut("year", 3), "year must be 5"),
     "bad text type": (_mut("text_type", "essay"), "text_type"),
     "bad difficulty": (_mut("difficulty", "Z"), "difficulty"),
+    "created in the future": (_mut("created", "2999-01-01"), "future"),
+    "created not a date": (_mut("created", "soon"), "created must"),
     "not original": (_mut("provenance", "adapted"), "provenance"),
     "branding in title": (_mut("title", "A NAPLAN Test"), "branding"),
     "markdown in body": (_mut("body", "Some *bold* text.\n\nMore."), "plain text"),
@@ -337,3 +342,39 @@ def test_validator_rejects_audit_gaps(name):
     p = mutate(copy.deepcopy(_good()))
     errs = nr.validate_passage(p, p["year"], "t")
     assert any(needle in e for e in errs), f"{name}: expected a problem mentioning {needle!r}, got {errs}"
+
+
+def test_help_examples_leave_the_session_rng_where_it_was():
+    """Pressing Help must not change what the child is asked next, or the answer order."""
+    fn = {"x": ni.NAPLAN_ITEM_SOURCES["naplan_y5_reading"]["nap5r_find_info"]}
+    plain, helped = ItemGenerator(fn, rng=random.Random(4)), ItemGenerator(fn, rng=random.Random(4))
+    for _ in range(12):
+        a, b = plain.sample("x"), helped.sample("x")
+        assert (a.stem, a.choices) == (b.stem, b.choices)
+        examples = {helped.example("x").stem for _ in range(8)}
+        assert len(examples) > 1, "retries must be able to find a different question"
+
+
+def test_a_passage_file_that_is_not_yaml_names_the_file(tmp_path, monkeypatch):
+    (tmp_path / "y3").mkdir()
+    (tmp_path / "y3" / "broken.yaml").write_text("questions: [unclosed", encoding="utf-8")
+    monkeypatch.setattr(nr, "reading_dir", lambda: tmp_path)
+    nr.load_passages.cache_clear()
+    try:
+        with pytest.raises(RuntimeError, match="broken.yaml"):
+            nr.load_passages(3)
+    finally:
+        nr.load_passages.cache_clear()
+
+
+def test_a_missing_bank_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(nr, "reading_dir", lambda: tmp_path / "nowhere")
+    nr.load_passages.cache_clear()
+    try:
+        assert any("0 passages" in e for e in nr.validate_bank(3))
+    finally:
+        nr.load_passages.cache_clear()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

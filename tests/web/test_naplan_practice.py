@@ -171,3 +171,22 @@ def test_a_naplan_pack_runs_a_tutored_session(key):
     assert "<form" in body and 'name="answer' in body or 'type="radio"' in body
     r = c.post("/answer", data={"answer": "A"}, headers={"HX-Request": "true"})
     assert r.status_code in (200, 302, 303)
+
+
+def test_a_broken_reading_bank_stops_startup_not_the_lesson(monkeypatch):
+    _skip_if_no_flask()
+    app_mod, _c, _s = _client(enabled=["au_naplan_year3_reading"])
+    monkeypatch.setattr(app_mod, "validate_bank", lambda year: ["Year 3: 0 passages"])
+    with pytest.raises(RuntimeError, match="reading passage bank"):
+        app_mod._scan_enabled_templates()
+
+
+def test_setup_page_counts_the_packs_it_ships():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client()
+    body = c.get("/setup/curriculum").get_data(as_text=True)
+    assert f"Mentar ships {len(app_mod._all_packs_with_state())} curriculum packs" in body
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

@@ -61,6 +61,7 @@ from mentar.engine.fringe import DEFAULT_MASTERY_THRESHOLD, is_mastered
 from mentar.engine.item_sources import build_registry
 from mentar.engine.itembank import load_item_bank
 from mentar.engine.itemgen import CompositeItemSource, ItemGenerator
+from mentar.engine.naplan_reading import validate_bank
 from mentar.inference import (
     load_inference_config,
     make_llm_call,
@@ -318,6 +319,13 @@ def _scan_enabled_templates() -> None:
                 "engine/item_sources.py or fix the template's item_source: field."
             )
         _source = _ITEM_SOURCE_REGISTRY[_source_name]
+        # A reading pack is only as good as its passage files: fail here, not on the
+        # child's first question.
+        _reading = re.fullmatch(r"naplan_y(\d)_reading", _source_name)
+        if _reading and (_problems := validate_bank(int(_reading.group(1)))):
+            raise RuntimeError(
+                f"template {_path}: the reading passage bank is missing or broken: {_problems[:5]}"
+            )
         if _meta["section"] is not None and _meta["section"] not in KNOWN_SECTIONS:
             raise RuntimeError(
                 f"template {_path} names section={_meta['section']!r}, which is not in "
@@ -1217,13 +1225,13 @@ def setup_curriculum():
     section_years = sorted({f"{p['country'] or 'General'}|{p['year_level']}"
                             for p in _all_packs_with_state() if p["section"]})
     if request.method == "GET":
-        return render_template("setup_curriculum.html", choices=choices, result=None,
+        return render_template("setup_curriculum.html", pack_count=len(_all_packs_with_state()), choices=choices, result=None,
                                section_years=section_years)
 
     country = request.form.get("country", "").strip()
     year = request.form.get("year_level", "").strip()
     if not country or not year:
-        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
+        return render_template("setup_curriculum.html", pack_count=len(_all_packs_with_state()), choices=choices, section_years=section_years,
                                result={"ok": False,
                                        "error": "Pick a country and a year to continue."})
     # A test-style practice section (NAPLAN practice) is the parent's explicit choice, so the
@@ -1233,7 +1241,7 @@ def setup_curriculum():
               if (p["country"] or "General") == country and p["year_level"] == year
               and (with_sections or not p["section"])]
     if not picked:
-        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
+        return render_template("setup_curriculum.html", pack_count=len(_all_packs_with_state()), choices=choices, section_years=section_years,
                                result={"ok": False,
                                        "error": f"No packs found for {country_name(country)} {year}."})
     # ADD to what is on; never silently switch off the pilot/practice packs a
@@ -1242,7 +1250,7 @@ def setup_curriculum():
         _ENABLED_PACKS.add(key)
     ok, err = _apply_pack_change()
     if not ok:
-        return render_template("setup_curriculum.html", choices=choices, section_years=section_years,
+        return render_template("setup_curriculum.html", pack_count=len(_all_packs_with_state()), choices=choices, section_years=section_years,
                                result={"ok": False, "error": err})
     app.logger.info("first-run curriculum picker enabled %d pack(s) for %s %s",
                     len(picked), country, year)

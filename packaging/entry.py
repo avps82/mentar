@@ -72,6 +72,13 @@ def _selftest() -> int:
         problems.append(f"only {len(templates)} curriculum templates bundled; expected 100+")
 
     try:
+        from mentar.engine.naplan_reading import YEARS, validate_bank
+        for year in YEARS:
+            problems.extend(validate_bank(year)[:3])
+    except Exception as exc:  # a self-check reports, it does not crash
+        problems.append(f"NAPLAN reading bank failed to load: {exc}")
+
+    try:
         from mentar.db.store import _SCHEMA_PATH
 
         if not _SCHEMA_PATH.exists():

@@ -419,6 +419,7 @@ class ItemGenerator:
         self._gens = generators if generators is not None else DEFAULT_GENERATORS
         self._rng = rng or random.Random()
         self._recent: dict[str, deque[str]] = {}  # per-node no-repeat window (see sample)
+        self._example_rng: random.Random | None = None  # self-dealing examples (see example)
 
     def has(self, node_id: str) -> bool:
         return node_id in self._gens
@@ -455,7 +456,7 @@ class ItemGenerator:
         # GenFn to a keyword builder rather than count commas one more time.
         visual = tuple(result[7]) if len(result) > 7 and result[7] else None
         return Item(
-            id=f"gen-{node_id}-{self._rng.randrange(10 ** 9)}",
+            id=f"gen-{node_id}-{(rng or self._rng).randrange(10 ** 9)}",
             node=node_id, problem=problem, answer=answer,
             answer_type=answer_type, checker=checker, choices=choices, stem=stem,
             method_steps=method_steps, format_hint=format_hint, visual=visual,
@@ -492,9 +493,12 @@ class ItemGenerator:
         # the no-repeat window. exclude_id is irrelevant (ids are unique per draw).
         # A self-dealing generator keeps its deck per rng it is handed, so an example drawn
         # with the session rng would pop a card from the LIVE deck (Help asks up to 8 times
-        # per press): a scratch rng, seeded from the session's, gives it a deck of its own.
+        # per press). Examples get an rng of their own, derived from the session's state
+        # WITHOUT drawing from it, so pressing Help never changes what is asked next.
         if getattr(self._gens.get(node_id), "deals_own_deck", False):
-            return self._make(node_id, rng=random.Random(self._rng.getrandbits(64)))
+            if self._example_rng is None:
+                self._example_rng = random.Random(repr(self._rng.getstate()))
+            return self._make(node_id, rng=self._example_rng)
         return self._make(node_id)
 
 

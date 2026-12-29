@@ -10,8 +10,11 @@ from __future__ import annotations
 import pathlib
 import random
 import re
+import sys
 
 import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
 from mentar.engine import naplan_items as ni
 from mentar.engine.itemgen import ItemGenerator
@@ -345,3 +348,7 @@ def test_a_ten_question_session_rarely_repeats_a_word(src, nid):
         stems = [(i.stem or i.problem) for i in (gen.sample(nid) for _ in range(10))]
         repeats += len(set(stems)) < 10
     assert repeats / 300 < 0.15, f"{repeats}/300 sessions repeated a question"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

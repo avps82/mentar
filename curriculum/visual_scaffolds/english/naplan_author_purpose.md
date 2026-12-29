@@ -5,7 +5,7 @@ description: Visual scaffold hints for why an author wrote a text (to inform, pe
 tags: [english, reading, purpose, naplan, visual-scaffold]
 subject: english
 topic_keywords: [author's purpose]
-timestamp: "2026-12-30T00:00:00Z"
+timestamp: "2026-12-29T00:00:00Z"
 ---
 
 When writing or explaining this question, use ONE of these visual structures:

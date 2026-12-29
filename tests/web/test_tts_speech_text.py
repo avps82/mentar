@@ -76,10 +76,6 @@ def test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters():
     assert "BB" in genotype and "genotype" in genotype, genotype
 
 
-if __name__ == "__main__":
-    test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters()
-    print("  ✓ test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters")
-
 
 def test_exponents_are_spoken_as_a_teacher_says_them():
     """2026-08-18: the quadratic families display "4x^2" (caret is the
@@ -98,3 +94,25 @@ def test_exponents_are_spoken_as_a_teacher_says_them():
     assert "x squared" in sq and "^" not in sq
     assert "s cubed" in cu and "^" not in cu
     assert "2 to the power of 10" in pw and "^" not in pw
+
+
+def test_a_title_line_gets_a_pause_before_the_passage():
+    if shutil.which("node") is None:
+        import pytest
+        pytest.skip("node not installed (tts.js is browser code)")
+
+    titled, plain = _speak([
+        "Look, But Leave It\n\nAt low tide the rocks were wet.\n\nWhy?",
+        "The end.\n\nThe next part.",
+    ])
+    assert "Leave It. At low tide" in titled, titled
+    assert ".." not in plain, plain
+
+
+
+if __name__ == "__main__":
+    test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters()
+    print("  ✓ test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters")
+    test_exponents_are_spoken_as_a_teacher_says_them()
+    test_a_title_line_gets_a_pause_before_the_passage()
+    print("  ✓ tts speech text")

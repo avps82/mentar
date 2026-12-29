@@ -91,6 +91,9 @@
   function forSpeech(text) {
     return text
       .replace(EMOJI_RE, "")
+      // A blank line after a line with no punctuation (a passage title) is a
+      // pause; collapsing whitespace alone read the title into the first line.
+      .replace(/([^\s.!?:;,"'”’)\]])[ \t]*\n[ \t]*\n/g, "$1.\n\n")
       .replace(/[→⇒]/g, ",")
       // Exponents (2026-08-18): the quadratic families display "4x^2" (the
       // caret is the verifier-accepted form). Spoken, an engine skips the

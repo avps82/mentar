@@ -14,6 +14,7 @@ validation report an author works against.
 from __future__ import annotations
 
 import re
+from datetime import date
 from functools import cache
 from pathlib import Path
 
@@ -94,6 +95,13 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
         bad(f"difficulty must be one of {DIFFICULTIES}")
     if p.get("provenance") != "original":
         bad("provenance must be 'original'")
+    try:
+        created = date.fromisoformat(str(p.get("created")))
+    except ValueError:
+        bad("created must be a date like 2026-12-29")
+    else:
+        if created > date.today():
+            bad(f"created {created} is in the future")
     for key in ("title", "body", "author"):
         if not isinstance(p.get(key), str) or not p[key].strip():
             bad(f"missing {key}")
@@ -188,7 +196,10 @@ def load_passages(year: int) -> tuple[dict, ...]:
     d = reading_dir() / f"y{year}"
     out = []
     for path in sorted(d.glob("*.yaml")) if d.is_dir() else []:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            raise RuntimeError(f"reading passage {path} is not valid YAML: {exc}") from exc
         if isinstance(data, dict):
             data["_source"] = f"y{year}/{path.name}"
             out.append(data)
