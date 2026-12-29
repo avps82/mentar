@@ -175,6 +175,7 @@ mentar/
 │   ├── grounding/           # ZIM reader + resolver + data-wrapper (retrieval grounding)
 │   ├── inference/           # LLM abstraction layer (swappable backends)
 │   ├── eval/                # Deterministic verifiers + model-eval harness
+│   ├── naplan/              # Exam mode: timed NAPLAN-style practice tests (no Flask, no DB)
 │   ├── db/                  # Local SQLite store (schema + access + adapter)
 │   ├── tools/               # Template validator, doc-path checker, etc.
 │   ├── cli/                 # Command-line entry points
