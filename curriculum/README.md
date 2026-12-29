@@ -51,3 +51,6 @@ own group, e.g. **NAPLAN practice (Australia)**. `KNOWN_SECTIONS` in `web/app.py
 names; an unknown one stops the app at startup. Sectioned packs are **off** after the first-run
 "turn on this year" step unless the parent ticks the NAPLAN box. The NAPLAN templates are generated
 by `scripts/build_naplan_templates.py` (seeds are real generator draws): edit the specs there.
+
+Reading passages for the NAPLAN section live in `curriculum/itembank/naplan_reading/` (validated by
+`engine/naplan_reading.py`; check them with `scripts/check_naplan_reading.py`).
