@@ -248,6 +248,12 @@ def test_spelling_bank_is_well_formed():
             assert all(w != word for w in wrong)
 
 
+def test_every_bank_word_has_a_sentence_with_one_blank():
+    """A spelling question is a sentence with a gap, so each word needs one."""
+    for year, bank in ni._SPELL.items():
+        assert set(ni._PROOF[year]) == set(bank), f"Year {year}: words without a sentence: {set(bank) ^ set(ni._PROOF[year])}"
+
+
 def test_proofread_sentences_use_bank_words_and_have_enough_distractors():
     for year, sents in ni._PROOF.items():
         for word, sent in sents.items():
@@ -296,5 +302,45 @@ def test_the_tripwire_itself_fires():
     """Mutation check: the SAME scan the tripwire uses must catch a listed fragment that
     really is generated (the stem every spelling item carries), and stay quiet on one
     that is not."""
-    assert _first_listed_fragment_hit(["which word is spelt correctly"], per_node=5) is not None
+    assert _first_listed_fragment_hit(["for the gap"], per_node=5) is not None
     assert _first_listed_fragment_hit(["zz-not-a-real-fragment-zz"], per_node=5) is None
+
+
+# ── the no-repeat window must actually work for spelling questions ─────────────────────
+
+_SPELLING_NODES = [(f"naplan_y{y}_conventions", f"nap{y}c_{k}") for y in (3, 5, 7, 9)
+                   for k in ("spelling", "proofread")]
+
+
+@pytest.mark.parametrize("src,nid", _SPELLING_NODES)
+def test_spelling_question_text_is_unique_per_word(src, nid):
+    """The window keys mc4 items on their question text (itemgen._dedup_key). If two
+    different words ever shared a question text the window would treat them as one."""
+    year = int(src.split("_")[1][1:])
+    stems: dict[str, str] = {}
+    for it in _draw(src, nid, 600):
+        stem = it.stem or it.problem
+        answer = it.choices[ord(it.answer) - 65]
+        assert stems.setdefault(stem, answer) == answer, f"one question text, two answers: {stem!r}"
+    assert len(stems) == len(ni._SPELL[year]), "every word should come up and have its own text"
+
+
+@pytest.mark.parametrize("src,nid", _SPELLING_NODES)
+def test_no_word_repeats_inside_the_no_repeat_window(src, nid):
+    """Mutation-minded: with the old fixed stem ("Which word is spelt correctly?") every draw
+    looked new and a word repeated in about 80% of ten-question sessions."""
+    gen = ItemGenerator({nid: ni.NAPLAN_ITEM_SOURCES[src][nid]}, rng=random.Random(4))
+    seq = [(i.stem or i.problem) for i in (gen.sample(nid) for _ in range(400))]
+    window = ItemGenerator._NO_REPEAT_WINDOW
+    for k in range(len(seq) - window):
+        assert seq[k + window] not in seq[k:k + window], f"repeat within {window} questions at draw {k + window}"
+
+
+@pytest.mark.parametrize("src,nid", _SPELLING_NODES)
+def test_a_ten_question_session_rarely_repeats_a_word(src, nid):
+    repeats = 0
+    for seed in range(300):
+        gen = ItemGenerator({nid: ni.NAPLAN_ITEM_SOURCES[src][nid]}, rng=random.Random(seed))
+        stems = [(i.stem or i.problem) for i in (gen.sample(nid) for _ in range(10))]
+        repeats += len(set(stems)) < 10
+    assert repeats / 300 < 0.15, f"{repeats}/300 sessions repeated a question"

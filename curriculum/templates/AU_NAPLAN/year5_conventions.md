@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which word is spelt correctly? A) comittee  B) commmittee  C) committee  D) commitee. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“The school _____ meets on Tuesdays.” A) comittee  B) commmittee  C) committee  D) commitee. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“Today is a specail day for our class.” A) class  B) Today  C) specail  D) is. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“The school comittee meets on Tuesdays.” A) comittee  B) meets  C) Tuesdays  D) school. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

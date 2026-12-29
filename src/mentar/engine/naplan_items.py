@@ -297,7 +297,7 @@ _SPELL = {
 }
 
 # Sentences for proofreading: `{w}` is filled with ONE misspelling of the named bank word.
-_PROOF = {
+_PROOF_FIRST = {
     3: {"because": "I stayed inside {w} it was raining.", "friend": "My best {w} lives down the street.",
         "again": "Please read the story {w}.", "different": "The two puppies look very {w}.",
         "beautiful": "The garden looked {w} in spring.", "people": "Many {w} came to the picnic.",
@@ -324,13 +324,116 @@ _PROOF = {
 }
 
 
+# The rest of the bank, so EVERY word has a sentence (a spelling question is now a sentence
+# with a blank, which also makes each question's text unique -- see gen_spelling_choice).
+_PROOF_REST = {
+    3: {
+        "said": "Mum {w} we could go to the park.",
+        "believe": "I {w} that you can do it.",
+        "bought": "Dad {w} fresh bread at the shop.",
+        "caught": "She {w} the ball with both hands.",
+        "choose": "You can {w} one book to borrow.",
+        "enough": "We have {w} apples for everyone.",
+        "island": "We sailed to a small {w} in the bay.",
+        "knew": "He {w} the answer straight away.",
+        "learn": "We {w} new songs in music class.",
+        "minute": "Please wait one {w} while I find my shoes.",
+        "neighbour": "Our {w} has a friendly dog.",
+        "often": "We {w} walk to school together.",
+        "quiet": "The library is a {w} place.",
+        "straight": "Draw a {w} line with your ruler.",
+        "through": "The train went {w} the long tunnel.",
+        "thought": "I {w} it would rain today.",
+        "whole": "She ate the {w} sandwich.",
+        "year": "My brother starts school next {w}.",
+        "young": "The {w} puppy chased its tail.",
+        "write": "Please {w} your name at the top."
+    },
+    5: {
+        "definitely": "I will {w} bring my hat to the picnic.",
+        "interesting": "The museum visit was very {w}.",
+        "material": "The shirt is made from soft {w}.",
+        "occasion": "A birthday is a happy {w}.",
+        "parliament": "Laws for the country are made in {w}.",
+        "particular": "Is there a {w} book you want?",
+        "privilege": "It is a {w} to meet the author.",
+        "queue": "We stood in a long {w} for ice cream.",
+        "recognise": "Did you {w} the girl in the photo?",
+        "restaurant": "We ate dinner at a {w} by the river.",
+        "sentence": "Every {w} must begin with a capital letter.",
+        "surprise": "The party was a lovely {w}.",
+        "address": "Write your {w} on the envelope.",
+        "argument": "She made a clear {w} for a later bedtime.",
+        "beginning": "The {w} of the story was exciting.",
+        "calendar": "Circle the date on the {w}.",
+        "category": "Sort the animals into each {w}.",
+        "committee": "The school {w} meets on Tuesdays.",
+        "disappear": "Watch the coin {w} in the magician's hand.",
+        "embarrass": "Please do not {w} your little brother."
+    },
+    7: {
+        "accommodation": "The hotel offers cheap {w} for students.",
+        "acquaintance": "She is an {w} of my aunt.",
+        "apparent": "It was {w} that he had not studied.",
+        "appearance": "His sudden {w} startled the cat.",
+        "conscience": "A clear {w} helps you sleep well.",
+        "conscious": "He was {w} of the noise behind him.",
+        "desperate": "The hikers made a {w} call for help.",
+        "dilemma": "She faced a difficult {w} about which team to join.",
+        "discipline": "Practice takes {w} and patience.",
+        "exaggerate": "Please do not {w} the size of the fish.",
+        "existence": "Scientists debated the {w} of life elsewhere.",
+        "fascinate": "Space facts {w} my younger sister.",
+        "guarantee": "The shop will {w} the repair for a year.",
+        "harass": "It is wrong to {w} other students online.",
+        "humorous": "The comedian told a {w} story.",
+        "maintenance": "The bridge is closed for {w} this week.",
+        "mischievous": "The {w} puppy hid my shoes.",
+        "occurrence": "A rainbow here is a rare {w}.",
+        "physical": "Swimming is good {w} exercise.",
+        "pronunciation": "Her {w} of the French word was perfect."
+    },
+    9: {
+        "ambiguous": "The instructions were {w} and easy to misread.",
+        "anonymous": "The donor chose to remain {w}.",
+        "bureaucracy": "Too much {w} slowed the project down.",
+        "camouflage": "The lizard's {w} hid it from predators.",
+        "conscientious": "She is a {w} student who checks her work.",
+        "correspondence": "The two friends kept up their {w} for years.",
+        "criticism": "He accepted the {w} calmly.",
+        "eligible": "Only students over twelve are {w} to enter.",
+        "entrepreneur": "The young {w} started her own business.",
+        "fluorescent": "Cyclists wear {w} vests at dusk.",
+        "hypocrisy": "Many people saw his {w} as unfair.",
+        "labyrinth": "The maze was a confusing {w}.",
+        "liaison": "She acts as a {w} between the two schools.",
+        "miscellaneous": "The drawer was full of {w} items.",
+        "perseverance": "Her {w} won her the race in the end.",
+        "phenomenon": "An eclipse is a natural {w}.",
+        "sacrilegious": "Some found the joke {w}.",
+        "silhouette": "We saw her {w} against the window.",
+        "vacuum": "Sound cannot travel in a {w}.",
+        "pursue": "He plans to {w} a career in science."
+    }
+}
+_PROOF = {y: {**_PROOF_FIRST[y], **_PROOF_REST[y]} for y in _PROOF_FIRST}
+
+
 def gen_spelling_choice(year: int) -> GenFn:
-    bank = _SPELL[year]
+    """Pick the right spelling to finish a sentence.
+
+    The sentence is in the question on purpose: the no-repeat window keys a multiple-choice
+    item on its question text (itemgen._dedup_key), so a stem that never changes ("Which
+    word is spelt correctly?") makes every draw look new and the window never fires.
+    With the sentence in the stem each word is a distinct question, and it also asks the
+    child to spell a word in context, as the real test does."""
+    bank, sentences = _SPELL[year], _PROOF[year]
 
     def gen(rng: random.Random):
         word = rng.choice(list(bank))
         options, idx = _place(rng, word, list(bank[word]))
-        return _mc("Which word is spelt correctly?", options, idx)
+        blank = sentences[word].format(w="_____")
+        return _mc(f"Choose the correct spelling for the gap.\n\n“{blank}”", options, idx)
     return gen
 
 
@@ -339,7 +442,9 @@ def gen_proofread_choice(year: int) -> GenFn:
 
     def gen(rng: random.Random):
         word = rng.choice(list(sentences))
-        bad = rng.choice(bank[word])
+        # One fixed misspelling per word: the question text (which carries the misspelling)
+        # must be the same each time this word comes up, or the no-repeat window cannot see it.
+        bad = bank[word][sum(map(ord, word)) % 3]
         sentence = sentences[word].format(w=bad)
         tokens = [t.strip(".,!?\"'") for t in sentence.split()]
         others = list(dict.fromkeys(t for t in tokens if t != bad and len(t) >= 2))

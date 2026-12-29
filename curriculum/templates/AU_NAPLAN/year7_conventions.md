@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which word is spelt correctly? A) perisistent  B) persistint  C) persistent  D) persistant. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“A _____ effort pays off.” A) perisistent  B) persistint  C) persistent  D) persistant. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“He studied a foreing language.” A) language  B) studied  C) foreing  D) He. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“A rainbow here is a rare occurence.” A) occurence  B) here  C) rare  D) rainbow. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which word is spelt correctly? A) unamimous  B) unanimouse  C) unanimous  D) unanimus. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“The vote was _____.” A) unamimous  B) unanimouse  C) unanimous  D) unanimus. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“Ants live in a strict hierachy.” A) strict  B) Ants  C) live  D) hierachy. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“We saw her silhouete against the window.” A) We  B) window  C) against  D) silhouete. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

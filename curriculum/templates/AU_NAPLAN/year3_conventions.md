@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which word is spelt correctly? A) yeare  B) yaer  C) year  D) yeer. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“My brother starts school next _____.” A) yeare  B) yaer  C) year  D) yeer. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“We hurd a loud noise last night.” A) night  B) noise  C) last  D) hurd. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“My brother starts school next yeare.” A) school  B) brother  C) yeare  D) starts. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
