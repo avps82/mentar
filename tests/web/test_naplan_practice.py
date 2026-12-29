@@ -51,6 +51,25 @@ def test_naplan_group_sorts_by_year_then_domain():
         "au_naplan_year3_numeracy", "au_naplan_year3_conventions", NUM5, CONV5]
 
 
+def test_reading_follows_conventions_inside_a_year():
+    _skip_if_no_flask()
+    keys = ["au_naplan_year5_reading", CONV5, NUM5]
+    app_mod, _c, _s = _client(enabled=keys)
+    assert _groups(app_mod)["NAPLAN practice (Australia)"] == [NUM5, CONV5, "au_naplan_year5_reading"]
+
+
+def test_reading_question_shows_the_passage_with_paragraph_breaks():
+    """The passage is part of the question text; paragraph breaks must survive to the page."""
+    _skip_if_no_flask()
+    key = "au_naplan_year3_reading"
+    _app, c, _s = _client(enabled=[key])
+    c.post("/choose", data={"subject": key})
+    body = c.get("/learn").get_data(as_text=True)
+    q = body.split('class="question-text"')[1].split("</div>")[0]
+    assert q.count("\n\n") >= 2, "paragraph breaks were lost"
+    assert "^" not in q and "**" not in q, "the title must not show bold/exponent markers"
+
+
 def test_no_naplan_group_when_no_naplan_pack_is_on():
     _skip_if_no_flask()
     app_mod, _c, _s = _client(enabled=[MATHS5])
@@ -138,7 +157,8 @@ def test_setup_checkbox_works_without_javascript_and_does_not_overclaim():
     assert "timed" not in label.lower() and "not official" in label.lower()
 
 
-@pytest.mark.parametrize("key", [NUM3, NUM5, CONV5, "au_naplan_year9_conventions", "au_naplan_year7_numeracy"])
+@pytest.mark.parametrize("key", [NUM3, NUM5, CONV5, "au_naplan_year9_conventions", "au_naplan_year7_numeracy",
+                                 "au_naplan_year3_reading", "au_naplan_year9_reading"])
 def test_a_naplan_pack_runs_a_tutored_session(key):
     """/choose then /learn serves a real question from a NAPLAN node, and an answer is
     accepted -- the same path every other pack takes (the tutor itself is unchanged)."""
@@ -151,3 +171,36 @@ def test_a_naplan_pack_runs_a_tutored_session(key):
     assert "<form" in body and 'name="answer' in body or 'type="radio"' in body
     r = c.post("/answer", data={"answer": "A"}, headers={"HX-Request": "true"})
     assert r.status_code in (200, 302, 303)
+
+
+def test_a_broken_reading_bank_stops_startup_not_the_lesson(monkeypatch):
+    _skip_if_no_flask()
+    app_mod, _c, _s = _client(enabled=["au_naplan_year3_reading"])
+    monkeypatch.setattr(app_mod, "runtime_problems", lambda year: ["Year 3: 0 passages"])
+    with pytest.raises(RuntimeError, match="reading passage bank"):
+        app_mod._scan_enabled_templates()
+
+
+def test_switching_on_a_reading_pack_with_a_broken_bank_reports_and_changes_nothing(monkeypatch):
+    """At toggle time the same check runs inside _apply_pack_change: the parent gets the error
+    in the toggle's response, the pack stays off, and the packs already on are still loaded
+    (the scan clears SUBJECTS first, so a failed rollback would leave it half-empty)."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[NUM5])
+    monkeypatch.setattr(app_mod, "runtime_problems",
+                        lambda year: ["y3/x.yaml: missing body"] if year == 3 else [])
+    r = c.post("/settings/curricula/au_naplan_year3_reading/enable")
+    assert r.status_code == 400 and "reading passage bank" in r.get_json()["error"]
+    assert "au_naplan_year3_reading" not in app_mod._ENABLED_PACKS
+    assert set(app_mod.SUBJECTS) == {NUM5}
+
+
+def test_setup_page_counts_the_packs_it_ships():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client()
+    body = c.get("/setup/curriculum").get_data(as_text=True)
+    assert f"Mentar ships {len(app_mod._all_packs_with_state())} curriculum packs" in body
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

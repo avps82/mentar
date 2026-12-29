@@ -1,0 +1,85 @@
+schema: naplan-reading/1
+id: "y9-poem-rockpool-01"
+year: 9
+text_type: poetry
+title: "Low Tide"
+difficulty: "C"
+word_count: 245
+body: |
+  When the sea steps back in the late afternoon
+  it leaves the rock shelf bare and shining,
+  a floor of dark stone pocked with pools
+  like windows someone forgot to close.
+
+  I crouch at the edge of the nearest one.
+  At first there is nothing: sky, my own face,
+  a strand of weed that sways and settles.
+  Then the water remembers it is full.
+
+  A crab sidles out from under a ledge,
+  polite and sideways, like a guest leaving early.
+  An anemone opens its soft red fist.
+  Small fish flick and vanish, flick and vanish,
+  quick as a rumour passing through a crowd.
+
+  Everything here has learned to wait.
+  Again and again the ocean leaves them stranded,
+  again and again it comes back with its arms full,
+  and in between they make a world
+  in a bowl of rock no wider than my arms.
+
+  I think of the whole long coastline
+  dotted with these small, bright rooms,
+  each one ruled by its own slow weather,
+  each one waiting, without complaint,
+  for the tide to remember them.
+
+  Behind me the light is going gold.
+  The first wave slaps against the outer rocks,
+  then the next, a little nearer,
+  and I step back the way the sea stepped back,
+  carefully, leaving everything as I found it.
+
+  By morning the pools will be gone again,
+  folded into the grey body of the sea,
+  and no one will know I knelt here
+  reading the small print of the shore.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Which creature does the speaker compare to 'a guest leaving early'?"
+    choices: ["an anemone", "a crab", "a small fish", "a strand of weed"]
+    answer: "B"
+    evidence: "polite and sideways, like a guest leaving early"
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "What does the simile 'quick as a rumour passing through a crowd' suggest about the fish?"
+    choices: ["They move swiftly and are hard to keep track of.", "They are noisy and disturb the other creatures.", "They are a danger to anything that they meet.", "They gather together in one large, slow group."]
+    answer: "A"
+    evidence: "quick as a rumour passing through a crowd"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "What does the line 'carefully, leaving everything as I found it' suggest about the speaker?"
+    choices: ["They are in a hurry to get home before dark.", "They plan to come back and collect the creatures.", "They are disappointed by what they have seen.", "They respect the rock pools and what lives there."]
+    answer: "D"
+    evidence: "leaving everything as I found it"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "How does the final stanza differ from the stanzas before it?"
+    choices: ["It describes a new creature found in the pool.", "It shifts back to the speaker's early childhood.", "It looks ahead to when the pools are covered again.", "It changes from the speaker's voice to the sea's voice."]
+    answer: "C"
+    evidence: "By morning the pools will be gone again,"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best expresses the main idea of the poem?"
+    choices: ["The ocean is too dangerous for people to explore.", "Rock pools are dull until the tide comes back in.", "Sea creatures feel very lonely when the tide goes out.", "Small rock pools hold whole worlds worth noticing."]
+    answer: "D"
+    evidence: "reading the small print of the shore"

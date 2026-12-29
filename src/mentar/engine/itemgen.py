@@ -419,15 +419,16 @@ class ItemGenerator:
         self._gens = generators if generators is not None else DEFAULT_GENERATORS
         self._rng = rng or random.Random()
         self._recent: dict[str, deque[str]] = {}  # per-node no-repeat window (see sample)
+        self._example_rng: random.Random | None = None  # self-dealing examples (see example)
 
     def has(self, node_id: str) -> bool:
         return node_id in self._gens
 
-    def _make(self, node_id: str) -> Item | None:
+    def _make(self, node_id: str, rng: random.Random | None = None) -> Item | None:
         gen = self._gens.get(node_id)
         if gen is None:
             return None
-        result = gen(self._rng)
+        result = gen(rng or self._rng)
         answer_type, checker, third, answer = result[:4]
         # mc generators return a 5th element (the structured choice texts, A/B/C/D
         # order) -- when present, `third` is the STEM (no inline options) and the
@@ -455,7 +456,7 @@ class ItemGenerator:
         # GenFn to a keyword builder rather than count commas one more time.
         visual = tuple(result[7]) if len(result) > 7 and result[7] else None
         return Item(
-            id=f"gen-{node_id}-{self._rng.randrange(10 ** 9)}",
+            id=f"gen-{node_id}-{(rng or self._rng).randrange(10 ** 9)}",
             node=node_id, problem=problem, answer=answer,
             answer_type=answer_type, checker=checker, choices=choices, stem=stem,
             method_steps=method_steps, format_hint=format_hint, visual=visual,
@@ -474,7 +475,12 @@ class ItemGenerator:
         """
         recent = self._recent.setdefault(node_id, deque(maxlen=self._NO_REPEAT_WINDOW))
         item = None
-        for _ in range(self._NO_REPEAT_WINDOW):
+        # A generator that deals from its own shuffled deck (a small authored pool, e.g.
+        # NAPLAN reading passages) already never repeats before every question has been
+        # seen. Re-rolling against the window would only throw cards away: the pool is
+        # smaller than the window, so every roll "repeats" and the deck is used up.
+        own_deck = getattr(self._gens.get(node_id), "deals_own_deck", False)
+        for _ in range(1 if own_deck else self._NO_REPEAT_WINDOW):
             item = self._make(node_id)
             if item is None or _dedup_key(item) not in recent:
                 break
@@ -485,6 +491,14 @@ class ItemGenerator:
     def example(self, node_id: str, exclude_id: str | None = None) -> Item | None:
         # Doesn't consume/record — an example must not push a live question out of
         # the no-repeat window. exclude_id is irrelevant (ids are unique per draw).
+        # A self-dealing generator keeps its deck per rng it is handed, so an example drawn
+        # with the session rng would pop a card from the LIVE deck (Help asks up to 8 times
+        # per press). Examples get an rng of their own, derived from the session's state
+        # WITHOUT drawing from it, so pressing Help never changes what is asked next.
+        if getattr(self._gens.get(node_id), "deals_own_deck", False):
+            if self._example_rng is None:
+                self._example_rng = random.Random(repr(self._rng.getstate()))
+            return self._make(node_id, rng=self._example_rng)
         return self._make(node_id)
 
 

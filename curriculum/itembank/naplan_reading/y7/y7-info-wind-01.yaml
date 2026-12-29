@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y7-info-wind-01"
+year: 7
+text_type: information
+title: "Harvesting the Wind"
+difficulty: "E"
+word_count: 398
+body: |
+  If you have ever flown a kite on a blustery day, you have felt how much force the wind can carry. The string tugs at your hand, and the kite pulls as if it wants to escape. Wind turbines are machines designed to capture that same force and turn it into electricity.
+
+  Wind itself begins with the sun. The sun heats the Earth's surface unevenly: land warms up faster than water, and some areas receive more sunlight than others. Warm air rises, and cooler air moves in to take its place. This movement of air is what we feel as wind.
+
+  A modern wind turbine stands on a tall tower, many times the height of a house. At the top are long blades, usually three, shaped a little like the wings of an aeroplane. When the wind blows, the shape of the blades causes them to turn. The blades are connected to a shaft inside a housing at the top of the tower. As the shaft spins, it drives a generator, which converts the movement into electricity. Cables then carry the electricity down the tower and into the power network that supplies homes, schools and businesses.
+
+  Turbines work best where the wind is strong and steady. For this reason, they are often built on hills, along coastlines and on open plains. Some are even built out at sea, where winds are usually stronger and there are no hills or buildings to slow them down. A large group of turbines in one place is called a wind farm.
+
+  Wind is a renewable energy source, which means it will not run out. Unlike power stations that burn coal or gas, a wind turbine does not burn any fuel to make electricity, so it does not release greenhouse gases while it is running.
+
+  However, wind power also has challenges. The wind does not blow all the time, and on calm days turbines produce little or no electricity. This means wind farms need to be combined with other energy sources, or with ways of storing electricity, such as large batteries. Some people also object to the appearance of turbines on the landscape or to the sound they make.
+
+  Engineers continue to work on these challenges. Each improvement helps wind power play a bigger part in supplying electricity, using nothing more than the same moving air that lifts a kite into the sky.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, where are wind turbines often built?"
+    choices:
+      - "on hills, along coastlines and on open plains"
+      - "beside rivers, lakes and other bodies of water"
+      - "in the middle of large cities, on tall buildings"
+      - "in sheltered valleys, away from strong winds"
+    answer: "A"
+    evidence: "they are often built on hills, along coastlines and on open plains"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Using information from the text, why would a turbine in a deep, sheltered valley probably produce less electricity than one on a hilltop?"
+    choices:
+      - "The blades would be too long to turn inside the valley."
+      - "The hills around the valley would slow the wind down."
+      - "The valley would be too far away from the power cables."
+      - "The valley would receive less sunlight than the hilltop."
+    answer: "B"
+    evidence: "there are no hills or buildings to slow them down"
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer begin and end the text by mentioning a kite?"
+    choices:
+      - "To explain how kites were used to invent the first turbines."
+      - "To show that kites can also be used to make electricity."
+      - "To suggest that flying a kite is a form of renewable energy."
+      - "To link the topic to an experience many readers will know."
+    answer: "D"
+    evidence: "If you have ever flown a kite on a blustery day"
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "The text says a generator 'converts the movement into electricity'. What does 'converts' mean?"
+    choices:
+      - "stores something until it is needed"
+      - "measures how fast something moves"
+      - "changes something into a different form"
+      - "carries something over a very long distance"
+    answer: "C"
+    evidence: "which converts the movement into electricity"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What is the role of the paragraph that begins 'However, wind power also has challenges'?"
+    choices:
+      - "It explains how the sun's heat creates the wind."
+      - "It presents the problems with wind power after its benefits."
+      - "It describes each part of a turbine in order from base to top."
+      - "It summarises the main points of the whole text."
+    answer: "B"
+    evidence: "However, wind power also has challenges."

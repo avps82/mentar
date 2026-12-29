@@ -1,0 +1,62 @@
+schema: naplan-reading/1
+id: "y3-pers-garden-01"
+year: 3
+text_type: persuasive
+title: "A Garden for Our School"
+difficulty: "B"
+word_count: 140
+body: |
+  Dear Ms Okafor,
+
+  I am writing to ask if our school could start a vegetable garden. There is an empty patch of grass behind the library that would be perfect.
+
+  First, a garden would help us learn. We could measure how fast the plants grow in maths and write about them in English. We could see for ourselves how seeds turn into food.
+
+  Second, a garden would help us eat well. I think children would be keen to try vegetables they grew themselves. Our tuckshop could even use our lettuce and tomatoes.
+
+  Finally, looking after a garden is fun, and it is a great way to work as a team. My class has already offered to water the plants every morning.
+
+  Please think about our idea. I would be happy to help plan it.
+
+  Yours sincerely,
+
+  Ruby Tanaka, Year 3
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Where does Ruby want the garden to go?"
+    choices: ["next to the tuckshop", "beside the school oval", "behind the library", "inside her classroom"]
+    answer: "C"
+    evidence: "There is an empty patch of grass behind the library"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Who is Ms Okafor most likely to be?"
+    choices: ["Ruby's best friend", "the tuckshop helper", "a farmer who lives near the school", "the principal of Ruby's school"]
+    answer: "D"
+    evidence: "I am writing to ask if our school could start a vegetable garden."
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the letter, what does the word \"patch\" mean?"
+    choices: ["a piece of cloth sewn on", "a small area of ground", "a kind of green vegetable", "a hole in a wire fence"]
+    answer: "B"
+    evidence: "an empty patch of grass"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is the main idea of Ruby's letter?"
+    choices: ["The school should start a vegetable garden.", "The tuckshop should sell more lettuce and tomatoes.", "Maths lessons should be held outside.", "The library needs more books on plants."]
+    answer: "A"
+    evidence: "I am writing to ask if our school could start a vegetable garden."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does Ruby say her class has offered to water the plants?"
+    choices: ["to complain about watering plants", "to explain why plants need water", "to show the students will help care for it", "to ask the school to buy a new hose"]
+    answer: "C"
+    evidence: "My class has already offered to water the plants every morning."

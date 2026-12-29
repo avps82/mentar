@@ -1,0 +1,91 @@
+schema: naplan-reading/1
+id: "y5-poem-wind-01"
+year: 5
+text_type: poetry
+title: "The Wind Comes to Town"
+difficulty: "B"
+word_count: 193
+body: |
+  The wind came down from the hills at dawn
+  and rattled the gate by the old front lawn.
+  It tugged at the washing, it tossed every peg,
+  it wound round the letterbox, nipped at my leg.
+
+  It raced down the main street, it whistled and sang,
+  it swung on the sign where the bakery bell rang.
+  It scattered the leaves like a flock of brown birds
+  and blew back my voice when I shouted my words.
+
+  At recess it romped through the yard at our play
+  and carried our hats and our footballs away.
+  It rumbled the roof and it banged on the door,
+  then slipped through a window and danced on the floor.
+
+  Mum grumbled and chased the green bin down the drive,
+  but I loved how it made the whole street come alive.
+  The magpies flew sideways, the tall gum trees swayed,
+  and our dog chased the shadows the racing clouds made.
+
+  But late in the evening it lost all its puff.
+  It sighed through the branches, "I've played long enough."
+  It curled by the fence like a sleepy old cat
+  and purred to the moon, and that, friends, was that.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Where did the wind come from at the start of the poem?"
+    choices:
+      - "the sea"
+      - "the hills"
+      - "the main street"
+      - "the schoolyard"
+    answer: "B"
+    evidence: "The wind came down from the hills at dawn"
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "The poet says the wind 'whistled and sang' and 'danced on the floor'. What technique is the poet using?"
+    choices:
+      - "giving the wind human actions"
+      - "comparing two things using 'as'"
+      - "starting words with the same sound"
+      - "repeating one line in every verse"
+    answer: "A"
+    evidence: "it whistled and sang"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "How does the speaker of the poem feel about the windy day?"
+    choices:
+      - "annoyed, just like Mum"
+      - "frightened by the noise"
+      - "bored and wanting it to end"
+      - "excited and delighted"
+    answer: "D"
+    evidence: "but I loved how it made the whole street come alive"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "How is the poem organised?"
+    choices:
+      - "It lists reasons why wind can be a problem."
+      - "It compares the wind in summer and winter."
+      - "It follows the wind from dawn until evening."
+      - "It follows the wind on a trip around the world."
+    answer: "C"
+    evidence: "But late in the evening it lost all its puff."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "What is the poet's main purpose?"
+    choices:
+      - "to entertain with a lively picture of wind"
+      - "to warn readers to stay inside when it is windy"
+      - "to explain to readers how the wind is formed"
+      - "to persuade readers to tie down their rubbish bins"
+    answer: "A"
+    evidence: "It raced down the main street, it whistled and sang,"

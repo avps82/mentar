@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y5-narr-bakery-01"
+year: 5
+text_type: narrative
+title: "Four O'Clock Bread"
+difficulty: "C"
+word_count: 193
+body: |
+  Tom's alarm went off at four o'clock, when the street outside was still dark and silent. Today he was helping at Aunty Rosa's bakery, and bakers start work before the sun.
+
+  The bakery was warm and smelt of yeast. Aunty Rosa tied an apron around Tom twice, because it was far too big for him. "First job," she said, "is shaping the rolls."
+
+  She showed him how to cut the dough, tuck it underneath and roll it on the bench until it was smooth and round. Tom's first roll looked like a lumpy potato. His tenth looked almost like one of Aunty Rosa's.
+
+  While the rolls rose, they swept the floor and stacked paper bags by the counter. Then the trays slid into the hot oven, and soon the whole shop was filled with a golden, toasty smell.
+
+  At six o'clock, the first customer tapped on the window. It was Mr Fraser from the newsagency, yawning.
+
+  "Tom made these," said Aunty Rosa, handing him a bag.
+
+  Mr Fraser bit into a roll and closed his eyes. "Best start to the day," he said.
+
+  Tom decided that four o'clock wasn't so bad after all.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Why did Aunty Rosa tie the apron around Tom twice?"
+    choices:
+      - "It kept coming undone."
+      - "It was far too big for him."
+      - "She wanted it to look neat."
+      - "It had a torn pocket."
+    answer: "B"
+    evidence: "because it was far too big for him"
+  - id: "q2"
+    skill: vocab
+    kind: mc
+    stem: "The story says 'the rolls rose'. This means the rolls:"
+    choices:
+      - "turned golden brown"
+      - "became cold and hard"
+      - "stood up on the bench"
+      - "got bigger and puffier"
+    answer: "D"
+    evidence: "While the rolls rose"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "What does the comparison 'Tom's first roll looked like a lumpy potato' show?"
+    choices:
+      - "His first roll was not well shaped."
+      - "He had mixed potato into the dough."
+      - "His first roll tasted very good."
+      - "His first roll was the biggest one."
+    answer: "A"
+    evidence: "Tom's first roll looked like a lumpy potato."
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "How did Tom feel about getting up early by the end of the story?"
+    choices:
+      - "He wished he had stayed in bed."
+      - "He was too tired to care."
+      - "He wanted to start even earlier."
+      - "He felt it had been worth it."
+    answer: "D"
+    evidence: "Tom decided that four o'clock wasn't so bad after all."
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "What is this story mostly about?"
+    choices:
+      - "a newsagent who buys bread every morning"
+      - "a boy who finds it hard to wake up early"
+      - "a boy who helps bake and is proud of it"
+      - "an aunt who teaches baking at a school"
+    answer: "C"
+    evidence: "\"Tom made these,\" said Aunty Rosa, handing him a bag."

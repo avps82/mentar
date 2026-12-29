@@ -1,0 +1,64 @@
+schema: naplan-reading/1
+id: "y3-narr-rockpool-01"
+year: 3
+text_type: narrative
+title: "Look, But Leave It"
+difficulty: "E"
+word_count: 216
+body: |
+  At low tide, the rocks at the end of Shelly Beach were dotted with pools of sea water. Aisha and her little brother Sam pulled on their reef shoes and followed Mum carefully across the slippery rocks.
+
+  "Remember our rule," said Mum. "We look, but we leave everything where it lives."
+
+  Sam crouched beside the biggest pool. Tiny fish darted between strands of green seaweed. A snail crept slowly up the side of a rock.
+
+  Aisha gently lifted a flat stone. Underneath, a little crab froze, then scuttled sideways into a crack. Aisha smiled and lowered the stone back exactly as it had been.
+
+  "Why did you put it back like that?" asked Sam.
+
+  "The stone is the crab's roof," Aisha explained. "If we leave it upside down, the crab has nowhere to hide."
+
+  Just then, Sam spotted something orange stuck to the bottom of the pool. It had five arms spread out like a star. "A sea star!" he whispered, pointing so Mum could see.
+
+  They watched it for a long time. It did not move at all, but Sam did not mind one bit.
+
+  When the waves began creeping closer, Mum called them back to the sand. Sam waved goodbye to the pool. "We will visit again at the next low tide," he promised.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What colour was the sea star Sam found?"
+    choices: ["green", "orange", "brown", "red"]
+    answer: "B"
+    evidence: "something orange stuck to the bottom of the pool"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Mum call the children back to the sand?"
+    choices: ["It was time to eat lunch.", "Sam had slipped on a wet rock.", "The tide was coming back in.", "The crab had gone to hide."]
+    answer: "C"
+    evidence: "When the waves began creeping closer"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the story, what does the word \"scuttled\" mean?"
+    choices: ["moved quickly with short steps", "dug slowly down into the sand", "swam up to the top of the pool", "stayed very still and quiet"]
+    answer: "A"
+    evidence: "then scuttled sideways into a crack"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best tells what the story is about?"
+    choices: ["Two children catch a little crab to take home.", "A family goes swimming on a hot day.", "A boy learns how to draw a star shape.", "Two children explore a rock pool with care."]
+    answer: "D"
+    evidence: "We look, but we leave everything where it lives."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What does the first paragraph of the story mostly do?"
+    choices: ["It explains how crabs find their food.", "It tells where and when the story happens.", "It shows why Sam is feeling upset.", "It describes how the busy day comes to an end."]
+    answer: "B"
+    evidence: "At low tide, the rocks at the end of Shelly Beach"

@@ -23,6 +23,7 @@ with the generators that use it: nothing extra to bundle or keep in step.
 from __future__ import annotations
 
 import random
+import weakref
 from functools import reduce
 from math import gcd
 
@@ -36,6 +37,7 @@ from mentar.engine.au_senior_maths_items import (
     AU_GENERAL_Y11_GENERATORS,
 )
 from mentar.engine.itemgen import GenFn, mc_which_is
+from mentar.engine.naplan_reading import SKILLS_BY_YEAR, questions_for
 
 _LETTERS = "ABCD"
 
@@ -591,6 +593,60 @@ def gen_subject_verb_agreement(year: int) -> GenFn:
     return gen
 
 
+# ───────────────────────── Reading: passage + question (NEW, original passages) ─────────────────────────
+
+# One shuffled "deck" of question indexes per (session rng, year, skill). The app's no-repeat
+# window re-rolls up to 8 times, which cannot find the one unseen question when a node's pool
+# is only 5-12 questions. Dealing from a deck guarantees every question is seen before any
+# repeats, and at a reshuffle the most recently served questions go to the back.
+_DECKS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_RECENT_KEPT = 8
+
+
+def _deal(rng: random.Random, key: tuple, pool: list):
+    state = _DECKS.setdefault(rng, {}).setdefault(key, {"deck": [], "served": []})
+    if not state["deck"]:
+        order = list(range(len(pool)))
+        rng.shuffle(order)
+        k = min(len(pool) // 2, _RECENT_KEPT)
+        recent = set(state["served"][-k:]) if k else set()
+        order = [i for i in order if i not in recent] + [i for i in order if i in recent]
+        state["deck"] = order[::-1]  # pop() deals from the front of `order`
+    i = state["deck"].pop()
+    state["served"] = (state["served"] + [i])[-_RECENT_KEPT:]
+    return pool[i]
+
+
+def make_reading_gen(year: int, skill: str) -> GenFn:
+    """One reading question about one passage. The passage is part of the question text, so
+    every (passage, question) pair is its own question to the no-repeat window.
+
+    The authored choice order is shuffled each draw (authors put the answer anywhere), and the
+    explanation card names the question, quotes the evidence from the text and names the answer."""
+    def gen(rng: random.Random):
+        pool = questions_for(year, skill)
+        if not pool:
+            raise LookupError(f"no Year {year} reading questions for skill {skill!r}")
+        passage, q = _deal(rng, (year, skill), pool)
+        right = q["choices"][ord(q["answer"]) - 65]
+        options = list(q["choices"])
+        rng.shuffle(options)
+        # Plain-text title line: the app turns "**x**" into an exponent "^x^", so no bold markers.
+        stem = f"{passage['title']}\n\n{passage['body'].strip()}\n\n{q['stem'].strip()}"
+        # The question line makes the card self-contained: Help hands a SIBLING's card to the
+        # tutor as the worked example, and without it there was no question to work through.
+        card = ("READING", f"Question: {q['stem'].strip()}",
+                f'The text says: "{q["evidence"].strip()}"', f"Answer: {right}")
+        return _mc(stem, options, options.index(right), card)
+    gen.passage_based = True  # type: ignore[attr-defined]  # the answer is in the text by design
+    gen.deals_own_deck = True  # type: ignore[attr-defined]  # see _deal; itemgen skips the re-roll window
+    return gen
+
+
+def _reading_source(year: int) -> dict[str, GenFn]:
+    return {f"nap{year}r_{skill}": make_reading_gen(year, skill) for skill in SKILLS_BY_YEAR[year]}
+
+
 # ───────────────────────────── Registry: node id -> generator ─────────────────────────────
 
 _J = _jm
@@ -718,6 +774,11 @@ NAPLAN_Y9_CONVENTIONS: dict[str, GenFn] = {
     "nap9c_apostrophes": _jen.gen_apostrophes,
 }
 
+NAPLAN_Y3_READING = _reading_source(3)
+NAPLAN_Y5_READING = _reading_source(5)
+NAPLAN_Y7_READING = _reading_source(7)
+NAPLAN_Y9_READING = _reading_source(9)
+
 NAPLAN_ITEM_SOURCES: dict[str, dict[str, GenFn]] = {
     "naplan_y3_numeracy": NAPLAN_Y3_NUMERACY,
     "naplan_y5_numeracy": NAPLAN_Y5_NUMERACY,
@@ -727,4 +788,8 @@ NAPLAN_ITEM_SOURCES: dict[str, dict[str, GenFn]] = {
     "naplan_y5_conventions": NAPLAN_Y5_CONVENTIONS,
     "naplan_y7_conventions": NAPLAN_Y7_CONVENTIONS,
     "naplan_y9_conventions": NAPLAN_Y9_CONVENTIONS,
+    "naplan_y3_reading": NAPLAN_Y3_READING,
+    "naplan_y5_reading": NAPLAN_Y5_READING,
+    "naplan_y7_reading": NAPLAN_Y7_READING,
+    "naplan_y9_reading": NAPLAN_Y9_READING,
 }

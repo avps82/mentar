@@ -1,0 +1,56 @@
+schema: naplan-reading/1
+id: "y3-narr-kite-01"
+year: 3
+text_type: narrative
+title: "The Red Kite"
+difficulty: "B"
+word_count: 134
+body: |
+  Priya had been building her kite all week. She used two thin sticks, a sheet of red paper and a long tail made from old ribbons. On Saturday morning, she carried it down to the beach with her grandad.
+
+  The wind was gusty. Priya held the string tight and ran along the sand. The kite lifted, wobbled, and then crashed into the soft sand. Priya frowned and brushed it off.
+
+  "Try running into the wind," said Grandad. "Let the wind do the work."
+
+  Priya turned around so the breeze was blowing on her face. She ran again. This time the kite climbed higher and higher until it was a tiny red dot above the waves.
+
+  Grandad clapped. Priya grinned so widely that her cheeks hurt. "Next week," she said, "I'm making one for you."
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Priya use to make the kite's tail?"
+    choices: ["thin sticks", "red paper", "old ribbons", "long string"]
+    answer: "C"
+    evidence: "a long tail made from old ribbons"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "How did Priya feel when the kite flew high above the waves?"
+    choices: ["proud and happy", "worried and nervous", "cross and grumpy", "bored and tired"]
+    answer: "A"
+    evidence: "Priya grinned so widely that her cheeks hurt."
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the story, what does the word \"gusty\" mean?"
+    choices: ["warm and very still", "cold and very rainy", "full of flying sand", "blowing in strong bursts"]
+    answer: "D"
+    evidence: "The wind was gusty."
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why did Grandad tell Priya to run into the wind?"
+    choices: ["so she would keep warm", "so the kite would rise up", "so sand stayed out of her eyes", "so they could get home sooner"]
+    answer: "B"
+    evidence: "Let the wind do the work."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What happens in the story after the kite crashes into the sand?"
+    choices: ["Grandad gives Priya some advice.", "Priya builds a second, bigger kite.", "Priya walks home with Grandad.", "Priya adds a longer tail."]
+    answer: "A"
+    evidence: "Try running into the wind,"

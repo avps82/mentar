@@ -1,0 +1,88 @@
+schema: naplan-reading/1
+id: "y7-narr-concert-01"
+year: 7
+text_type: narrative
+title: "The Missing Note"
+difficulty: "E"
+word_count: 408
+body: |
+  The hall lights dimmed, and three hundred programs rustled into silence. Tariq lifted his trumpet, felt the cold mouthpiece against his lips and waited for Ms Okafor's baton to fall.
+
+  Six weeks earlier, he had not even wanted the solo. When Ms Okafor asked who would like to play the eight bars in the middle of the piece, Tariq had studied his shoes. It was Jasmine, sitting beside him, who had put his name forward.
+
+  "You hum it on the bus every morning," she said. "You might as well get credit for it."
+
+  The first rehearsal was a disaster. His notes wobbled like a bicycle with a flat tyre, and the highest one, a long G near the end, cracked into a sound like a goose with a cold. A few of the clarinets giggled. Tariq went home that afternoon and told his dad he was quitting.
+
+  His dad did not argue. He just asked Tariq to play the eight bars once, in the garage, before deciding. Tariq played them. Then he played them again, because the first time had been terrible. By the end of the evening he had played them twenty times, and the G had cracked only twice.
+
+  After that, the garage became his practice room. He practised before school and after dinner, until the neighbour's dog stopped barking at the sound and started howling along instead. Slowly the wobble disappeared. One Thursday the G rang out clean and bright, and the clarinets did not giggle. One of them even clapped.
+
+  Now, under the hot lights, the baton came down. The band swelled around him, and Tariq stood for his solo. The first bars came out smoothly. Then, just before the G, his mind went blank. For one long second he missed the note entirely, and a small gap opened in the music.
+
+  He did not stop. He took a breath, found the next note and finished the solo as strongly as he had ever played it. When he sat down, Jasmine nudged him with her elbow.
+
+  "Nobody noticed," she whispered.
+
+  That was not quite true. Ms Okafor had noticed, and afterwards she told him so. "Anyone can play well when everything goes right," she said. "You played well when something went wrong. That is the harder skill."
+
+  Tariq packed away his trumpet, thinking about that. The missing note would always be part of the performance. But so would the way he had kept going.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Who first suggested that Tariq should play the solo?"
+    choices:
+      - "Ms Okafor, the teacher who led the band"
+      - "His dad, after hearing him in the garage"
+      - "Jasmine, the player who sat beside him"
+      - "A clarinet player, after the first rehearsal"
+    answer: "C"
+    evidence: "It was Jasmine, sitting beside him, who had put his name forward."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does the clarinet player's clapping at the Thursday rehearsal suggest?"
+    choices:
+      - "The other players had noticed how much Tariq had improved."
+      - "The clarinets were finding a new way to tease Tariq."
+      - "Ms Okafor had asked the band to encourage Tariq."
+      - "The rehearsal had finally come to an end for the day."
+    answer: "A"
+    evidence: "One of them even clapped."
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "How is the story organised?"
+    choices:
+      - "It tells the events in order, from the first rehearsal to the concert."
+      - "It moves back and forth between Tariq's point of view and Jasmine's view."
+      - "It starts after the concert and works backwards to the first rehearsal."
+      - "It opens at the concert, goes back six weeks, then returns to the concert."
+    answer: "D"
+    evidence: "Six weeks earlier, he had not even wanted the solo."
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "The writer says the high note 'cracked into a sound like a goose with a cold'. What is the effect of this comparison?"
+    choices:
+      - "It shows that Tariq was feeling unwell on the day of the rehearsal."
+      - "It uses a funny image to show how awkward and harsh the note sounded."
+      - "It suggests that the note was soft, gentle and hard to hear."
+      - "It explains why the band had to practise outside near the birds."
+    answer: "B"
+    evidence: "cracked into a sound like a goose with a cold"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best describes the main message of the story?"
+    choices:
+      - "Asking a friend for help is the best way to learn a solo."
+      - "Good friends will always tell you the complete truth."
+      - "Practising at home is more useful than rehearsing with a band."
+      - "Recovering from a mistake can matter as much as playing perfectly."
+    answer: "D"
+    evidence: "You played well when something went wrong."

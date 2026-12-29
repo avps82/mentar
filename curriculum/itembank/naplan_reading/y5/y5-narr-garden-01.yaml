@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y5-narr-garden-01"
+year: 5
+text_type: narrative
+title: "Plot Number Nine"
+difficulty: "B"
+word_count: 228
+body: |
+  Rafael had never grown anything except a bean in a jar at school, and that had gone mouldy. So when his family was given plot number nine at the Kookaburra Street community garden, he wasn't expecting much.
+
+  The plot next door belonged to Mrs Okafor. Her tomatoes climbed up tall stakes, and her rows of silverbeet were as neat as soldiers on parade. Rafael's plot was a patch of dry, cracked dirt with a few stubborn weeds.
+
+  "Start with the soil," Mrs Okafor told him on the first Sunday. She showed him how to dig in compost and spread a layer of straw on top to keep the moisture in. "Plants are like people," she said. "They grow better when they're well fed."
+
+  Rafael planted his seeds and watered them every afternoon after school. For two weeks, nothing happened. He began to wonder whether he had a mouldy-bean curse.
+
+  Then, one morning, he spotted a row of tiny green loops pushing up through the straw. By the end of summer, plot number nine was crowded with zucchinis, snow peas and one enormous pumpkin.
+
+  At the garden's autumn picnic, Rafael carried the pumpkin over to Mrs Okafor's plot and set it down beside her tomatoes.
+
+  "For my teacher," he said, grinning.
+
+  Mrs Okafor laughed so hard that her hat slipped. "Next year," she said, "you can teach me something."
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Mrs Okafor show Rafael how to do on the first Sunday?"
+    choices:
+      - "water his plot every afternoon"
+      - "tie tomato plants to tall stakes"
+      - "pull out all the stubborn weeds"
+      - "dig in compost and spread straw"
+    answer: "D"
+    evidence: "She showed him how to dig in compost and spread a layer of straw on top"
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "The silverbeet rows were 'as neat as soldiers on parade'. What does this simile suggest about the rows?"
+    choices:
+      - "They were straight and tidy."
+      - "They were planted by a soldier."
+      - "They were crowded and messy."
+      - "They were ready to be picked."
+    answer: "A"
+    evidence: "her rows of silverbeet were as neat as soldiers on parade"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In this story, 'stubborn' weeds are weeds that:"
+    choices:
+      - "have bright flowers"
+      - "are safe to eat"
+      - "are hard to get rid of"
+      - "grow only in winter"
+    answer: "C"
+    evidence: "a few stubborn weeds"
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "Why did Rafael begin to wonder whether he had a 'mouldy-bean curse'?"
+    choices:
+      - "He feared he was just bad at growing plants."
+      - "He had found mould growing on the straw."
+      - "Mrs Okafor had warned him about a curse."
+      - "His seeds had been kept in a jar at school."
+    answer: "A"
+    evidence: "For two weeks, nothing happened."
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "What is the main message of this story?"
+    choices:
+      - "Pumpkins are the easiest vegetable to grow."
+      - "Patience and good advice help you learn."
+      - "Community gardens are very hard to join."
+      - "It is best to work alone in a garden."
+    answer: "B"
+    evidence: "By the end of summer, plot number nine was crowded with zucchinis, snow peas and one enormous pumpkin."

@@ -1,0 +1,72 @@
+schema: naplan-reading/1
+id: "y9-comp-seabreeze-01"
+year: 9
+text_type: information
+title: "The Afternoon Wind: Two Accounts"
+difficulty: "E"
+word_count: 527
+body: |
+  Text A
+
+  On many warm days along the coast, the morning is still and hot, and then, sometime around midday or early afternoon, a cool wind begins to blow in from the sea. This is the sea breeze, and it is caused by the way land and water heat up differently.
+
+  When the sun shines on the coast, the land warms up much faster than the sea. Water can absorb a great deal of heat with only a small rise in temperature, and the warmth it receives is mixed down through the upper layer of the ocean. The ground, on the other hand, heats quickly at the surface. As the land warms, it heats the air directly above it. That warm air expands, becomes less dense and rises.
+
+  As the warm air rises over the land, cooler, denser air from over the sea flows in to take its place. This movement of air from sea to land is the sea breeze. It is often strongest in the afternoon, when the difference in temperature between land and sea is greatest, and it can bring a welcome drop in temperature to coastal suburbs. Flags, trees and the smoke from barbecues can all show the change as they swing round to point away from the water.
+
+  At night, the process can reverse. The land cools faster than the sea after sunset, so the air over the water becomes relatively warmer. A gentle breeze may then blow from the land out to sea. This is called a land breeze, and it is usually weaker than the sea breeze.
+
+  In Perth, the afternoon sea breeze is so welcome in summer that locals have a nickname for it: the Fremantle Doctor.
+
+  Text B
+
+  Every summer of my childhood, my uncle took me sailing on Saturdays, and every Saturday he made me wait.
+
+  "Not yet," he would say, squinting at the water from the jetty while the heat pressed down on us like a hand. The bay lay flat and glassy, the sails hung limp, and the gulls stood on the posts with their beaks open, as if even breathing were an effort.
+
+  Then, sometime after lunch, he would lift his chin. "There she is."
+
+  I learned to look for it myself. First, a darker patch on the water far out, like a shadow with nothing to cast it. Then the patch would spread, roughening the surface into thousands of tiny ripples, and a moment later it would reach us: cool, salty, smelling of open ocean, lifting the hair off the back of my neck. The flags along the jetty would snap straight. The boats at their moorings would swing round together, all pointing the same way, like a class turning to face the teacher.
+
+  "Now," my uncle would say, and we would push off.
+
+  I did not know then why the wind came. I only knew that it came, almost every afternoon, and that it changed everything. The hot, heavy morning would give way to an afternoon full of movement and spray. Even now, on hot summer days, I catch myself looking out to sea, waiting for that darker patch on the water.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to Text A, why does warm air over the land rise?"
+    choices: ["It is pushed upward by cool air from the sea.", "It is drawn upward by clouds forming above.", "It is heated by the ocean during the night.", "It expands and becomes less dense."]
+    answer: "D"
+    evidence: "That warm air expands, becomes less dense and rises."
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "In Text B, what does the simile 'like a class turning to face the teacher' suggest about the boats?"
+    choices: ["They all move together, in the same direction, at once.", "They are small and need someone to guide them safely.", "They are noisy and very difficult for anyone to control.", "They are waiting to be told off for something they did."]
+    answer: "A"
+    evidence: "like a class turning to face the teacher"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "In Text B, what does the uncle mean when he says 'There she is'?"
+    choices: ["Another boat has sailed into the bay.", "The sea breeze is starting to arrive.", "A storm is building far out to sea.", "The tide has turned and is coming in."]
+    answer: "B"
+    evidence: "First, a darker patch on the water far out"
+  - id: "q4"
+    skill: compare
+    kind: mc
+    stem: "How do the purposes of Text A and Text B differ?"
+    choices: ["Text A tells a story to entertain; Text B explains a process.", "Text A argues for a change; Text B argues against that change.", "Text A explains how sea breezes form; Text B recalls how one felt.", "Text A gives sailing instructions; Text B describes a coastal city."]
+    answer: "C"
+    evidence: "I did not know then why the wind came."
+  - id: "q5"
+    skill: compare
+    kind: mc
+    stem: "Which piece of information about the sea breeze is found in BOTH texts?"
+    choices: ["It has a well-known nickname in Perth.", "It usually arrives in the early afternoon.", "It reverses at night to become a land breeze.", "It swings moored boats round to face it."]
+    answer: "B"
+    evidence: "sometime around midday or early afternoon"

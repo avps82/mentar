@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y7-pers-travel-01"
+year: 7
+text_type: persuasive
+title: "Step Up for Active Travel Week"
+difficulty: "B"
+word_count: 313
+body: |
+  Good morning, everyone.
+
+  My name is Sione, and I am one of this year's school captains. I want to talk to you about something we can all do next week, starting from the moment you leave home on Monday morning.
+
+  Next week is Active Travel Week, and I am challenging every student at Riverbend College to walk, ride or scoot to school at least three times. If you live too far away, you can still take part. Ask to be dropped off a few streets from school and walk the rest of the way.
+
+  Why does this matter? Think about what our front gate looks like at half past eight. Cars are lined up down the street, engines running, horns beeping, and everyone is in a hurry. Every family that walks or rides instead means one less car in that queue, and a calmer, safer start to the day for all of us.
+
+  Walking and riding are also among the easiest ways to be active. You do not need special equipment or a gym membership. You just need your own two feet or two wheels. Plenty of students who walk or ride say they feel more awake in first period, and I can tell you that is true for me.
+
+  And let's be honest: it is more fun. Walking with friends is a chance to talk, laugh and notice things you would never see through a car window, like the magpies nesting in the park or the new mural on the corner shop.
+
+  Our Year 10 students will be at the main gate every morning next week with a tally board. The class with the most active trips will win a sports equipment pack for their year group.
+
+  So dust off your bike, find your helmet and pump up those tyres. Let's make next week the week our school got moving. Thank you.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What will the class with the most active trips win?"
+    choices:
+      - "a sports equipment pack for their year group"
+      - "a new bike for every student in the class"
+      - "a free lunch from the canteen for the class"
+      - "a mural painted on the school's front gate"
+    answer: "A"
+    evidence: "The class with the most active trips will win a sports equipment pack for their year group."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What can you infer about Sione's attitude to students who live a long way from school?"
+    choices:
+      - "He thinks they should not join the challenge."
+      - "He wants them to be included in the challenge."
+      - "He expects them to ride the whole way to school."
+      - "He blames them for the traffic at the front gate."
+    answer: "B"
+    evidence: "If you live too far away, you can still take part."
+  - id: "q3"
+    skill: persuasive
+    kind: mc
+    stem: "Sione describes cars 'lined up down the street, engines running, horns beeping'. Why does he use this description?"
+    choices:
+      - "To give exact figures on how many cars come to school."
+      - "To show that parents are breaking the road rules."
+      - "To help listeners picture a familiar problem."
+      - "To make the audience laugh before his main point."
+    answer: "C"
+    evidence: "Cars are lined up down the street, engines running, horns beeping"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does Sione mention the magpies in the park and the mural on the corner shop?"
+    choices:
+      - "To explain the route that students should walk next week."
+      - "To warn students about the dangers they may meet on the way."
+      - "To advertise the new artwork at the corner shop."
+      - "To show that walking lets you notice interesting things."
+    answer: "D"
+    evidence: "notice things you would never see through a car window"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "What is the main message of Sione's speech?"
+    choices:
+      - "Parents should stop driving their children to school."
+      - "Year 10 students should count every single car at the main gate."
+      - "Students should walk, ride or scoot to school next week."
+      - "Riverbend College needs a much bigger car park."
+    answer: "C"
+    evidence: "I am challenging every student at Riverbend College to walk, ride or scoot to school at least three times"

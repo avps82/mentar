@@ -1,0 +1,64 @@
+schema: naplan-reading/1
+id: "y9-info-solar-01"
+year: 9
+text_type: information
+title: "From Sunlight to Switch: How Rooftop Solar Works"
+difficulty: "D"
+word_count: 604
+body: |
+  On a sunny afternoon in an Australian suburb, you can often count dozens of dark blue or black rectangles on the roofs along a single street. Rooftop solar panels have become a familiar sight, yet many people who live beneath them are not sure exactly how sunlight on the roof ends up powering the fridge in the kitchen. The process involves a few key parts, each with a particular job.
+
+  The first part is the panel itself. Each panel is made up of many smaller units called solar cells, usually made from silicon, the same element used in computer chips. When sunlight strikes a cell, it knocks tiny particles called electrons loose inside the material, and the design of the cell pushes those electrons to flow in one direction. A flow of electrons is an electric current. Because the electrons travel one way only, this is called direct current, or DC.
+
+  There is a problem, however. The power points in an Australian home do not supply direct current. They supply alternating current, or AC, in which the flow of electricity rapidly switches direction back and forth. This is the kind of electricity delivered by the main power grid, and household appliances are built to use it.
+
+  This is where the second key part comes in: the inverter. Often mounted on a wall near the switchboard or in a garage, the inverter converts the DC from the panels into AC that the house can use. Many inverters have a small screen or an app that shows how much power the panels are producing at any moment.
+
+  From the inverter, the electricity flows to the switchboard and then to whatever is switched on in the house. If the panels are producing more power than the household is using, the extra electricity does not simply disappear. In most grid-connected homes, it flows out through the meter into the wider electricity network, where it is used by others. The household may receive a small credit for this exported power. When the panels produce less than the house needs, such as on a cloudy day or after sunset, the home draws electricity from the grid as usual.
+
+  To keep track of all this, a home with solar usually has a meter that can measure electricity flowing in both directions: into the house from the grid, and out of the house to the grid. The electricity company can then see how much power the household has used and how much it has sent back.
+
+  Some households add a third key part: a battery. Instead of sending surplus power to the grid during the day, the system stores it in the battery and uses it in the evening, when the panels have stopped producing but lights, cooking and televisions are often in use.
+
+  The direction a panel faces matters. In the Southern Hemisphere, the sun sits towards the north for most of the day, so panels facing north generally collect the most energy over a year. Panels facing east or west still work, but produce more in the morning or afternoon respectively. Shade from trees or nearby buildings can noticeably reduce output, and a layer of dust can make a small difference too. Panels also work slightly less efficiently when they become very hot.
+
+  Rooftop solar does not remove a home's connection to the grid, and without a battery it cannot power a house at night. What it does is turn an ordinary roof into a small power station, quietly converting sunlight into electricity through the daylight hours, using a source of energy that arrives on the roof again every morning.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What does an inverter do in a rooftop solar system?"
+    choices: ["It stores spare electricity for use at night.", "It changes direct current into alternating current.", "It measures how much power the neighbours are using.", "It turns the panels so they follow the sun."]
+    answer: "B"
+    evidence: "the inverter converts the DC from the panels into AC that the house can use"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Based on the text, which house would probably collect the most solar energy over a year?"
+    choices: ["A house with unshaded panels facing north", "A house with panels facing south under a tree", "A house with east-facing panels beside a tower", "A house with west-facing panels coated in dust"]
+    answer: "A"
+    evidence: "panels facing north generally collect the most energy over a year"
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "How is most of the explanation organised?"
+    choices: ["As an argument for and against buying solar panels", "As a story about one family installing a system", "As a list of solar facts given in no particular order", "By following the electricity from the panel onwards"]
+    answer: "D"
+    evidence: "From the inverter, the electricity flows to the switchboard"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does the author mention that silicon is 'the same element used in computer chips'?"
+    choices: ["To argue that solar panels cost as much as computers", "To warn readers that panels can damage electronic devices", "To link an unfamiliar idea to something readers know", "To show that computer companies make most solar panels"]
+    answer: "C"
+    evidence: "the same element used in computer chips"
+  - id: "q5"
+    skill: vocab
+    kind: mc
+    stem: "In the paragraph about batteries, what does the word 'surplus' mean?"
+    choices: ["extra", "dangerous", "stored", "borrowed"]
+    answer: "A"
+    evidence: "Instead of sending surplus power to the grid during the day"

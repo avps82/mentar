@@ -102,6 +102,11 @@
       // beside a rectangle's wall, the pipes in "4 | 6 | 3". A synthesiser
       // either says nothing for these or invents a name for each one.
       .replace(/[\u2500-\u257F\u2580-\u259F\u25A0-\u25FF●○|]/g, " ")
+      // A blank line after a line with no punctuation (a passage title) is a
+      // pause; collapsing whitespace alone read the title into the first line.
+      // AFTER the arrow and drawing-character passes: a diagram row or a "→"
+      // ending a line is blank by now, so it gains no stray spoken ". ".
+      .replace(/([^\s.!?:;,"'”’)\]])[ \t\r]*\n[ \t\r]*\n/g, "$1.\n\n")
       .replace(/\b[A-Z]{2,}\b/g, function (w) { return KEEP_CAPS[w] ? w : w.toLowerCase(); })
       .replace(/\s+/g, " ")
       .trim();

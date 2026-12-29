@@ -1,0 +1,74 @@
+schema: naplan-reading/1
+id: "y9-narr-ferry-01"
+year: 9
+text_type: narrative
+title: "The Seven-Forty"
+difficulty: "A"
+word_count: 481
+body: |
+  Every weekday for three years, Mira Castellano had walked four blocks to school. Now, because her family had moved across the harbour over the summer, she stood on a timber wharf at twenty to eight, holding a ticket she did not yet know how to tap correctly.
+
+  The ferry slid in sideways, as if it were embarrassed to arrive. A deckhand looped a rope around a bollard with one easy movement, and the gangway clanked down. Mira followed a man in a suit and a woman carrying a cello case, trying to look as though she had done this a hundred times.
+
+  Inside, the seats were arranged in neat rows facing forward, but nobody seemed to sit in them. The regulars drifted to the open deck at the back, where the wind was cold and the view was wide. Mira hesitated, then followed. The water behind the ferry churned into a pale, widening fan, and the city rose up ahead in glass and sandstone.
+
+  "First day?" The deckhand had appeared beside her, coiling the rope over his forearm. He was older than her father, with grey stubble and a faded cap.
+
+  "Is it that obvious?"
+
+  "You're holding on to that rail like it owes you money." He grinned. "Most people take a week to let go."
+
+  She loosened her grip, a little ashamed, and he nodded towards the wharf they were approaching. "That's Mallory Point. Next one's yours. Stand near the front when we come in and you'll be first off."
+
+  For the rest of the trip, Mira watched the regulars. The cellist read a paperback without once looking up. The man in the suit ate a mandarin and dropped the peel neatly into a paper bag. An elderly couple shared a thermos and pointed at things she could not see. None of them looked at the view as though it were remarkable, and she realised that this was what being a regular meant: the harbour had stopped being a postcard and become a route.
+
+  She had expected to feel homesick. She had spent the whole summer rehearsing it, listing the things she would miss: the bakery on the corner, the jacaranda outside her old classroom, her best friend Tegan waiting at the gate. But the wind kept pushing the list out of her head. It was hard to feel sorry for yourself when the whole morning was moving.
+
+  When the ferry nudged into her wharf, Mira was standing at the front. The gangway dropped, and she stepped onto solid ground before anyone else.
+
+  "See you tomorrow," the deckhand called.
+
+  She turned, surprised. It had not occurred to her that there would be a tomorrow on this ferry, and another, and hundreds after that. She lifted a hand, uncertain at first, then more firmly.
+
+  "Seven-forty," she said.
+
+  He touched the brim of his cap, as if they had made an agreement.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Where did the regular passengers prefer to spend the trip?"
+    choices: ["Inside, in the rows of seats facing forward", "On the open deck at the back of the ferry", "Near the front, beside the lowered gangway", "In the cabin, close to the deckhand's ropes"]
+    answer: "B"
+    evidence: "The regulars drifted to the open deck at the back"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does the deckhand's comment about the rail suggest about Mira?"
+    choices: ["She is worried about arriving late for school.", "She feels unwell because the boat is moving.", "She is annoyed that a stranger is watching her.", "She is more nervous than she wants to appear."]
+    answer: "D"
+    evidence: "trying to look as though she had done this a hundred times"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The ferry is described as sliding in 'as if it were embarrassed to arrive'. What is the effect of this description?"
+    choices: ["It makes the ferry seem shy, much like Mira herself.", "It shows the ferry was steered badly by its crew.", "It suggests the ferry was old and in poor repair.", "It hints that the trip ahead will be dangerous."]
+    answer: "A"
+    evidence: "as if it were embarrassed to arrive"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does Mira answer the deckhand with the words 'Seven-forty' at the end of the story?"
+    choices: ["To ask whether he works on every single trip", "To correct a mistake he made about the timetable", "To show she accepts the ferry as her new routine", "To remind herself when to leave home tomorrow"]
+    answer: "C"
+    evidence: "It had not occurred to her that there would be a tomorrow on this ferry"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best describes the main idea of the story?"
+    choices: ["Moving house means losing friends who cannot be replaced.", "A daunting change can begin to feel ordinary and welcoming.", "Travelling by ferry is much quicker than walking to school.", "Older workers give advice that teenagers usually ignore."]
+    answer: "B"
+    evidence: "the harbour had stopped being a postcard and become a route"

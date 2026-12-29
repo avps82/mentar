@@ -99,6 +99,8 @@ def test_no_mc4_question_leaks_its_own_answer():
             if node in seen:
                 continue
             seen.add(node)
+            if getattr(fn, "passage_based", False):
+                continue  # reading items: the answer IS in the passage by design
             rng = _random.Random(11)
             for _ in range(40):
                 res = fn(rng)

@@ -126,6 +126,7 @@ practice **in the style of** Australia's NAPLAN tests (Years 3, 5, 7, 9).
 | NAPLAN Assessment Framework (PDF) | CC BY 4.0 per ACARA; read only to choose which topics/strands belong at each year. Credit: ACARA. No framework text is reproduced. |
 | nap.edu.au web pages | Facts about the test's structure (domains, years, formats) were read; page text is not reproduced. Page licence NOT verified — treat as facts only. |
 | Spelling words and sentences | Original: ordinary English words (not a copied list) with Mentar-written misspellings and sentences. |
+| Reading passages and questions | Original: 39 passages (195 questions) in `curriculum/itembank/naplan_reading/`, written for Mentar by AI authors (not copied from, or adapted from, any NAPLAN reading magazine, published text or poem) and independently read for answer-key correctness, facts and look-alike text. No network was available for the review: facts were checked from general knowledge and should be re-read by a person before any public release. |
 | Name "NAPLAN" | Used descriptively to say what the practice is in the style of. UI wording: "NAPLAN practice", with "Not official NAPLAN material, and not affiliated with or endorsed by ACARA." **Trademark/descriptive-use position is unverified — confirm before any public release.** |
 
 Guard: `tests/fixtures/naplan_no_copy_list.txt` + `tests/engine/test_naplan_items.py` (a tripwire:
@@ -158,6 +159,7 @@ Khan content format/integration (ZIM vs Kolibri) is a separate open item — SPE
 
 | Date | Change |
 |------|--------|
+| 2026-12-30 | v0.10 — §2c: reading passages added (original, AI-authored, reviewed; facts to be human-verified before public release). |
 | 2026-12-29 | v0.9 — new §2c: NAPLAN practice (AU_NAPLAN). Original items only; ACARA owns the real test questions; framework used for topic alignment; descriptive-use of the name unverified. |
 | 2026-08-11 | v0.8 — §2b: **US decided (maintainer): `US_GENERIC`**, not a code-referencing US_COMMONCORE pack — OSS-release safety (purpose clause + trademark stay out of a public AGPL repo). Same generic pattern as IN_GENERIC/SG_GENERIC. Also this date: Singapore MOE row added (all rights reserved → SG_GENERIC). |
 | 2026-07-19 | v0.7 — R-MC: `curriculum/templates/AU/` renamed to `AU_ACARA/` (MULTI_COUNTRY.md's ratified `country_authority` directory convention, done now while zero external users exist); §2b's ACARA row path updated. New §2c: the licence-onboarding checklist from MULTI_COUNTRY.md §3, to run before any R14/R15 template is authored. |

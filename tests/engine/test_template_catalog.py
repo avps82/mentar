@@ -69,6 +69,22 @@ _EXPECTED = {
         "key": "au_naplan_year9_conventions", "label": "NAPLAN practice: Conventions of language — Year 9",
         "item_source": "naplan_y9_conventions",
     },
+    "curriculum/templates/AU_NAPLAN/year3_reading.md": {
+        "key": "au_naplan_year3_reading", "label": "NAPLAN practice: Reading — Year 3",
+        "item_source": "naplan_y3_reading",
+    },
+    "curriculum/templates/AU_NAPLAN/year5_reading.md": {
+        "key": "au_naplan_year5_reading", "label": "NAPLAN practice: Reading — Year 5",
+        "item_source": "naplan_y5_reading",
+    },
+    "curriculum/templates/AU_NAPLAN/year7_reading.md": {
+        "key": "au_naplan_year7_reading", "label": "NAPLAN practice: Reading — Year 7",
+        "item_source": "naplan_y7_reading",
+    },
+    "curriculum/templates/AU_NAPLAN/year9_reading.md": {
+        "key": "au_naplan_year9_reading", "label": "NAPLAN practice: Reading — Year 9",
+        "item_source": "naplan_y9_reading",
+    },
     "curriculum/templates/AU_ACARA/year3_maths.md": {
         "key": "au_acara_year3_maths", "label": "Maths — Year 3", "item_source": "au_year3",
     },

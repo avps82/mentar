@@ -1,0 +1,87 @@
+schema: naplan-reading/1
+id: "y7-proc-compost-01"
+year: 7
+text_type: procedural
+title: "How to Start a Compost Bin"
+difficulty: "B"
+word_count: 284
+body: |
+  Every week, many households throw away food scraps and garden clippings that could be turned into rich, dark soil. Composting is a simple way to recycle this material at home. It reduces the amount of rubbish sent to landfill and produces free fertiliser for your garden.
+
+  What you need:
+  a compost bin with a lid, or a corner of the garden where you can build a heap
+  green materials, such as fruit and vegetable scraps, coffee grounds and fresh grass clippings
+  brown materials, such as dry leaves, straw, shredded paper and torn-up cardboard
+  a garden fork
+  water
+
+  Steps:
+  1. Choose a spot that is level, drains well and gets some shade. A bin placed directly on soil allows worms and other small creatures to move in and help.
+  2. Start with a layer of brown materials at the bottom to let air circulate.
+  3. Add a layer of green materials, then cover it with another layer of brown. Keep adding layers, aiming for a good balance of green and brown.
+  4. Sprinkle the heap with water whenever it looks dry. It should feel damp, like a wrung-out sponge, but never soggy.
+  5. Every week or two, use the fork to turn the compost. Mixing it adds air, which the tiny living things that break it down need to do their work.
+
+  Things to avoid:
+  Do not add meat, fish, dairy products or oily food. These can smell unpleasant and attract flies and rats.
+
+  Within a few months, the bottom of the bin will contain compost that is dark, crumbly and smells like a forest floor. Dig it into garden beds or spread it around plants, and your food scraps will have come full circle.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the instructions, how wet should the compost be?"
+    choices:
+      - "soaking wet after every new layer"
+      - "completely dry to the touch"
+      - "wet on top but dry underneath"
+      - "damp, like a wrung-out sponge"
+    answer: "D"
+    evidence: "It should feel damp, like a wrung-out sponge, but never soggy."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What would most likely happen if someone added leftover sausages to the compost bin?"
+    choices:
+      - "The compost would be ready much more quickly."
+      - "The compost would turn dry and crumbly."
+      - "The bin might start to attract pests."
+      - "The worms would grow larger and stronger."
+    answer: "C"
+    evidence: "These can smell unpleasant and attract flies and rats."
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "Why are the steps in the text numbered?"
+    choices:
+      - "To show the order in which the tasks should be done."
+      - "To show which of the tasks are the most important."
+      - "To show how many weeks each of the tasks will take."
+      - "To show which materials belong in each of the layers."
+    answer: "A"
+    evidence: "2. Start with a layer of brown materials at the bottom"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "What is the main purpose of the first paragraph?"
+    choices:
+      - "To list the materials needed to build a compost heap."
+      - "To explain to the reader why composting is worth doing."
+      - "To warn the reader about attracting pests to the garden."
+      - "To describe what finished compost looks and smells like."
+    answer: "B"
+    evidence: "It reduces the amount of rubbish sent to landfill"
+  - id: "q5"
+    skill: vocab
+    kind: mc
+    stem: "Step 2 says the brown layer will 'let air circulate'. What does 'circulate' mean here?"
+    choices:
+      - "escape quickly"
+      - "stay trapped inside"
+      - "move around freely"
+      - "become warmer"
+    answer: "C"
+    evidence: "to let air circulate"

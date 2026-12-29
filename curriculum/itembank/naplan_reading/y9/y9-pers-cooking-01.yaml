@@ -1,0 +1,60 @@
+schema: naplan-reading/1
+id: "y9-pers-cooking-01"
+year: 9
+text_type: persuasive
+title: "Every Student Should Leave School Able to Cook"
+difficulty: "A"
+word_count: 481
+body: |
+  Ask a group of fifteen-year-olds how to calculate the area of a triangle and most of them will tell you. Ask the same group how to cook a simple meal for four people from raw ingredients, and the room is likely to go quiet. That silence should worry us. Of all the skills young people need to look after themselves, cooking is one of the most practical, and too many of us are leaving school without it.
+
+  I am not talking about elaborate dishes or television cooking competitions. I mean the basics: chopping an onion safely, cooking rice so it is not a gluggy mess, making a pasta sauce, roasting vegetables, knowing that chicken must be cooked all the way through. These are not luxuries. They are skills we will use every day for the rest of our lives.
+
+  Some people argue that cooking is something families should teach at home, not something schools should worry about. In an ideal world, perhaps. But many households are busy, with parents working long or irregular hours, and a family dinner cooked from scratch is not a reality for everyone. If we leave cooking to chance, we are really saying that only some students deserve to learn it. Is that fair?
+
+  Others say there is no room in the timetable. Yet cooking is not separate from the rest of learning; it is full of it. Doubling a recipe is maths. Understanding why bread rises, or why oil and water separate, is science. Planning a week of meals on a budget is economics in its most direct form. A well-designed cooking course does not steal time from other subjects; it gives students a reason to use them.
+
+  Then there is independence. In a few short years, many of us will be moving out, studying, working and sharing houses. We will face a choice every evening: cook something, or buy something. Takeaway is fine now and then, but relying on it is expensive, and it is rarely as healthy as a simple meal made at home. A young person who can cook has more choices, more money in their pocket and more control over what they eat.
+
+  Finally, cooking is one of the most generous things a person can do. Sharing a meal you have made yourself builds friendships, connects us to our families' traditions and gives us something to offer others. A teenager who can make dinner for a tired parent, or bring a dish to a friend's celebration, has something worth far more than a recipe.
+
+  We learn to write essays, solve equations and analyse poems. These matter. But every one of us should also be able to walk into a kitchen and feed ourselves and the people we care about. Schools should guarantee every student a solid, practical cooking course before they finish Year 10. It is time to take the kitchen seriously.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the writer, planning a week of meals on a budget is an example of which subject?"
+    choices: ["maths", "science", "economics", "geography"]
+    answer: "C"
+    evidence: "Planning a week of meals on a budget is economics in its most direct form."
+  - id: "q2"
+    skill: persuasive
+    kind: mc
+    stem: "Why does the writer ask 'Is that fair?' at the end of the third paragraph?"
+    choices: ["To admit that the writer is unsure of the answer", "To invite readers to send in their own opinions", "To suggest that families are to blame for the problem", "To lead readers to agree that the situation is unjust"]
+    answer: "D"
+    evidence: "we are really saying that only some students deserve to learn it"
+  - id: "q3"
+    skill: persuasive
+    kind: mc
+    stem: "Which persuasive technique does the writer use in the third and fourth paragraphs?"
+    choices: ["Raising opposing views and then answering them", "Quoting experts and naming scientific studies", "Telling a long personal story about cooking", "Giving statistics about teenagers' eating habits"]
+    answer: "A"
+    evidence: "Some people argue that cooking is something families should teach at home"
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "What can you infer about the writer from phrases such as 'too many of us' and 'many of us will be moving out'?"
+    choices: ["The writer works as a professional chef in a restaurant.", "The writer is a student nearing the end of school.", "The writer is a parent of teenage children.", "The writer teaches economics at a high school."]
+    answer: "B"
+    evidence: "In a few short years, many of us will be moving out"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best expresses the writer's main argument?"
+    choices: ["Schools should replace maths lessons with cooking.", "Teenagers should never be allowed to buy takeaway.", "Families are no longer able to cook meals at home.", "Schools should make sure every student learns to cook."]
+    answer: "D"
+    evidence: "Schools should guarantee every student a solid, practical cooking course before they finish Year 10."

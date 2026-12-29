@@ -10,8 +10,11 @@ from __future__ import annotations
 import pathlib
 import random
 import re
+import sys
 
 import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
 from mentar.engine import naplan_items as ni
 from mentar.engine.itemgen import ItemGenerator
@@ -25,12 +28,13 @@ def _draw(src: str, nid: str, n: int, seed: int = 0):
     return [gen.sample(nid) for _ in range(n)]
 
 
-def test_eight_sources_with_the_planned_node_counts():
+def test_twelve_sources_with_the_planned_node_counts():
     counts = {s: len(g) for s, g in ni.NAPLAN_ITEM_SOURCES.items()}
     assert counts == {
         "naplan_y3_numeracy": 14, "naplan_y5_numeracy": 17, "naplan_y7_numeracy": 16,
         "naplan_y9_numeracy": 17, "naplan_y3_conventions": 8, "naplan_y5_conventions": 8,
         "naplan_y7_conventions": 8, "naplan_y9_conventions": 9,
+        "naplan_y3_reading": 6, "naplan_y5_reading": 7, "naplan_y7_reading": 8, "naplan_y9_reading": 9,
     }
 
 
@@ -38,7 +42,7 @@ def test_node_ids_are_unique_and_prefixed_by_year_and_domain():
     seen: set[str] = set()
     for src, gens in ni.NAPLAN_ITEM_SOURCES.items():
         year, domain = src.split("_")[1][1:], src.split("_")[2]
-        letter = "n" if domain == "numeracy" else "c"
+        letter = {"numeracy": "n", "conventions": "c", "reading": "r"}[domain]
         for nid in gens:
             assert nid.startswith(f"nap{year}{letter}_"), nid
             assert nid not in seen, f"duplicate node id {nid}"
@@ -344,3 +348,7 @@ def test_a_ten_question_session_rarely_repeats_a_word(src, nid):
         stems = [(i.stem or i.problem) for i in (gen.sample(nid) for _ in range(10))]
         repeats += len(set(stems)) < 10
     assert repeats / 300 < 0.15, f"{repeats}/300 sessions repeated a question"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

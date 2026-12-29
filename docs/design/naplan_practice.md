@@ -8,7 +8,7 @@ timestamp: "2026-12-29T00:00:00Z"
 
 # NAPLAN practice
 
-**Status:** phase 1 built. The full plan (exam-faithful exam mode, reading passages, writing,
+**Status:** phase 1 (numeracy, conventions) and phase 2 (reading practice) built. The full plan (exam-faithful exam mode, reading passages, writing,
 adaptive routing) and its independent review are kept in the maintainer's handoff repo (NAPLAN
 plan, 2026-12-29, with the accepted fixes in its Addendum B); they are not part of this repo.
 
@@ -31,6 +31,15 @@ ACARA, so Mentar writes its own.
   unless the parent ticks "Also add NAPLAN practice for this year".
 - The "Jump to a topic" link now uses a compass glyph, so the target icon only ever means an exam.
 
+## Reading (phase 2)
+- 39 original passages / 195 questions in `curriculum/itembank/naplan_reading/y{3,5,7,9}/*.yaml`; schema and
+  strict validator in `engine/naplan_reading.py`; author report: `scripts/check_naplan_reading.py`.
+- 4 packs (30 skill nodes): finding facts, inference, main idea, word meaning, author's purpose, structure,
+  and (Years 5+) figurative language, (Years 7+) persuasive devices, (Year 9) comparing two texts.
+- Pools are 5-12 questions per skill, smaller than the app's 8-draw no-repeat window, so the generator deals
+  from a shuffled deck per session (`deals_own_deck`) and Help examples draw from a scratch rng.
+- Read-aloud reads a title straight into the passage with no pause (known, follow-up).
+
 ## Not built yet (see the plan)
-Reading passages; exam mode (timers, locking, adaptive routing, item types, calculator, dictation);
+Exam mode (timers, locking, adaptive routing, item types, calculator, dictation);
 writing; parent results. Exam mode needs a parent-gated pause and answer-key protection before it ships.

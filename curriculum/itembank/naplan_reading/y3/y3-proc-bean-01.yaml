@@ -1,0 +1,66 @@
+schema: naplan-reading/1
+id: "y3-proc-bean-01"
+year: 3
+text_type: procedural
+title: "How to Grow a Bean in a Jar"
+difficulty: "C"
+word_count: 124
+body: |
+  You will need:
+  a clean glass jar
+  some paper towel
+  a dried bean
+  a little water
+
+  What to do:
+
+  1. Fold the paper towel and push it into the jar so it lines the sides.
+
+  2. Slide the bean between the glass and the paper towel, so you can see it.
+
+  3. Pour in a little water until the paper towel is damp, but not soaking.
+
+  4. Put the jar in a warm, bright spot, such as a windowsill.
+
+  5. Check your bean every day. Add a few drops of water if the paper towel dries out.
+
+  After a few days, a tiny root will poke out of the bean and grow down. Soon after, a green shoot will grow up towards the light.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Where should you put the jar?"
+    choices: ["in a cool, dark cupboard", "in a cold fridge", "under a shady tree", "in a warm, bright spot"]
+    answer: "D"
+    evidence: "Put the jar in a warm, bright spot"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What would most likely happen if the paper towel stayed dry for many days?"
+    choices: ["The bean would not grow well.", "The glass jar would crack.", "The root would grow upwards instead.", "The bean would turn green."]
+    answer: "A"
+    evidence: "Add a few drops of water if the paper towel dries out."
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why should you slide the bean between the glass and the paper towel?"
+    choices: ["so the bean stays cold", "so you can watch it grow", "so the jar does not tip", "so it gets less of the light"]
+    answer: "B"
+    evidence: "so you can see it"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why was this text written?"
+    choices: ["to explain why beans are healthy", "to tell a story about a bean", "to show readers how to grow a bean", "to get people to eat more beans"]
+    answer: "C"
+    evidence: "What to do:"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "Why are the steps in the text numbered?"
+    choices: ["to show how many beans you need", "to count the days the bean takes", "to show which step is the hardest", "to show the order to do them in"]
+    answer: "D"
+    evidence: "1. Fold the paper towel"

@@ -1,0 +1,95 @@
+schema: naplan-reading/1
+id: "y9-poem-shed-01"
+year: 9
+text_type: poetry
+title: "My Grandfather's Shed"
+difficulty: "C"
+word_count: 335
+body: |
+  My grandfather's shed smells of sawdust and oil,
+  of rain that got in through the roof one winter
+  and never quite left.
+  The door sticks. You have to lift and shove,
+  and it opens with a groan, like an old dog
+  asked to get up from the fire.
+
+  Inside, the light comes in slanted and dusty.
+  Every tool has a place: an outline
+  painted on the pegboard wall, so that a missing hammer
+  leaves a hammer-shaped absence,
+  a small accusation in white paint.
+
+  He does not hurry here. He measures twice,
+  then a third time, out of habit or affection,
+  the pencil behind his ear worn down
+  to the length of his thumb.
+  When I was small, I thought he was building furniture.
+  Now I think he was building patience,
+  one slow board at a time.
+
+  He let me plane a length of pine last winter.
+  The blade bit, then slid, and a curl of wood
+  spun off as thin as a page,
+  pale and fragrant and perfect.
+  I held it up to the window and the light came through.
+  He did not say well done. He only nodded,
+  which, from him, is a speech.
+
+  There are jars of screws sorted by size,
+  a radio tuned forever to the cricket,
+  a calendar from a hardware store
+  stuck on a month that ended years ago.
+  Nothing here is new, and nothing is wasted.
+  Offcuts become wedges. Wedges become toys.
+  A broken chair becomes two good stools.
+
+  I used to think the shed was full of things.
+  Now I know it is full of ways:
+  the way to hold a chisel, the way to sand with the grain,
+  the way to stand back and look, and wait,
+  and look again, before you make the cut.
+
+  He says that I can borrow any tool I like.
+  He means the chisels. He means the jars.
+  But I am already carrying the rest of it,
+  lifting and shoving at every stuck door,
+  measuring twice, and then, from affection, once more.
+author: mentar
+created: "2026-12-29"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did the speaker do in the shed last winter?"
+    choices: ["planed a length of pine", "built a small wooden stool", "painted the pegboard wall", "sorted the jars of screws"]
+    answer: "A"
+    evidence: "He let me plane a length of pine last winter."
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "What does the description of a missing hammer's outline as 'a small accusation in white paint' suggest?"
+    choices: ["The grandfather is angry with the speaker for losing it.", "The white paint has been applied carelessly to the wall.", "The empty outline makes it obvious a tool is missing.", "The hammer was taken by someone who visited the shed."]
+    answer: "C"
+    evidence: "a small accusation in white paint"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the line 'Offcuts become wedges', what are 'offcuts'?"
+    choices: ["broken tools", "leftover pieces of wood", "unfinished chairs", "old pages torn from a calendar"]
+    answer: "B"
+    evidence: "Offcuts become wedges."
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "What does the line 'which, from him, is a speech' suggest about the grandfather?"
+    choices: ["He talks constantly while he is working.", "He is disappointed with the speaker's effort.", "He finds it hard to hear inside the shed.", "He shows approval with very few words."]
+    answer: "D"
+    evidence: "which, from him, is a speech"
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "What is the poet's main purpose in this poem?"
+    choices: ["To show how skills and values pass between generations", "To give instructions for using woodworking tools safely", "To persuade readers to build a shed of their own", "To complain about the clutter in an old workshop"]
+    answer: "A"
+    evidence: "Now I know it is full of ways:"

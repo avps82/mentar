@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from mentar.engine.itemgen import ItemGenerator  # noqa: E402
 from mentar.engine.naplan_items import NAPLAN_ITEM_SOURCES  # noqa: E402
+from mentar.engine.naplan_reading import SKILLS_BY_YEAR  # noqa: E402
 
 OUT = ROOT / "curriculum" / "templates" / "AU_NAPLAN"
 STAMP = "2026-12-29T00:00:00Z"
@@ -149,12 +150,29 @@ CONVENTIONS = {
     ],
 }
 
+READING = {
+    y: [(f"nap{y}r_{sk}", lab, "Reading") for sk, lab in (
+        ("find_info", "Reading for meaning — finding facts in a text"),
+        ("inference", "Reading for meaning — using clues to infer"),
+        ("main_idea", "Main idea of a text"),
+        ("vocab", "Word meaning in context"),
+        ("purpose", "Author's purpose"),
+        ("structure", "How texts are built"),
+        ("language", "Figurative language in a text"),
+        ("persuasive", "Persuasive and rhetorical devices in a text"),
+        ("compare", "Comparing texts"),
+    ) if sk in SKILLS_BY_YEAR[y]]
+    for y in (3, 5, 7, 9)
+}
+
 DOMAINS = {
     "numeracy": dict(nodes=NUMERACY, subject="mathematics", icon="\U0001F9EE", name="Numeracy",
                      blurb="number, algebra, measurement, space, statistics and probability",
                      tags="mathematics"),
     "conventions": dict(nodes=CONVENTIONS, subject="english", icon="✏️", name="Conventions of language",
                         blurb="spelling, grammar and punctuation", tags="english"),
+    "reading": dict(nodes=READING, subject="english", icon="\U0001F4D6", name="Reading",
+                    blurb="reading a short text and answering questions about it", tags="english"),
 }
 
 
