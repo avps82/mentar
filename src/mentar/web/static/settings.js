@@ -59,7 +59,7 @@
             return r.clone().json().then(function (res) {
                 if (!res.pin_required || r.status === 423) return r;
                 parentPin = null;
-                return askForPin(res.error + " Parent PIN:").then(function (pin) {
+                return askForPin(res.error).then(function (pin) {
                     if (!pin) return r;
                     return fetch(url, {method: "POST", headers: {"X-Parent-Pin": pin}})
                         .then(function (again) {
@@ -313,7 +313,7 @@
 
         masterInput.onchange = function () {
             var action = masterInput.checked ? "enable" : "disable";
-            var wasOn = enabledCount > 0;
+            var wasOn = !masterInput.checked;  // where the switch was before this click
             // The country switch can clear ~25 packs in one call, so it is the SLOWEST
             // thing on this page -- the one that most needs to look busy.
             busy(masterStatus, masterInput, true);

@@ -22,6 +22,7 @@ that never ran.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import pathlib
@@ -1580,6 +1581,79 @@ def test_put_in_order_rows_can_be_moved_with_arrows_and_the_answer_follows():
         browser.goto(server.url + f"{url}?q={n}")
         browser.wait_for("!!document.querySelector('.exam-order')")
         assert browser.js(values) == after, "the order is still there when the child comes back"
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_parent_pin_from_first_choice_to_a_settings_change(monkeypatch, tmp_path):
+    """The PIN pages as a family meets them: choose a PIN, start a lesson with
+    it, then turn a curriculum off through the prompt on the settings page."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    from mentar import parent_pin
+
+    monkeypatch.setattr(parent_pin, "pin_path", lambda: tmp_path / "parent_pin.yaml")
+    server.app_mod._PIN_GATE_BYPASS = False
+
+    def shot(name):
+        out = os.environ.get("MENTAR_SHOTS")  # set to look at the pages by eye
+        if out:
+            data = browser.send("Page.captureScreenshot")["data"]
+            pathlib.Path(out, f"{name}.png").write_bytes(base64.b64decode(data))
+
+    def submit(fields, button="form button[type=submit]"):
+        for name, value in fields.items():
+            browser.js(f"document.querySelector('input[name={name}]').value = '{value}'")
+        browser.js(f"window.__old = true; document.querySelector('{button}').click()")
+        browser.wait_for("!window.__old && document.readyState === 'complete'")
+
+    try:
+        browser = _Browser()
+        card = "form[action=\"/choose\"] button"
+        browser.goto(server.url + "/")
+        submit({}, card)                                   # no PIN yet: choose one
+        browser.wait_for("location.pathname === '/setup/pin'")
+        shot("pin-1-choose")
+        submit({"new_pin": "2468", "new_pin_again": "2468"})
+
+        browser.goto(server.url + "/")
+        submit({}, card)
+        browser.wait_for("!!document.querySelector('#parent_pin')")
+        shot("pin-2-ask")
+        submit({"parent_pin": "1111"})
+        assert "not right" in browser.js("document.body.textContent")
+        shot("pin-3-wrong")
+        submit({"parent_pin": "2468"})
+        browser.wait_for("location.pathname === '/learn'")
+
+        browser.goto(server.url + "/settings")
+        browser.wait_for("!!document.querySelector('.curricula-master input')")
+        was_on = browser.js("document.querySelector('.curricula-master input').checked")
+        browser.js("document.querySelector('.curricula-master input').click()")
+        browser.wait_for("!!document.querySelector('dialog[open] #pin-dialog-input')")
+        shot("pin-4-settings-prompt")
+        browser.js("document.querySelector('#pin-dialog-input').value = '2468';"
+                   "document.querySelector('dialog button[value=ok]').click()")
+        word = "Off" if was_on else "On"
+        browser.wait_for(
+            f"document.querySelector('.curricula-master .hint').textContent.includes('{word}')")
+        # remembered while the page is open: no second prompt
+        browser.js("document.querySelector('.curricula-master input').click()")
+        browser.wait_for(f"!document.querySelector('.curricula-master .hint').textContent.includes('{word}')"
+                         " && !document.querySelector('.curricula-master input').disabled")
+        assert not browser.js("!!document.querySelector('dialog')")
+        # cancelling leaves the switch as it was
+        browser.goto(server.url + "/settings")
+        browser.wait_for("!!document.querySelector('.curricula-master input')")
+        before = browser.js("document.querySelector('.curricula-master input').checked")
+        browser.js("document.querySelector('.curricula-master input').click()")
+        browser.wait_for("!!document.querySelector('dialog[open]')")
+        browser.js("document.querySelector('dialog button[value=cancel]').click()")
+        browser.wait_for("!document.querySelector('dialog')"
+                         " && !document.querySelector('.curricula-master input').disabled")
+        assert browser.js("document.querySelector('.curricula-master input').checked") == before
     finally:
         if browser:
             browser.close()

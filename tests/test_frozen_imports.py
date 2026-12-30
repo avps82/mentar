@@ -22,9 +22,11 @@ import sys
 
 def _import_under_frozen_conditions(module_name: str):
     """Import `module_name` with inspect.getsource() failing as it does in a
-    PyInstaller bundle. Returns the exception, or None on success."""
-    for name in [m for m in sys.modules if m.startswith("mentar")]:
-        del sys.modules[name]
+    PyInstaller bundle. Returns the exception, or None on success.
+
+    The modules loaded before are put back afterwards: a later test that patches
+    one (the parent PIN's file path) must patch the copy the app really uses."""
+    saved = {m: sys.modules.pop(m) for m in list(sys.modules) if m.startswith("mentar")}
     real = inspect.getsource
 
     def no_source(_obj):
@@ -40,6 +42,7 @@ def _import_under_frozen_conditions(module_name: str):
         inspect.getsource = real
         for name in [m for m in sys.modules if m.startswith("mentar")]:
             del sys.modules[name]
+        sys.modules.update(saved)
 
 
 def test_the_web_app_imports_without_reading_its_own_source():
