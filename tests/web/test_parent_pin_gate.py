@@ -210,6 +210,32 @@ def test_a_private_window_does_not_get_round_a_freeze(pin):
     assert _learner(other) not in app_mod._controllers
 
 
+def test_a_lesson_already_open_elsewhere_stops_at_an_alert():
+    app_mod, c = _client(lesson=False)
+    other = make_test_client(app_mod, bypass_pin_gate=False)
+    other.get("/")
+    _start(app_mod, other)
+    _freeze(app_mod, c)
+    ctrl = app_mod._controllers[_learner(other)]
+    before = len(app_mod._turn_logs[_learner(other)])
+    r = other.post("/answer", data={"answer": "5"}, headers={"HX-Request": "true"})
+    assert r.headers["HX-Redirect"] == "/learn"
+    assert app_mod._controllers[_learner(other)] is ctrl
+    said = app_mod._turn_logs[_learner(other)][before:]
+    assert [t["role"] for t in said] == ["Child"]  # kept for the parent, no tutor turn
+    form = {"year": "3", "domain": "numeracy"}
+    parent_pin.set_asks({**parent_pin.DEFAULT_ASKS, "test": False})
+    assert other.post("/naplan/new", data=form).status_code == 503
+
+
+def test_a_freeze_the_database_never_got_still_counts():
+    app_mod, c = _client(lesson=False)
+    _freeze(app_mod, c)
+    store = app_mod._shared_store()
+    store.learner_overview = lambda: []  # as if neither write had landed
+    assert app_mod._alert_waiting()
+
+
 def test_a_child_cannot_choose_the_first_pin_while_an_alert_waits():
     app_mod, c = _client(pin=None, lesson=False)
     _freeze(app_mod, c)

@@ -666,7 +666,8 @@ The hosted tier (Phase 3) will require a full formal written security program be
   and pausing or stopping one (on) ask for the PIN (maintainer decision, 2026-12-30: a PIN for
   each lesson was too much friction). With the lesson switch off, parent presence at the start is by parental supervision, as
   in Phase 0; the PIN does not enforce it.
-- While any safety alert is unacknowledged, no lesson opens on any browser, and the first PIN
+- While any safety alert is unacknowledged, no lesson or new test opens on any browser, a lesson already open takes no
+  further answer (what is typed is still screened), and the first PIN
   can only be chosen from a terminal.
 - PIN is set during parent setup; the parent can change it at any time.
 - The PIN is stored as a salted scrypt hash locally (0600, gitignored); it is never transmitted.
@@ -724,7 +725,7 @@ Transparency applies to the child as well as the parent:
 | Control | Options | Default |
 |---------|---------|---------|
 | Age-mode | Parent-mediated / Independent-with-oversight | By age/template |
-| Parent PIN (Phase 1) | Tests, freezes and settings; not lesson starts | On |
+| Parent PIN (Phase 1) | Freezes and settings always; lesson start, test start, pause/stop switchable | On, except lesson start |
 | Transcript retention window | **Not built for the pilot** (retains everything; deletion = delete the `.db` file — §4.6) | Forever (pilot) |
 | Probe frequency cap (`probe_frequency_cap`) | 0 (disable) to N items per probe | 5 items |
 | Cloud backend acknowledgment | **Built** — consent step in `/setup` (checkbox + typed AGREE) and `mentar setup --runtime openai|claude` (`--accept-cloud-terms` or typed AGREE); recorded per-backend in `config/cloud_consent.yaml`, enforced at the LLM chokepoint | Off (local default) |

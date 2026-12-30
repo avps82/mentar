@@ -368,7 +368,8 @@ each of the rest:
 
 A grown-up can pause or stop a timed test (“Grown-up: pause or stop the test”, under the
 question). Paused time does not count. Stopping ends the test and marks what was answered.
-You choose the PIN in the browser the first time, and change it on the same page.
+You choose the PIN in the browser the first time (from a terminal if a safety alert is
+waiting), and change it on the same page. While an alert waits, no lesson or new test opens.
 
 From a terminal on the computer running Mentar:
 

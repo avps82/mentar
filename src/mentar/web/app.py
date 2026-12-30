@@ -1005,6 +1005,8 @@ def _alert_waiting() -> bool:
     """Is any learner's safety freeze still waiting for a parent? A freeze belongs
     to one browser's learner, and with no PIN to start a lesson, a private window
     is a new learner. True when the database cannot be read."""
+    if any(c.state == FSMState.ESCALATION_FREEZE.value for c in list(_controllers.values())):
+        return True  # it may be nowhere else, if the database could not be written
     try:
         return any(row["paused"] for row in _shared_store().learner_overview())
     except Exception:  # noqa: BLE001 -- not knowing must not open a lesson
@@ -1294,6 +1296,8 @@ def _require_parent_pin():
         return None
     if not _pin_on():
         return None
+    if endpoint == "naplan.new" and _alert_waiting():  # switch off or not
+        return _ask_a_grown_up()
     action = _PIN_SWITCHED.get(endpoint)
     if action and not parent_pin.asks_for(action):
         return None
@@ -1849,7 +1853,7 @@ def answer():
         return redirect(url_for("index"))
     if (_freeze_status(learner_uuid) != "clear"
             or learner_uuid not in _controllers or not _setup_is_complete()
-            or not _parent_started_lesson(learner_uuid)):
+            or not _parent_started_lesson(learner_uuid) or _alert_waiting()):
         return _answer_unscored(learner_uuid, hx)
 
     ctrl = _controllers.get(learner_uuid)

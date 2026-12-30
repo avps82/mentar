@@ -16,7 +16,7 @@
     <li>You have {{ sections[0] }} minutes.</li>
     {% endif %}
     <li>No hints, and you will not see whether an answer is right.</li>
-    <li>The clock keeps going once you start. Only a grown-up can pause it.</li>
+    <li>The clock keeps going once you start. A grown-up can pause it.</li>
     <li>You can move between questions and change answers until you leave a part.</li>
     {% if domain == "writing" %}<li>You will be given one task. Some are stories, some persuade. A grown-up reads it afterwards.</li>{% endif %}
     {% if domain == "conventions" %}<li>Spelling comes first, then grammar and punctuation, on one clock. You need sound.</li>{% endif %}
@@ -37,7 +37,8 @@
     <input type="hidden" name="q" value="{{ resume_q }}">
     {% with pin_action="pause" %}{% include "_pin_field.html" %}{% endwith %}
     <button type="submit" class="exam-btn" name="go" value="unpause">Carry on with the test</button>
-    <button type="submit" class="exam-link" name="go" value="stop">Stop the test</button>
+    {# no script here to ask "are you sure": without a PIN, stop from the question page #}
+    {% if pin_needed("pause") %}<button type="submit" class="exam-link" name="go" value="stop">Stop the test</button>{% endif %}
   </form>
 
 {% elif screen in ("testlet", "section_end") %}
