@@ -113,6 +113,11 @@ warn_redundant_casts = true
 # Optional or untyped third-party libraries (grounding, setup, expression checks).
 ignore_missing_imports = true
 
+# ...but a missing module of our own is a real error, not an optional library.
+[[tool.mypy.overrides]]
+module = ["mentar.*"]
+ignore_missing_imports = false
+
 # Strict where a mistake hurts a child or a parent: the safety classifiers, the
 # PIN, the cloud consent record and the answer checker. (mypy has no per-module
 # "strict = true", so these are its flags.)
