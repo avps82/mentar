@@ -124,10 +124,13 @@ if [ -n "$BOARD" ] && [ -f "$BOARD" ] && [ -n "$CARDS" ]; then
 fi
 # A card merged from a branch that is not ts/... still counts when the pull request
 # title names it: "(card 412)" or "(cards 412/612)". Board needed, and only numbers
-# that are a mentar card there.
+# that are a mentar card there. A card named by a "Revert ..." pull request never counts this way.
 if [ -n "$BOARD" ] && [ -f "$BOARD" ]; then
-  for num in $(printf '%s\n' "$COMMITS" | grep -E '^[0-9a-f]{40} Merge pull request ' \
-                 | grep -oE '\(cards? [0-9]+(/[0-9]+)*\)' | grep -oE '[0-9]+' | sort -un); do
+  PR_TITLES=$(printf '%s\n' "$COMMITS" | grep -E '^[0-9a-f]{40} Merge pull request ' || true)
+  named() { grep -oE '\(cards? [0-9]+(/[0-9]+)*\)' | grep -oE '[0-9]+' | sort -u; }
+  REVERTED=$(printf '%s\n' "$PR_TITLES" | grep -E "request '?Revert " | named)
+  for num in $(printf '%s\n' "$PR_TITLES" | grep -vE "request '?Revert " | named); do
+    printf '%s\n' "$REVERTED" | grep -qx "$num" && continue
     bid=$(grep -oE "id: *${num}-mentar-[a-z0-9-]+" "$BOARD" | head -1 | sed -E 's/^id: *//')
     [ -z "$bid" ] || CARDS=$(printf '%s\n%s\n' "$CARDS" "$bid" | sed '/^$/d' | sort -u)
   done

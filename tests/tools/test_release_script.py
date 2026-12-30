@@ -327,7 +327,7 @@ def test_card_named_in_pr_title_counts_as_merged(tmp_path, mention):
     assert res.returncode == 0, res.stderr
     notes = (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text()
     assert "901-mentar-feature-a" in notes
-    assert "999" not in notes.split("## Fixes")[0]
+    assert "- 999" not in notes
 
 def test_card_named_in_pr_title_for_other_version_refused(tmp_path):
     r = make_repo(tmp_path)
@@ -339,6 +339,20 @@ def test_card_named_in_pr_title_for_other_version_refused(tmp_path):
     res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
     assert res.returncode != 0
     assert "belongs to v0.2.1-preview" in res.stderr
+
+@pytest.mark.parametrize("also_merged", [False, True])
+def test_reverted_card_does_not_count_as_merged(tmp_path, also_merged):
+    r = make_repo(tmp_path, feature_a=False)
+    if also_merged:
+        merge_titled(r, "feat/a", "Feature A (card 901)", "src/fa.txt")
+    merge_titled(r, "revert/a", 'Revert "Feature A (card 901)"', "src/undo.txt")
+    write_board(r)
+    r.commit("chore: bump pyproject", {"pyproject.toml": '[project]\nversion = "0.2.0"\n'})
+    r.push_all()
+    r.fake_gate()
+    res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
+    assert res.returncode != 0
+    assert "not ready" in res.stderr
 
 def test_merged_card_marked_for_other_version_refused(tmp_path):
     r = make_repo(tmp_path, feature_b=True)  # 903 merged but release: v0.2.1
