@@ -73,6 +73,7 @@ class _Server:
         app_mod = importlib.reload(app_mod)
         app_mod._llm_call_cached = lambda messages: "stub tutor reply"
         app_mod._SETUP_GATE_BYPASS = True
+        app_mod._PIN_GATE_BYPASS = True
 
         self.app_mod = app_mod
         self.state_path = state

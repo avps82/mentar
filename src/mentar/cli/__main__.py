@@ -835,6 +835,18 @@ def _serve(args) -> int:
     from mentar.web.app import set_lan_mode
 
     expose_admin = getattr(args, "expose_admin", False)
+
+    # Design §2.6: --expose-admin with no PIN record is a misconfiguration —
+    # the parent control plane would be reachable over the network with zero
+    # auth. Refuse to start rather than silently expose grown-up actions.
+    if expose_admin:
+        from mentar import parent_pin
+        if not parent_pin.has_pin():
+            print("Error: --expose-admin needs a parent PIN, and none is set.", file=sys.stderr)
+            print("Set one first:  mentar set-parent-pin", file=sys.stderr)
+            print("The PIN is all that stands between the network and settings.", file=sys.stderr)
+            return 1
+
     set_lan_mode(True, expose_admin=expose_admin)
 
     ip = _lan_ip()
@@ -850,8 +862,9 @@ def _serve(args) -> int:
     if expose_admin:
         print("  --expose-admin: the PARENT VIEW, SETTINGS and SETUP are on the network too.")
         print("  Anything else on this Wi-Fi can read your child's progress and transcripts,")
-        print("  and change the app's settings. There is no password. Only do this on a")
-        print("  home network you trust completely.")
+        print("  Reading needs no password. Changing things needs the parent PIN, which")
+        print("  crosses the network unencrypted. Only do this on a home network you")
+        print("  trust completely.")
     else:
         print("  Lessons are on the network; the PARENT VIEW, SETTINGS and SETUP stay on")
         print("  THIS computer, so nothing else on the Wi-Fi can read your child's progress")
@@ -945,6 +958,26 @@ def main(argv: list[str] | None = None) -> int:
     rm.add_argument("--apply", action="store_true",
                     help="Write the recomputed values. Without this, only prints what would change.")
 
+    # Parent PIN management (design §2.2) — terminal-only, no network.
+    sub.add_parser(
+        "set-parent-pin",
+        help="Set the parent PIN for the first time (terminal prompt, no network).",
+    )
+    sub.add_parser(
+        "change-parent-pin",
+        help="Change the parent PIN (prove the current one, then enter the new one twice).",
+    )
+    sub.add_parser(
+        "reset-parent-pin",
+        help="Reset the parent PIN when forgotten (terminal prompt; clears only the PIN record, "
+             "never the transcript or escalation log).",
+    )
+    sub.add_parser(
+        "clear-parent-pin-lock",
+        help="Clear a rate-limit lock on the parent PIN (terminal; no PIN required). "
+             "Use when a child's wrong guesses have locked the parent out.",
+    )
+
     args = parser.parse_args(argv)
 
     if args.cmd == "chatgpt-login":
@@ -981,9 +1014,110 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         return report(changes, applied=args.apply)
 
+    if args.cmd == "set-parent-pin":
+        return _set_parent_pin(args)
+    if args.cmd == "change-parent-pin":
+        return _change_parent_pin(args)
+    if args.cmd == "reset-parent-pin":
+        return _reset_parent_pin(args)
+    if args.cmd == "clear-parent-pin-lock":
+        return _clear_parent_pin_lock(args)
+
     # stubs
     print(f"mentar: '{args.cmd}' not implemented yet (stub).", file=sys.stderr)
     return 1
+
+
+def _set_parent_pin(args) -> int:
+    """Set the parent PIN for the first time (design §2.2 item 1).
+    Terminal prompt: parent types the PIN twice. Writes the record, 0600.
+    Refuses if a PIN record already exists (use change-parent-pin instead)."""
+    import getpass
+
+    from mentar import parent_pin
+
+    if parent_pin.has_pin():
+        print("A parent PIN is already set. Use `mentar change-parent-pin` to change it.")
+        return 1
+    pin1 = getpass.getpass("Enter the parent PIN: ")
+    pin2 = getpass.getpass("Confirm the parent PIN: ")
+    if pin1 != pin2:
+        print("PINs do not match. Nothing was written.")
+        return 1
+    if len(pin1) < parent_pin.MIN_PIN_LENGTH:
+        print("PIN must be at least 4 characters.")
+        return 1
+    parent_pin.set_pin(pin1)
+    print("Parent PIN set. (The record is stored locally, 0600, never transmitted.)")
+    return 0
+
+
+def _change_parent_pin(args) -> int:
+    """Change the parent PIN (design §2.2 item 2).
+    Prove the current PIN, then enter the new one twice."""
+    import getpass
+
+    from mentar import parent_pin
+
+    if not parent_pin.has_pin():
+        print("No parent PIN is set yet. Use `mentar set-parent-pin` to set one.")
+        return 1
+    current = getpass.getpass("Enter the current parent PIN: ")
+    if not parent_pin.verify_pin(current):
+        print("Current PIN is wrong. Nothing was changed.")
+        return 1
+    new1 = getpass.getpass("Enter the new parent PIN: ")
+    new2 = getpass.getpass("Confirm the new parent PIN: ")
+    if new1 != new2:
+        print("New PINs do not match. Nothing was changed.")
+        return 1
+    if len(new1) < parent_pin.MIN_PIN_LENGTH:
+        print("New PIN must be at least 4 characters.")
+        return 1
+    parent_pin.set_pin(new1)
+    print("Parent PIN changed.")
+    return 0
+
+
+def _reset_parent_pin(args) -> int:
+    """Reset the parent PIN when forgotten (design §2.2 item 3).
+    Terminal prompt: parent types the new PIN twice. Clears only the PIN
+    record — never the transcript or escalation log (immutability preserved)."""
+    import getpass
+
+    from mentar import parent_pin
+
+    print("This resets the parent PIN. The transcript and escalation log are NOT touched.")
+    confirm = input("Type 'reset' to continue: ").strip()
+    if confirm != "reset":
+        print("Cancelled. Nothing was changed.")
+        return 0
+    pin1 = getpass.getpass("Enter the new parent PIN: ")
+    pin2 = getpass.getpass("Confirm the new parent PIN: ")
+    if pin1 != pin2:
+        print("PINs do not match. Nothing was written.")
+        return 1
+    if len(pin1) < parent_pin.MIN_PIN_LENGTH:
+        print("PIN must be at least 4 characters.")
+        return 1
+    parent_pin.set_pin(pin1)
+    parent_pin.clear_lock()  # a parent who forgot the PIN has usually locked it too
+    print("Parent PIN reset. (The old PIN no longer works; the record is 0600, local only.)")
+    return 0
+
+
+def _clear_parent_pin_lock(args) -> int:
+    """Clear a rate-limit lock on the parent PIN.
+    Terminal command, no PIN required. Clears the per-source lock counter
+    so the parent can try again. Does NOT touch the PIN record itself."""
+    from mentar import parent_pin
+
+    cleared = parent_pin.clear_lock()
+    if cleared:
+        print("Parent PIN lock cleared. The parent can now enter the PIN again.")
+    else:
+        print("No active lock found. (The lock may have already expired.)")
+    return 0
 
 
 if __name__ == "__main__":

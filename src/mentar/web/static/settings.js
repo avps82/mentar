@@ -7,6 +7,70 @@
 (function () {
     "use strict";
 
+    // ── Parent PIN ─────────────────────────────────────────────────────────
+    // Changing curricula needs the parent's PIN. It is kept only while this
+    // page is open, so a parent turning several things on types it once.
+    var parentPin = null;
+
+    function askForPin(message) {
+        return new Promise(function (resolve) {
+            var box = document.createElement("dialog");
+            var form = document.createElement("form");
+            form.method = "dialog";
+            var label = document.createElement("label");
+            label.textContent = message;
+            var input = document.createElement("input");
+            input.type = "password";
+            input.id = "pin-dialog-input";
+            input.autocomplete = "off";
+            var ok = document.createElement("button");
+            ok.className = "btn";
+            ok.value = "ok";
+            ok.textContent = "OK";
+            var cancel = document.createElement("button");
+            cancel.className = "btn";
+            cancel.value = "cancel";
+            cancel.formNoValidate = true;
+            cancel.textContent = "Cancel";
+            label.appendChild(document.createElement("br"));
+            label.appendChild(input);
+            form.appendChild(label);
+            form.appendChild(document.createElement("br"));
+            form.appendChild(ok);
+            form.appendChild(cancel);
+            box.appendChild(form);
+            box.addEventListener("close", function () {
+                var value = box.returnValue === "cancel" ? "" : input.value.trim();
+                box.remove();
+                resolve(value);
+            });
+            document.body.appendChild(box);
+            box.showModal();
+            input.focus();
+        });
+    }
+
+    // fetch() a POST, asking for the PIN if the server wants it. The caller gets
+    // the server's last answer, so a refusal shows like any other error.
+    function pinPost(url) {
+        var headers = parentPin ? {"X-Parent-Pin": parentPin} : {};
+        return fetch(url, {method: "POST", headers: headers}).then(function (r) {
+            if (r.status !== 403 && r.status !== 423) return r;
+            return r.clone().json().then(function (res) {
+                if (!res.pin_required || r.status === 423) return r;
+                parentPin = null;
+                return askForPin(res.error + " Parent PIN:").then(function (pin) {
+                    if (!pin) return r;
+                    return fetch(url, {method: "POST", headers: {"X-Parent-Pin": pin}})
+                        .then(function (again) {
+                            if (again.ok) parentPin = pin;
+                            return again;
+                        });
+                });
+            }, function () { return r; });
+        });
+    }
+
     // ── Local LLM connectivity check (settings-page follow-up) ─────────────
     function checkLlmStatus() {
         var statusLine = document.getElementById("llm-status-line");
@@ -174,9 +238,7 @@
         input.onchange = function () {
             var action = input.checked ? "enable" : "disable";
             busy(status, input, true);
-            fetch("/settings/curricula/" + encodeURIComponent(c.key) + "/" + action, {
-                method: "POST",
-            }).then(function (r) {
+            pinPost("/settings/curricula/" + encodeURIComponent(c.key) + "/" + action).then(function (r) {
                 return r.json();
             }).then(function (res) {
                 busy(status, input, false);
@@ -255,9 +317,7 @@
             // The country switch can clear ~25 packs in one call, so it is the SLOWEST
             // thing on this page -- the one that most needs to look busy.
             busy(masterStatus, masterInput, true);
-            fetch("/settings/curricula/country/" + encodeURIComponent(country) + "/" + action, {
-                method: "POST",
-            }).then(function (r) {
+            pinPost("/settings/curricula/country/" + encodeURIComponent(country) + "/" + action).then(function (r) {
                 return r.json();
             }).then(function (res) {
                 busy(masterStatus, masterInput, false);
@@ -443,9 +503,7 @@
                     var action = pack.installed ? "uninstall" : "install";
                     btn.textContent = pack.installed ? "Uninstall" : "⬇️ Download";
                     btn.onclick = function () {
-                        fetch("/settings/curriculum-packs/" + pack.id + "/" + action, {
-                            method: "POST",
-                        }).then(function (r) {
+                        pinPost("/settings/curriculum-packs/" + pack.id + "/" + action).then(function (r) {
                             return r.json();
                         }).then(function (res) {
                             var status = document.createElement("p");

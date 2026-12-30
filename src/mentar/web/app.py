@@ -50,6 +50,7 @@ from flask import (
 )
 from markupsafe import escape
 
+from mentar import parent_pin
 from mentar.db.adapter import _DbStoreAdapter
 from mentar.db.store import LearnerStore, checkpoint_of
 from mentar.dialogue.controller import (
@@ -811,6 +812,51 @@ def set_lan_mode(enabled: bool, expose_admin: bool = False) -> None:
         _LAN_ADDRESSES = tuple(sorted(_set_lan_addresses()))
 
 
+# ── Parent PIN gate (docs/design/PARENT_PIN_GATE.md) ──────────────────────────
+#
+# Starting a lesson or a test, releasing a freeze and changing grown-up settings
+# need the parent's PIN. The child's lesson pages do not. A missing or wrong PIN
+# changes nothing. Every pilot learner is parent-mediated (A19), so there is no
+# per-learner switch.
+
+_PIN_GATE_BYPASS = False  # tests set this True, like _SETUP_GATE_BYPASS
+# Browsers a parent has started a lesson for since this server came up. The
+# cookie keeps the subject for days; this is what stops /learn starting a lesson
+# from it without a parent.
+_parent_started: set[str] = set()
+
+# Gated endpoints that answer with JSON.
+_PIN_JSON_ENDPOINTS = frozenset({
+    "curricula_toggle", "curricula_toggle_country",
+    "install_curriculum_pack", "uninstall_curriculum_pack",
+})
+_PIN_PAGE_ENDPOINTS = frozenset({
+    "choose", "restart", "naplan.new", "parent_ack", "parent_alert_seen",
+    "setup_curriculum", "setup_save", "setup_chatgpt_login",
+})
+# Part of a first run, before there is a PIN to ask for.
+_PIN_FIRST_RUN_ENDPOINTS = frozenset({"setup_save", "setup_chatgpt_login"})
+
+
+def _pin_on() -> bool:
+    return not _PIN_GATE_BYPASS
+
+
+def _pin_needed() -> bool:
+    """For templates: should a form carry a PIN field?"""
+    return _pin_on() and parent_pin.has_pin()
+
+
+app.jinja_env.globals["pin_needed"] = _pin_needed
+
+
+def _pin_error_text(outcome: str, minutes: float) -> str:
+    if outcome == "locked":
+        return (f"Too many wrong tries. Wait about {max(1, round(minutes))} minutes, or a parent "
+                "can unlock it now from a terminal: mentar clear-parent-pin-lock")
+    return "That PIN is not right, so nothing changed."
+
+
 def _set_lan_addresses() -> set[str]:
     """The machine's own addresses for the --lan allowlist (``_LAN_ADDRESSES``).
 
@@ -1182,7 +1228,7 @@ def _require_setup():
     # (measured 2026-08-28; masked in isolation because the test's own config
     # made setup "complete").
     if request.endpoint in ("setup", "setup_save", "setup_chatgpt_login",
-                            "setup_curriculum", "static",
+                            "setup_curriculum", "static", "pin_settings",
                             # The handoff screen is fixed text: it must show
                             # whether or not a model is reachable.
                             "frozen", "speak",
@@ -1199,6 +1245,55 @@ def _require_setup():
     if not _setup_is_complete():
         return redirect(url_for("setup"))
     return None
+
+
+
+@app.before_request
+def _require_parent_pin():
+    """The one place the PIN is checked. Runs after the host, origin, freeze and
+    setup checks."""
+    endpoint = request.endpoint or ""
+    wants_json = endpoint in _PIN_JSON_ENDPOINTS
+    if request.method != "POST" or not (wants_json or endpoint in _PIN_PAGE_ENDPOINTS):
+        return None
+    if not _pin_on():
+        return None
+
+    if not parent_pin.has_pin():
+        if endpoint in _PIN_FIRST_RUN_ENDPOINTS and not _setup_is_complete():
+            return None
+        message = "A grown-up needs to choose a parent PIN first."
+        if wants_json:
+            return jsonify({"ok": False, "error": message}), 403
+        if not _may_see_grown_up_pages():
+            return _pin_page(message, status=403, form=False)
+        return redirect(url_for("pin_settings"))
+
+    pin = (request.headers.get("X-Parent-Pin") or request.form.get("parent_pin") or "").strip()
+    error, status = "", 200
+    if pin:
+        outcome, minutes = parent_pin.attempt(pin, request.remote_addr or "unknown")
+        if outcome == "ok":
+            return None
+        error = _pin_error_text(outcome, minutes)
+        status = 423 if outcome == "locked" else 403
+    if wants_json:
+        return jsonify({"ok": False, "pin_required": True,
+                        "error": error or "The parent PIN is needed."}), status if pin else 403
+    return _pin_page(error, status=status)
+
+
+def _pin_page(error: str, *, status: int, form: bool = True):
+    """Ask for the PIN, then send the same form again with it."""
+    fields = [(k, v) for k in request.form for v in request.form.getlist(k) if k != "parent_pin"]
+    if request.form.get("api_key"):
+        fields, form = [], False  # never write a key back into a page: go back and retype the PIN
+    return render_template("pin.html", error=error, fields=fields, action=request.path,
+                           ask=form), status
+
+
+def _may_see_grown_up_pages() -> bool:
+    return not _LAN_MODE or _LAN_EXPOSE_ADMIN or (request.remote_addr or "") in _LOOPBACK
 
 
 @app.route("/setup")
@@ -1247,6 +1342,36 @@ def _pack_choices() -> dict:
         countries.setdefault(p["country"] or "General", set()).add(p["year_level"] or "")
     return {c: sorted((y for y in ys if y), key=_grade_sort_key)
             for c, ys in sorted(countries.items())}
+
+
+@app.route("/setup/pin", methods=["GET", "POST"])
+def pin_settings():
+    """Choose the first parent PIN, or change it. Under /setup, so another device
+    on the network cannot reach it."""
+    exists = parent_pin.record_exists()
+
+    def page(error="", status=200, done=False):
+        return render_template("pin_settings.html", exists=exists, error=error, done=done,
+                               damaged=exists and not parent_pin.has_pin(),
+                               min_length=parent_pin.MIN_PIN_LENGTH), status
+
+    if request.method == "GET":
+        return page()
+    new = request.form.get("new_pin", "").strip()
+    if len(new) < parent_pin.MIN_PIN_LENGTH:
+        return page(f"Use at least {parent_pin.MIN_PIN_LENGTH} characters.")
+    if new != request.form.get("new_pin_again", "").strip():
+        return page("The two new PINs are not the same.")
+    if exists:
+        outcome, minutes = parent_pin.attempt(
+            request.form.get("current_pin", "").strip(), request.remote_addr or "unknown")
+        if outcome != "ok":
+            return page(_pin_error_text(outcome, minutes), 423 if outcome == "locked" else 403)
+    parent_pin.set_pin(new)
+    if not exists and not (_ENABLED_PACKS - _STARTER_PACKS):
+        return redirect(url_for("setup_curriculum"))  # still in the first run
+    exists = True
+    return page(done=True)
 
 
 @app.route("/setup/curriculum", methods=["GET", "POST"])
@@ -1449,6 +1574,8 @@ def setup_save():
         # model lands on simple arithmetic whatever year their child is in.
         # Only when nothing beyond the starter set is on -- someone re-running
         # setup with packs already chosen goes where they expected.
+        if _pin_on() and not parent_pin.record_exists():
+            return redirect(url_for("pin_settings"))
         if not (_ENABLED_PACKS - _STARTER_PACKS):
             return redirect(url_for("setup_curriculum"))
         return redirect(url_for("index"))
@@ -1491,6 +1618,8 @@ def learn():
         # Again under the lock: a turn that just finished may have frozen.
         if _freeze_status(learner_uuid) == "frozen":
             return redirect(url_for("frozen"))
+        if _pin_on() and learner_uuid not in _controllers and learner_uuid not in _parent_started:
+            return redirect(url_for("index"))  # a parent starts it from the picker
         ctrl = _get_or_create_controller(learner_uuid, subject)
         is_first_turn = ctrl.state == FSMState.SESSION_START.value
         result = ctrl.step(None) if is_first_turn else None
@@ -1540,6 +1669,7 @@ def choose():
         subject = request.form.get("subject")
         if subject in SUBJECTS:
             session["subject"] = subject
+            _parent_started.add(session.get("learner_uuid", ""))
             # Jump-to-topic (docs/design/topic_jump_and_practice.md): an optional
             # `topic` field pins the session to ONE concept. An invalid/stale
             # topic degrades to a normal guided session -- never a 500.
@@ -2497,6 +2627,7 @@ def restart():
         _turn_logs.pop(learner_uuid, None)
         _done_messages.pop(learner_uuid, None)
         _last_messages.pop(learner_uuid, None)
+    _parent_started.add(learner_uuid)
 
     # The subject may have been switched off in Settings while they were finishing.
     if session.get("subject") not in SUBJECTS:
@@ -2689,6 +2820,10 @@ def parent_ack():
                 _turn_logs.pop(learner_uuid, None)
                 _last_messages.pop(learner_uuid, None)
                 _done_messages.pop(learner_uuid, None)
+                if action == "resume":
+                    _parent_started.add(learner_uuid)  # the parent is resuming it now
+                else:
+                    _parent_started.discard(learner_uuid)
     except Exception:  # noqa: BLE001 -- nothing was released; say so
         app.logger.error("freeze release failed", exc_info=True)
         return redirect(url_for("parent", learner=db_id, failed=1))
