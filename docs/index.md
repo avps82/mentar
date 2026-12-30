@@ -50,6 +50,7 @@ Start with the [project README](../README.md). This page maps everything under `
 | [CONTENT_LICENSES.md](CONTENT_LICENSES.md) | Licences of the grounding content sources (Vikidia, Wikipedia, Khan Academy, …). |
 
 ## Subdirectories
+* [releases](releases/index.md) — Plain-language notes for each public release.
 * [design](design/index.md) — Deeper design decisions and build contracts behind specific workstreams.
 * [research/compliance](research/compliance/index.md) — Regulatory background research (COPPA, GDPR-K, EU AI Act, UK AADC). Not legal advice.
 

@@ -22,8 +22,8 @@ This is a children's product, so we state the **known safety gaps openly** (full
   control plane (resume out of escalation freeze, config mutations, and by default test start, pause and stop) — a child on
   the same machine cannot lift their own freeze. By default starting a lesson needs no PIN, so
   the app does not enforce that a parent is present. The PIN is
-  set/changed/reset from a terminal (`mentar set-parent-pin` / `change-parent-pin` /
-  `reset-parent-pin`); a per-source rate limit (5 attempts / 15 min / 30 min lock) stops online
+  set and changed in the browser or a terminal (`mentar set-parent-pin` / `change-parent-pin`),
+  and reset from a terminal (`mentar reset-parent-pin`); a per-source rate limit (5 attempts / 15 min / 30 min lock) stops online
   brute force, and the parent clears a lock from the terminal (`mentar clear-parent-pin-lock`).
   Read-only parent log review stays friction-free (`pin_read_review` off by default).
   (SAFETY.md L5; design `docs/design/PARENT_PIN_GATE.md`)

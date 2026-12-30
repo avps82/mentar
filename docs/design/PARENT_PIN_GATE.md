@@ -1,7 +1,7 @@
 ---
 type: Mentar Design Doc
 title: "Parent PIN gate — Phase-1 authentication for start / resume / ack"
-status: "Design — REPORT ONLY (no code); pending safety review sign-off"
+status: "Built (2026-12-30) with the changes noted at the top; professional safety review still pending"
 version: v0.1
 generated:
   by: turnstone/claude-sonnet
@@ -18,6 +18,9 @@ tags: [safety, parent-pin, authentication, escalation, phase-1]
 
 # Parent PIN gate — Phase-1 authentication for start / resume / ack
 
+> **Built.** What follows is the original design, written before the code, so it speaks of the gate
+> as not yet built.
+>
 > **Changed 2026-12-30 (maintainer).** A PIN for every lesson was too much friction. Freeze
 > release, alert acknowledgement and grown-up settings always ask. Lesson start (default off),
 > test start (on) and test pause or stop (on) are switches on the Parent PIN page. Where this

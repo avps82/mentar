@@ -24,7 +24,7 @@ Deeper design decisions and build contracts behind specific workstreams. Point-i
 * [hybrid_content_architecture](hybrid_content_architecture.md) — Hand-authored + retrieval-verified hybrid content pipeline decision (ratified direction, not yet built).
 * [htmx4_migration_plan](htmx4_migration_plan.md) — htmx 4 (currently beta) migration readiness check against Mentar's actual usage; monitoring only, not started.
 * [topic_jump_and_practice](topic_jump_and_practice.md) — "Jump to a topic": learner/parent-chosen practice of one concept, bypassing fringe selection. SHIPPED 2026-08-18.
-* [PARENT_PIN_GATE](PARENT_PIN_GATE.md) — Phase-1 parent PIN gate design (start / resume / ack): scrypt storage, no-support reset, rate limit, gated routes, `--lan`/`--expose-admin` interaction, safety-review items. REPORT ONLY (card 396).
+* [PARENT_PIN_GATE](PARENT_PIN_GATE.md) — Parent PIN design (built): scrypt storage, no-support reset, rate limit, gated routes and `--lan` behaviour.
 
 ## Reference material (logged, not designed/built)
 
@@ -34,4 +34,4 @@ Deeper design decisions and build contracts behind specific workstreams. Point-i
 * [year7_12_math_templates_reference](year7_12_math_templates_reference.md) — Year 7–12 maths visual template dump.
 * [year1_12_english_templates_reference](year1_12_english_templates_reference.md) — Year 1–12 English/literature visual template dump.
 * [year1_12_science_templates_reference](year1_12_science_templates_reference.md) — Year 1–12 science visual template dump.
-* [naplan_practice](naplan_practice.md) — NAPLAN practice section (Australia, Years 3/5/7/9): what phase 1 ships and what is not built.
+* [naplan_practice](naplan_practice.md) — NAPLAN-style practice and timed tests (Australia, Years 3/5/7/9): what is built and what is not.
