@@ -149,8 +149,8 @@ class _OneShotCallback(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b"State mismatch - please retry the sign-in from Mentar.")
             return
         type(self).result = {
-            "code": (params.get("code") or [None])[0],
-            "error": (params.get("error") or [None])[0],
+            "code": params["code"][0] if "code" in params else None,
+            "error": params["error"][0] if "error" in params else None,
         }
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")

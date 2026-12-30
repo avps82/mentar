@@ -60,6 +60,9 @@ dev = [
   # those 7 checks skip silently -- which is how a real rendering bug survived
   # (2026-08-16). A `chromium` binary is still needed; absent one they skip.
   "websocket-client>=1.7",
+  # Type check, a release-gate step (card 407). Config: [tool.mypy] below.
+  "mypy>=2.5",
+  "types-PyYAML>=6.0",
 ]
 inference-ollama = [
   "ollama>=0.3",
@@ -100,6 +103,49 @@ mentar = "mentar.cli.__main__:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["mentar*"]
+
+[tool.mypy]
+files = ["src/mentar"]
+python_version = "3.11"          # the oldest interpreter mentar supports
+check_untyped_defs = true        # read the bodies of unannotated functions too
+warn_unused_ignores = true
+warn_redundant_casts = true
+# Optional or untyped third-party libraries (grounding, setup, expression checks).
+ignore_missing_imports = true
+
+# ...but a missing module of our own is a real error, not an optional library.
+[[tool.mypy.overrides]]
+module = ["mentar.*"]
+ignore_missing_imports = false
+
+# Strict where a mistake hurts a child or a parent: the safety classifiers, the
+# PIN, the cloud consent record and the answer checker. (mypy has no per-module
+# "strict = true", so these are its flags.)
+[[tool.mypy.overrides]]
+module = ["mentar.safety.*", "mentar.parent_pin", "mentar.consent"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_decorators = true
+no_implicit_reexport = true
+warn_return_any = true
+strict_equality = true
+extra_checks = true
+
+# verify_numeric.py is a protected path: one helper there has no return type, and
+# adding it needs sign-off, so it gets every strict rule but those two.
+[[tool.mypy.overrides]]
+module = ["mentar.eval.verify_numeric"]
+disallow_untyped_calls = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_decorators = true
+no_implicit_reexport = true
+warn_return_any = true
+strict_equality = true
+extra_checks = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"

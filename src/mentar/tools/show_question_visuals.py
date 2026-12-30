@@ -57,8 +57,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.node and node_id != args.node:
                 continue
             gen = ItemGenerator({node_id: fn}, rng=random.Random(_stable_seed(node_id)))
-            items = [gen._make(node_id) for _ in range(args.draws)]
-            items = [i for i in items if i is not None]
+            drawn_items = (gen._make(node_id) for _ in range(args.draws))
+            items = [i for i in drawn_items if i is not None]
             if not any(i.visual for i in items):
                 silent += 1
                 if args.all:

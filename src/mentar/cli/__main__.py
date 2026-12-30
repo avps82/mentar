@@ -720,7 +720,7 @@ def _force_utf8_console() -> None:
     for stream in (sys.stdout, sys.stderr):
         try:
             if (getattr(stream, "encoding", "") or "").lower().replace("-", "") != "utf8":
-                stream.reconfigure(encoding="utf-8", errors="replace")
+                stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
         except (AttributeError, ValueError, OSError):
             pass          # not reconfigurable (redirected/wrapped) -- leave it alone
 
@@ -1004,7 +1004,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "recompute-mastery":
         from mentar.paths import db_path
-        from mentar.tools.recompute_mastery import recompute_mastery, report
+        from mentar.tools.recompute_mastery import recompute_mastery
+        from mentar.tools.recompute_mastery import report as report_mastery
 
         target = args.db or str(db_path())
         try:
@@ -1012,7 +1013,7 @@ def main(argv: list[str] | None = None) -> int:
         except FileNotFoundError:
             print(f"recompute-mastery: no database at {target} — nothing to do.")
             return 0
-        return report(changes, applied=args.apply)
+        return report_mastery(changes, applied=args.apply)
 
     if args.cmd == "set-parent-pin":
         return _set_parent_pin(args)

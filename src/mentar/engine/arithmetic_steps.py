@@ -863,6 +863,8 @@ def build_long_division_steps(
     prev_product, prev_window_value = None, None
     for display_start, display_end, bring_down_str, product_str, q_digit, window_value in steps:
         if bring_down_str is not None:
+            # digits are only brought down after a first step has set both
+            assert prev_window_value is not None and prev_product is not None
             bring_positions = {
                 display_start + k: (c, DIGIT) for k, c in enumerate(bring_down_str)
             }

@@ -13,11 +13,12 @@ from __future__ import annotations
 import collections
 import random
 from functools import cache
+from typing import Any
 
 import yaml
 
 from mentar.engine.au_items import AU_YEAR2_GENERATORS
-from mentar.engine.itemgen import ItemGenerator
+from mentar.engine.itemgen import GenFn, ItemGenerator
 from mentar.engine.naplan_items import (
     EXAM_EXCLUDED_NODES,
     HARDEST_ONLY_NODES,
@@ -64,7 +65,7 @@ def numeracy_skills(year: int) -> tuple[tuple[str, str, str], ...]:
     return tuple((c["id"], c["label"], c["strand"]) for c in front["concepts"])
 
 
-def _pool(year: int) -> list[tuple[str, str, str, object]]:
+def _pool(year: int) -> list[tuple[str, str, str, GenFn]]:
     """(node, label, strand, generator) for a source year; empty if there is none."""
     if year == 1:  # Year 3's easier testlets borrow Year 2 skills, each under its own strand
         return [(n, "Year 2 skills", _Y2_STRAND.get(n, "Number"), fn) for n, fn in AU_YEAR2_GENERATORS.items()]
@@ -85,6 +86,8 @@ def _draw(node: str, label: str, strand: str, fn, rng: random.Random, seen: set[
     gen = ItemGenerator({node: fn}, rng=rng)
     for _ in range(12):
         item = gen._make(node)
+        if item is None:  # no generator for this node
+            break
         stem = item.stem or item.problem
         key = stem if not item.visual else stem + "\n".join(item.visual)
         if item.answer_type == "mc4" and item.choices:
@@ -235,7 +238,7 @@ def spelling_testlet(year: int, code: str, stage: int, rng: random.Random, seen:
     for i, word in enumerate(words):
         seen.add(f"w:{word}")
         sentence = spelling_sentence(year, word)
-        base = dict(uid=f"{prefix}-{i}", answer=word, answer_type="word", checker="word",
+        base: dict[str, Any] = dict(uid=f"{prefix}-{i}", answer=word, answer_type="word", checker="word",
                     group="spelling", node=f"nap{year}c_spelling")
         if stage < C.STAGES:
             out.append(ExamItem(kind="dictation", stem="Spell the word you hear.",

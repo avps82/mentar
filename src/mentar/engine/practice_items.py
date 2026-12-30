@@ -11,12 +11,12 @@ import random
 from mentar.engine.itemgen import GenFn, mc_which_is
 
 
-def _gen_times_tables(rng: random.Random) -> tuple[str, str, str, str]:
+def _gen_times_tables(rng: random.Random) -> tuple:
     a, b = rng.randint(1, 12), rng.randint(1, 12)
     return ("int", "int_exact", f"What is {a} × {b}?", str(a * b))
 
 
-def _gen_skip_counting(rng: random.Random) -> tuple[str, str, str, str]:
+def _gen_skip_counting(rng: random.Random) -> tuple:
     step = rng.choice([2, 3, 5, 10])
     start = rng.randint(1, 5) * step
     terms = [start + step * i for i in range(4)]
@@ -33,12 +33,12 @@ def _gen_skip_counting(rng: random.Random) -> tuple[str, str, str, str]:
     return ("int", "int_exact", problem, str(answer_val), None, card)
 
 
-def _gen_doubles_halves(rng: random.Random) -> tuple[str, str, str, str]:
+def _gen_doubles_halves(rng: random.Random) -> tuple:
     op = rng.choice(["double", "half"])
     if op == "double":
         n = rng.randint(1, 50)
         problem = f"What is double {n}?"
-        card = (
+        card: tuple[str, ...] = (
             "DOUBLING",
             f"{problem} → {n * 2}",
             f"  1. Double means two of them: {n} + {n}.",

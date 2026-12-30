@@ -39,7 +39,7 @@ def first_diagram_is_reference_key(scaffold_body: str) -> bool:
     """True when the first fenced block declares itself a generic reference key
     (```key), i.e. safe to show alongside any question on the concept."""
     m = _FIRST_FENCE_INFO_RE.search(scaffold_body or "")
-    return bool(m) and m.group(1).strip().lower() == "key"
+    return m is not None and m.group(1).strip().lower() == "key"
 
 # Template `subject:` front-matter values -> visual_scaffolds/ subdirectory name.
 # Subjects with no scaffold directory yet (e.g. "science") simply find no files

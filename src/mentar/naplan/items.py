@@ -47,9 +47,10 @@ def score(item: ExamItem, response: str | None) -> bool:
         return r == item.answer
     if item.kind == "order":  # r is the chosen position of each shown value, e.g. "2,1,4,3"
         places = r.split(",")
-        if sorted(places) != [str(n) for n in range(1, len(item.choices) + 1)]:
+        choices = item.choices or ()
+        if sorted(places) != [str(n) for n in range(1, len(choices) + 1)]:
             return False
-        ordered = [value for _, value in sorted(zip(map(int, places), item.choices, strict=True))]
+        ordered = [value for _, value in sorted(zip(map(int, places), choices, strict=True))]
         return "|".join(ordered) == item.answer
     if item.kind == "writing":
         return False  # writing is read by a person, never marked here
