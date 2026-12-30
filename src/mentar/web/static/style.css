@@ -207,8 +207,13 @@ a { color: var(--primary-strong); }
   gap: 4px 12px;
 }
 
+/* The box takes the spare width, so a long subject name wraps under "Mentar"
+   instead of pushing Settings onto its own line. The link inside stays the size
+   of its words: a tap on the empty space must not leave the page. */
+.brand-box { flex: 1 1 8.5rem; min-width: 0; }
+
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
   /* WCAG 1.4.10 reflow (2026-08-23): at 200% text this row pushed the layout
      viewport to 398px, and an overflowing row makes Chrome GROW the viewport --

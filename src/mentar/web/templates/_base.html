@@ -8,7 +8,7 @@
 </head><body class="{% block body_class %}{% endblock %}">
 {% block header %}
 <div class="site-header">
-  <a href="/" class="brand"><span class="brand-emoji">🧠</span> <span class="brand-text">Mentar</span>{% if subject_label %} <span class="subject-label">· {{ subject_label }}</span>{% endif %}</a>
+  <div class="brand-box"><a href="/" class="brand"><span class="brand-emoji">🧠</span> <span class="brand-text">Mentar</span>{% if subject_label %} <span class="subject-label">· {{ subject_label }}</span>{% endif %}</a></div>
   <a href="/settings" class="settings-link" aria-label="Settings">⚙️ Settings</a>
 </div>
 {% if cloud_provider %}<p class="trust-strip">Runs locally · cloud AI on (parent-approved · {{ cloud_provider }})</p>
