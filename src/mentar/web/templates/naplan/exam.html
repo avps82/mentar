@@ -80,7 +80,7 @@
         {% for value in item.choices %}
         {% set place = places[loop.index0] if places|length > loop.index0 else "" %}
         <label><span class="exam-value">{{ value }}</span>
-          <select name="pos{{ loop.index0 }}"><option value="">place…</option>
+          <select name="pos{{ loop.index0 }}" aria-label="Place of {{ value }}"><option value="">place…</option>
             {% for n in range(1, item.choices|length + 1) %}<option value="{{ n }}" {% if place == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
           </select></label>
         {% endfor %}

@@ -220,8 +220,12 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         autosave = request.form.get("autosave") == "1"  # a field, so a page-leave beacon can send it too
         try:
             rev = int(request.form.get("rev", 0))
+            seq = int(request.form.get("seq", 0))
         except ValueError:
-            rev = 0
+            rev = seq = 0
+        # which open window sent an automatic save, and its count of them: a page-leave beacon
+        # can overtake (or be overtaken by) that window's own save still on its way
+        win = request.form.get("win", "")[:40] if autosave else ""
         # Put-in-order sends one place per value; keep them as "2,1,4,3" (0 = not chosen).
         places = [request.form.get(f"pos{n}", "") for n in range(8) if f"pos{n}" in request.form]
         if places:
@@ -267,10 +271,15 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             exam.resume(now)
             # an automatic save from a window that is behind must not overwrite newer writing;
             # a button the child presses always wins
-            target["elsewhere"] = autosave and exam.response(uid).get("rev", 0) != rev
-            if uid and exam.screen == "testlet" and not target["elsewhere"]:
+            stored = exam.response(uid)
+            same = bool(win) and stored.get("win") == win
+            target["elsewhere"] = autosave and not same and stored.get("rev", 0) != rev
+            older = same and seq <= stored.get("seq", 0)  # this window already saved newer words
+            if uid and exam.screen == "testlet" and not target["elsewhere"] and not older:
                 try:
                     exam.answer(uid, response, flagged, now)
+                    if win:
+                        exam.state["responses"][uid].update(win=win, seq=seq)
                     target["saved"] = True
                 except ExamError:
                     pass  # time up or a stale page: the screen below says where we are
