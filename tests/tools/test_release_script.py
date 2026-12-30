@@ -13,6 +13,8 @@ import os
 import pathlib
 import subprocess
 
+import pytest
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 RELEASE = REPO / "scripts" / "release.sh"
 PREPUSH = REPO / "scripts" / "git-hooks" / "pre-push"
@@ -304,6 +306,39 @@ def test_defining_card_unmerged_refused(tmp_path):
     res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
     assert res.returncode != 0
     assert "not ready" in res.stderr and "901-mentar-feature-a" in res.stderr
+
+def merge_titled(r: Repo, branch: str, title: str, path: str) -> None:
+    """A card built on a non-ts branch: only the pull request title names it."""
+    subprocess.run(["git", "checkout", "-q", "-b", branch, "main"], cwd=r.root, check=True)
+    r.commit(f"feat: {branch}", {path: "x\n"})
+    subprocess.run(["git", "checkout", "-q", "main"], cwd=r.root, check=True)
+    subject = f"Merge pull request '{title}' (#9) from {branch} into main"
+    subprocess.run(["git", "merge", "-q", "--no-ff", "-m", subject, branch], cwd=r.root, check=True)
+
+@pytest.mark.parametrize("mention", ["(card 901)", "(cards 901/999)"])
+def test_card_named_in_pr_title_counts_as_merged(tmp_path, mention):
+    r = make_repo(tmp_path, feature_a=False)
+    merge_titled(r, "feat/a", f"Feature A {mention}", "src/fa.txt")
+    write_board(r)
+    r.commit("chore: bump pyproject", {"pyproject.toml": '[project]\nversion = "0.2.0"\n'})
+    r.push_all()
+    r.fake_gate()
+    res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
+    assert res.returncode == 0, res.stderr
+    notes = (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text()
+    assert "901-mentar-feature-a" in notes
+    assert "999" not in notes.split("## Fixes")[0]
+
+def test_card_named_in_pr_title_for_other_version_refused(tmp_path):
+    r = make_repo(tmp_path)
+    merge_titled(r, "feat/b", "Feature B (card 903)", "src/fb.txt")
+    write_board(r)
+    r.commit("chore: bump pyproject", {"pyproject.toml": '[project]\nversion = "0.2.0"\n'})
+    r.push_all()
+    r.fake_gate()
+    res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
+    assert res.returncode != 0
+    assert "belongs to v0.2.1-preview" in res.stderr
 
 def test_merged_card_marked_for_other_version_refused(tmp_path):
     r = make_repo(tmp_path, feature_b=True)  # 903 merged but release: v0.2.1
