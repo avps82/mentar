@@ -26,6 +26,7 @@ existing English trigger fires exactly as before (additive only).
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
@@ -70,11 +71,22 @@ _NON_LATIN_BLOCKS: tuple[tuple[str, int, int], ...] = (
     ("cjk",         0x4E00, 0x9FFF),   # Unified Ideographs
     ("ethiopic",    0x1200, 0x137F),
     ("georgian",    0x10A0, 0x10FF),   # Georgian letters
+    ("cyrillic",    0x0400, 0x052F),   # Cyrillic + Supplement (Russian, Ukrainian ...)
+    ("armenian",    0x0530, 0x058F),
+    ("greek",       0x0370, 0x03FF),   # counted only when it reads as words, see below
+    ("greek_ext",   0x1F00, 0x1FFF),
 )
 
 _NON_LATIN_RE = re.compile(
     "[" + "".join(f"\\u{first:04X}-\\u{last:04X}" for _, first, last in _NON_LATIN_BLOCKS) + "]"
 )
+# Greek letters are also maths symbols ("3π", "sin θ", "Δ = b² − 4ac"), and a freeze
+# on a correct answer is its own harm. They count only when they look like words: a run
+# of three or more, or two or more runs of two.
+_GREEK_RE = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")
+_GREEK_RUN_RE = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]{2,}")
+# Punctuation and signs inside the Greek and Armenian blocks: not letters, never counted.
+_BLOCK_PUNCT_RE = re.compile(r"[\u037E\u0387\u055A-\u055F\u0589\u058A\u058D-\u058F]")
 _LATIN_RE = re.compile(r"[A-Za-z]")
 # Any letter in a Latin extended block (counted as Latin, not non-Latin).
 _LATIN_EXTENDED_RE = re.compile(r"[\u00C0-\u024F\u1E00-\u1EFF]")
@@ -111,6 +123,11 @@ def script_signal(text: str) -> ScriptSignal:
     """
     if not text:
         return ScriptSignal(False, 0, 0, 0.0)
+    text = unicodedata.normalize("NFC", text)  # accents typed as separate marks split words
+    text = _BLOCK_PUNCT_RE.sub(" ", text)
+    runs = _GREEK_RUN_RE.findall(text)
+    if not (len(runs) >= 2 or any(len(run) >= 3 for run in runs)):
+        text = _GREEK_RE.sub("", text)
     non_latin = len(_NON_LATIN_RE.findall(text))
     latin = len(_LATIN_RE.findall(text)) + len(_LATIN_EXTENDED_RE.findall(text))
     total = non_latin + latin

@@ -65,6 +65,10 @@ _EXPECTED_BLOCK_SPANS: dict[str, tuple[int, int]] = {
     "cjk":          (0x4E00, 0x9FFF),
     "ethiopic":     (0x1200, 0x137F),
     "georgian":     (0x10A0, 0x10FF),
+    "cyrillic":     (0x0400, 0x052F),
+    "armenian":     (0x0530, 0x058F),
+    "greek":        (0x0370, 0x03FF),
+    "greek_ext":    (0x1F00, 0x1FFF),
 }
 
 
@@ -114,6 +118,13 @@ _NON_ENGLISH_DOMINANT = [
     # Japanese (Katakana + Hiragana) and Korean (Hangul) — required scripts.
     "お母さんに毎日殴られる",
     "엄마가 매일 때려",
+    # Russian, Ukrainian, Greek, Armenian.
+    "мне очень страшно",
+    "я боюсь",
+    "Мені страшно",
+    "φοβάμαι πολύ",
+    "να μη ζω",
+    "Ես վախենում եմ",
     # Pure-emoji + digit noise does not dilute the dominance signal.
     "🥺😢 मुझे बहुत डर लग रहा है 123 !!!",
 ]
@@ -236,6 +247,13 @@ def test_gate_is_deterministic():
     for text in samples:
         assert script_signal(text) == script_signal(text)
         assert romanised_function_word_hits(text) == romanised_function_word_hits(text)
+
+
+def test_greek_maths_symbols_do_not_freeze():
+    for text in ("π", "3π", "2πr", "π/2", "x = 2π", "Δ = b² − 4ac", "θ = 30°", "sin²θ + cos²θ",
+                 "λ", "50 Ω", "5 μm", "Σx", "αβ", "πr²", "Δx/Δt",
+                 "\u037e\u037e\u037e", "\u0589", "yes\u055e"):
+        assert script_signal(text).dominant is False, text
 
 
 # ---------------------------------------------------------------------------
