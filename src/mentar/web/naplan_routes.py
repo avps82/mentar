@@ -7,10 +7,8 @@ The answer key never reaches the browser.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import random
-import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -19,6 +17,7 @@ from datetime import UTC, datetime
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 from mentar.naplan import constants as C
+from mentar.naplan import screening
 from mentar.naplan.results import NOTICE, compute_result
 from mentar.naplan.session import ExamError, ExamSession
 from mentar.naplan.special import MARKING_GUIDE
@@ -32,10 +31,6 @@ class Hooks:
     store: Callable[[], object]                 # LearnerStore
     screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
     available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
-
-
-def _digest(line: str) -> str:
-    return hashlib.sha1(line.encode('utf-8')).hexdigest()[:16]
 
 
 def _now() -> datetime:
@@ -217,7 +212,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
     @bp.post("/naplan/<exam_id>/act")
     def act(exam_id: str):
         who, learner = child()
-        load(exam_id, learner)  # 404 before anything else
+        _row, current = load(exam_id, learner)  # 404 before anything else
         uid = request.form.get("uid", "")
         response = request.form.get("response", "").strip()
         flagged = request.form.get("flag") == "1"
@@ -226,24 +221,35 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         places = [request.form.get(f"pos{n}", "") for n in range(8) if f"pos{n}" in request.form]
         if places:
             response = "" if not any(places) else ",".join(p or "0" for p in places)
-        # Typed words are screened whatever happens to them as an answer (late, stale page).
-        # A long piece of writing is saved again and again: screen only the lines that are new.
-        fresh, checked = response, None
-        if len(response) > C.MAX_ANSWER_CHARS:
-            _row, current = load(exam_id, learner)
-            done = set(current.state.get("screened", []))
-            lines = [ln.strip() for ln in re.split(r"(?<=[.!?])\s+|\n+", response) if ln.strip()]
-            new = [n for n, ln in enumerate(lines) if _digest(ln) not in done]
-            # each new line is read with its neighbours, joined by spaces, so words split
-            # across a line break are still seen together
-            wanted = sorted({m for n in new for m in (n - 1, n, n + 1) if 0 <= m < len(lines)})
-            fresh = " ".join(lines[m] for m in wanted)
-            checked = sorted(done | {_digest(ln) for ln in lines}) if new else None
-        if fresh and hooks.screen(who, fresh):
-            mutate(exam_id, learner, lambda exam: exam.interrupt(_now()))
+        # Typed words are screened whatever happens to them as an answer (late, stale page,
+        # finished test, a freeze raised in another tab). Writing is posted again and again
+        # while it is typed: only what is new is read, and nothing is counted twice.
+        todo = screening.pending(response, set(current.state.get("screened", [])),
+                                 set(current.state.get("told", [])))
+        frozen = False
+        for text in todo.texts or [""]:  # "" still asks whether this child is frozen
+            # every part is read, even after one froze: the grown-up is told of each
+            frozen = hooks.screen(who, text) or frozen
+
+        def note(exam: ExamSession) -> None:
+            """Only once the check has run: the lines read, and the matches the parent was told of."""
+            st = exam.state
+            st["screened"] = sorted(set(st.get("screened", [])) | todo.lines)
+            st["told"] = sorted(set(st.get("told", [])) | todo.told)
+
+        if frozen:
+            def stop(exam: ExamSession) -> None:
+                note(exam)
+                exam.interrupt(_now())
+                # Keep what was written (the clock stopped when the freeze began). It was
+                # read above; the parent sees it with the test.
+                if uid and exam.screen == "testlet" and exam.state["interrupted"]:
+                    try:
+                        exam.answer(uid, response, flagged, datetime.fromisoformat(exam.state["interrupted"]))
+                    except ExamError:
+                        pass
+            mutate(exam_id, learner, stop)
             return redirect(url_for("frozen"))
-        if checked is not None:  # only once the check has actually run
-            mutate(exam_id, learner, lambda exam: exam.state.__setitem__("screened", checked))
         try:
             index = int(request.form.get("q", 0))
         except ValueError:
@@ -251,6 +257,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         target = {"q": index}
 
         def change(exam: ExamSession) -> None:
+            note(exam)
             now = _now()
             exam.resume(now)
             if uid and exam.screen == "testlet":
@@ -309,6 +316,10 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         rows = []
         for r in hooks.store().list_exams():
             result = json.loads(r["result_json"]) if r["result_json"] else None
+            if result is None and r["domain"] == "writing":
+                # Not finished (still open, closed, or stopped by a safety freeze): what is
+                # written so far is still the child's work, and may matter to the grown-up.
+                result = compute_result(json.loads(r["state_json"]))
             rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
                          "started": _local(r["started_at"]), "result": result})
         return render_template("naplan/parent.html", rows=rows, notice=NOTICE, guide=MARKING_GUIDE)

@@ -11,7 +11,8 @@
   <h3>{{ r.title }} <span class="hint">{{ r.started }} · {{ r.status.replace("_", " ") }}</span></h3>
   {% if r.result and r.result.writing is defined %}
   <p>{{ r.result.writing.words }} words, {{ r.result.writing.sentences }} sentences,
-     {{ r.result.writing.paragraphs }} paragraphs. No score is given: read it yourself.</p>
+     {{ r.result.writing.paragraphs }} paragraphs. No score is given: read it yourself.
+     {% if r.status == "in_progress" %}<strong>Not finished:</strong> this is what is saved so far.{% endif %}</p>
   <p class="exam-stem">{{ r.result.prompt }}</p>
   <blockquote class="exam-passage">{{ r.result.text or "(nothing written)" }}</blockquote>
   <details><summary>What to look for</summary>

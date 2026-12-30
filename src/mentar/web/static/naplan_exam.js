@@ -61,6 +61,13 @@
         .catch(function () { note.textContent = "Not saved yet: will try again."; })
         .then(function () { busy = false; });
     }, 10000);
+    // Leaving the page another way (a link, closing the tab): send what is not saved yet.
+    writing.form.addEventListener("submit", function () { sent = writing.value; });
+    window.addEventListener("pagehide", function () {
+      if (writing.value !== sent && navigator.sendBeacon) {
+        navigator.sendBeacon(writing.form.action, new URLSearchParams(new FormData(writing.form)));
+      }
+    });
   }
 
   var box = document.getElementById("naplan-timer");

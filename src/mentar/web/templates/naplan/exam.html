@@ -40,8 +40,10 @@
   <details class="exam-calc" id="naplan-calc"><summary>Calculator</summary>
     <output id="calc-screen" aria-live="polite">0</output>
     <div class="calc-keys">
+      {% set names = {"÷": "divide", "×": "times", "−": "minus", "+": "plus", "(": "open bracket", ")": "close bracket",
+                      "√": "square root", "x²": "squared", ".": "point", "=": "equals", "C": "clear", "⌫": "delete"} %}
       {% for key in ["7","8","9","÷","(","4","5","6","×",")","1","2","3","−","√","0",".","=","+","x²","C","⌫"] %}
-      <button type="button" data-key="{{ key }}">{{ key }}</button>
+      <button type="button" data-key="{{ key }}" aria-label="{{ names.get(key, key) }}">{{ key }}</button>
       {% endfor %}
     </div>
     <noscript><p class="hint">Use your own calculator.</p></noscript>

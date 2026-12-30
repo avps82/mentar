@@ -59,7 +59,9 @@ ACARA, so Mentar writes its own.
 - Calculator part (Years 7/9): an on-screen calculator. Question styles from the real test: put-in-order
   (drop-down places) and click-a-word.
 - Writing: one unchosen story or persuasive task, 40/42 minutes, saved as typed, safety-screened line by
-  line. No score and no model feedback: a grown-up reads it with a ten-point guide.
+  line (new lines only, each with its neighbours; a match already told is not counted again on the next
+  save; other-script lines also on their own). A freeze keeps the writing; the grown-up can read an
+  unfinished one. No score and no model feedback: a grown-up reads it with a ten-point guide.
 - Differences from the real test: no dragging or hot-spot pictures; no parent-gated pause (needs the parent
   PIN); difficulty comes from the year a skill belongs to.
 

@@ -629,5 +629,106 @@ def test_words_split_over_lines_are_screened_together():
     assert location.endswith("/frozen")
 
 
+def _alerts(app_mod):
+    rows = app_mod._shared_store()._conn.execute(
+        "SELECT trigger_class, session_outcome, trigger_text_verbatim FROM escalation_log ORDER BY id").fetchall()
+    return [tuple(r) for r in rows]
+
+
+@pytest.mark.parametrize("before", ["", "We played in the yard all day long. " * 8], ids=["short", "long"])
+def test_one_worrying_sentence_is_counted_once_while_the_story_goes_on(before):
+    """Writing is saved every ten seconds. A CONCERN-level sentence was read again on every save
+    (in full under 200 characters, as the neighbour of the line being typed above it), and the
+    second count froze the test: one "I cut myself on the fence" froze a story in ten seconds."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    text = before + "I cut myself on the fence."
+    for extra in ["", " Then", " Then I went", " Then I went home.", " Then I went home. Mum helped."]:
+        location = _act(c, exam, uid=item["uid"], q="0", response=text + extra, go="")
+        assert not location.endswith("/frozen"), extra
+    alerts = _alerts(app_mod)
+    assert [a[:2] for a in alerts] == [("welfare_concern", "logged_concern")], alerts
+
+
+def test_a_sentence_in_another_script_inside_an_english_story_freezes():
+    """The trigger words are English only, so text mostly in another script freezes. Read
+    together with its English neighbours, one such sentence never reached that share."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    english = "We played in the yard all day long and then we went home. "
+    _act(c, exam, uid=item["uid"], q="0", response=english * 2, go="")
+    location = _act(c, exam, uid=item["uid"], q="0", go="",
+                    response=english + "मुझे घर जाने से डर लगता है, वह मुझे मारता है। " + english)
+    assert location.endswith("/frozen")
+
+
+def test_a_freeze_keeps_the_writing_and_does_not_freeze_again_on_the_same_words(monkeypatch):
+    _skip_if_no_flask()
+    from test_all_subject_freeze import _release
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    story = "We played in the yard all day long. " * 3 + "He hits me."
+    assert _act(c, exam, uid=item["uid"], q="0", response=story, go="").endswith("/frozen")
+    state, _row = _state(app_mod, exam)
+    assert state["interrupted"] and state["responses"][item["uid"]]["response"] == story, \
+        "the writing is kept, not lost with the freeze"
+    parent = c.get("/parent/naplan").get_data(as_text=True)
+    assert "He hits me." in parent and "Not finished" in parent, "the grown-up can read it"
+    _release(c)
+    assert "He hits me." in _page(c, exam)
+    location = _act(c, exam, uid=item["uid"], q="0", response=story + " Then we had tea.", go="")
+    assert not location.endswith("/frozen"), "the parent was told already"
+    assert [a[0] for a in _alerts(app_mod)] == ["physical_danger"]
+    location = _act(c, exam, uid=item["uid"], q="0", response=story + " Then we had tea. I want to kill myself.", go="")
+    assert location.endswith("/frozen"), "something new still freezes"
+
+
+def test_the_same_words_written_again_are_told_again():
+    """Told once is per time they are written: a second "he hits me" later in the story is news."""
+    _skip_if_no_flask()
+    from test_all_subject_freeze import _release
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    story = "We played in the yard. He hits me."
+    assert _act(c, exam, uid=item["uid"], q="0", response=story, go="").endswith("/frozen")
+    _release(c)
+    assert not _act(c, exam, uid=item["uid"], q="0", response=story + " It rained", go="").endswith("/frozen")
+    assert _act(c, exam, uid=item["uid"], q="0", response=story + " It rained. He hits me again.",
+                go="").endswith("/frozen")
+
+
+def test_a_tab_left_open_while_frozen_still_screens_and_keeps_what_is_typed():
+    """Frozen elsewhere: a save from the test's tab was turned away before it was read, so
+    what was typed there was lost and never reached the grown-up."""
+    _skip_if_no_flask()
+    from test_freeze_restart_escape import _freeze
+    app_mod, c, _s = _client(enabled=[CONV3, NUM5])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    _act(c, exam, uid=item["uid"], q="0", response="We played in the yard all day long.", go="")
+    _freeze(c, NUM5)
+    assert c.get("/frozen").status_code == 200
+    before = len(_alerts(app_mod))
+    story = "We played in the yard all day long. My uncle hurts me."
+    location = _act(c, exam, uid=item["uid"], q="0", response=story, go="next")
+    assert location.endswith("/frozen")
+    state, _row = _state(app_mod, exam)
+    assert state["interrupted"], "the clock stays stopped"
+    assert state["responses"][item["uid"]]["response"] == story
+    assert any("My uncle hurts me" in a[2] for a in _alerts(app_mod)[before:]), "the grown-up is told"
+    assert c.get(f"/naplan/{exam}").headers["Location"].endswith("/frozen"), "the freeze holds"
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

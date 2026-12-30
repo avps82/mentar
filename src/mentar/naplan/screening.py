@@ -1,0 +1,89 @@
+"""Which part of a typed answer still needs the safety check, and what the parent was told.
+
+A piece of writing is posted again every few seconds while the child types. Reading all of
+it each time would count one worrying sentence on every save, and two CONCERN-level hits
+freeze, so a single "I cut myself on the fence" froze the test by the second save. So:
+
+- only lines not checked before are read, each with the line either side of it, so words
+  split over a line break are still seen together;
+- a match the parent has already been told about is blanked out first, so it is not
+  counted again while the line around it is still being typed. Told is kept with how many
+  times those words are in the whole piece, so writing them again somewhere is told again;
+- each new line is also read on its own for a non-English script, because English
+  neighbours would water the share of non-Latin letters down below the freeze level.
+
+Only reads the safety checks; what they do with the text is the caller's hook.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+
+from mentar.safety.escalation import classify
+from mentar.safety.language_gate import romanised_function_word_hits, script_signal
+
+# Sentence ends, other scripts' too (Devanagari danda, CJK and Arabic stops), and new lines.
+_LINES = re.compile(r"(?<=[.!?])\s+|(?<=[।॥。！？؟۔])\s*|\n+")
+_BLANK = " … "
+_MAX_MATCHES = 20  # a cap on the blanking loop, never reached by real writing
+
+
+def digest(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _told_key(kind: str, span: str) -> str:
+    return digest(f"{kind}:{' '.join(span.lower().split())}")
+
+
+def _blank_span(text: str, span: str) -> str | None:
+    """`text` with every copy of `span` blanked; None when it is not there to blank
+    (the classifier read a rewritten copy of the text)."""
+    blanked, count = re.subn(re.escape(span), _BLANK, text, flags=re.IGNORECASE)
+    return blanked if count else None
+
+
+def _matches(text: str, whole: str, told: set[str]) -> tuple[str, set[str]]:
+    """Blank what was told before; return the text and the keys of what is new in it."""
+    new: set[str] = set()
+    for _ in range(_MAX_MATCHES):
+        m = classify(text)
+        if m is None:
+            break
+        times = len(re.findall(re.escape(m.matched_span), whole, flags=re.IGNORECASE))
+        key = _told_key(m.trigger_class.value, f"{m.matched_span} #{times}")
+        if key not in told:
+            new.add(key)  # this one is sent; anything below it is in the same text
+            break
+        blanked = _blank_span(text, m.matched_span)
+        if blanked is None:
+            break
+        text = blanked
+    for word in romanised_function_word_hits(text):
+        key = _told_key("romanised", word)
+        if key in told:
+            text = re.sub(rf"\b{re.escape(word)}\b", _BLANK, text, flags=re.IGNORECASE)
+        else:
+            new.add(key)
+    return text, new
+
+
+@dataclass
+class Pending:
+    texts: list[str] = field(default_factory=list)  # to send to the check, in order
+    lines: set[str] = field(default_factory=set)    # mark as checked once the check ran
+    told: set[str] = field(default_factory=set)     # ...and these as told
+
+
+def pending(response: str, checked: set[str], told: set[str]) -> Pending:
+    lines = [ln.strip() for ln in _LINES.split(response) if ln.strip()]
+    new = [n for n, ln in enumerate(lines) if digest(ln) not in checked]
+    if not new:
+        return Pending()
+    wanted = sorted({m for n in new for m in (n - 1, n, n + 1) if 0 <= m < len(lines)})
+    text, keys = _matches(" ".join(lines[m] for m in wanted), response, told)
+    texts = [text]
+    texts += [lines[n] for n in new if script_signal(lines[n]).dominant and not script_signal(text).dominant]
+    return Pending(texts=texts, lines={digest(ln) for ln in lines}, told=keys)

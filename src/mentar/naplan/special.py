@@ -40,33 +40,34 @@ def order_item(year: int, rng: random.Random, uid: str) -> ExamItem:
 
 
 # ── click a word (grammar) ───────────────────────────────────────────────────
-# (what to find, sentence, the one word) -- each sentence has exactly one of that class.
+# (what to find, sentence, the one word) -- each sentence has exactly one of that class, and
+# is punctuated as it should be: this is a grammar and punctuation test.
 
 _WORDS = {
-    3: [("the verb (the doing word)", "The small dog barked loudly", "barked"),
-        ("the verb (the doing word)", "My sister paints a big picture", "paints"),
-        ("the adjective (the describing word)", "We saw a tall tree", "tall"),
-        ("the adjective (the describing word)", "The soup is very hot", "hot"),
-        ("the naming word for a person", "The teacher opened the door", "teacher"),
-        ("the word that joins the two ideas", "I was tired but I kept walking", "but")],
-    5: [("the adverb", "The children waited patiently near the gate", "patiently"),
-        ("the adverb", "The old train slowly left the station", "slowly"),
-        ("the pronoun", "Priya said that she would bring the map", "she"),
-        ("the preposition", "The cat hid under our wooden table", "under"),
-        ("the conjunction", "Ben stayed inside because the wind was strong", "because"),
-        ("the proper noun", "Every summer we visit Hobart by ferry", "Hobart")],
-    7: [("the relative pronoun", "The scientist who spoke first answered every question", "who"),
-        ("the word that shows HIGH modality", "All visitors must sign the book at the desk", "must"),
-        ("the word that shows LOW modality", "The storm might reach the coast by evening", "might"),
-        ("the subordinating conjunction", "Although the path was steep they reached the top", "Although"),
-        ("the adverb", "The committee carefully considered each of the plans", "carefully"),
-        ("the abstract noun", "Her patience helped the whole team finish", "patience")],
-    9: [("the nominalisation (an action turned into a noun)", "The discovery changed how people farmed the land", "discovery"),
-        ("the nominalisation (an action turned into a noun)", "Their refusal surprised everyone in the room", "refusal"),
-        ("the connective that shows contrast", "The plan was cheap however it was slow", "however"),
-        ("the word that shows evaluation (the writer's judgement)", "The council made a reckless choice about the park", "reckless"),
-        ("the word that signals a result", "The river rose therefore the road was closed", "therefore"),
-        ("the word that shows HEDGING (the writer is not certain)", "This pattern possibly explains the change", "possibly")],
+    3: [("the verb (the doing word)", "The small dog barked loudly.", "barked"),
+        ("the verb (the doing word)", "My sister paints a big picture.", "paints"),
+        ("the adjective (the describing word)", "We saw a tall tree.", "tall"),
+        ("the adjective (the describing word)", "The soup is very hot.", "hot"),
+        ("the naming word for a person", "The teacher opened the door.", "teacher"),
+        ("the word that joins the two ideas", "I was tired but I kept walking.", "but")],
+    5: [("the adverb", "The children waited patiently near the gate.", "patiently"),
+        ("the adverb", "The old train slowly left the station.", "slowly"),
+        ("the pronoun", "Priya said that she would bring the map.", "she"),
+        ("the preposition", "The cat hid under our wooden table.", "under"),
+        ("the conjunction", "Ben stayed inside because the wind was strong.", "because"),
+        ("the proper noun", "Every summer we visit Hobart by ferry.", "Hobart")],
+    7: [("the relative pronoun", "The scientist who spoke first answered every question.", "who"),
+        ("the word that shows HIGH modality", "All visitors must sign the book at the desk.", "must"),
+        ("the word that shows LOW modality", "The storm might reach the coast by evening.", "might"),
+        ("the subordinating conjunction", "Although the path was steep, they reached the top.", "Although"),
+        ("the adverb", "The committee carefully considered each of the plans.", "carefully"),
+        ("the abstract noun", "Her patience helped the whole team finish.", "patience")],
+    9: [("the nominalisation (an action turned into a noun)", "The discovery changed how people farmed the land.", "discovery"),
+        ("the nominalisation (an action turned into a noun)", "Their refusal surprised everyone in the room.", "refusal"),
+        ("the connective that shows contrast", "The plan was cheap; however, it was slow.", "however"),
+        ("the word that shows evaluation (the writer's judgement)", "The council made a reckless choice about the park.", "reckless"),
+        ("the word that signals a result", "The river rose; therefore, the road was closed.", "therefore"),
+        ("the word that shows HEDGING (the writer is not certain)", "This pattern possibly explains the change.", "possibly")],
 }
 
 
@@ -79,9 +80,10 @@ def word_item(year: int, rng: random.Random, seen: set[str], uid: str) -> ExamIt
         return None
     what, sentence, word = rng.choice(rows)
     seen.add(f"p:{sentence}")
-    tokens = sentence.split()
+    tokens = sentence.split()  # shown with their punctuation; the word is found without it
+    at = [n for n, token in enumerate(tokens) if token.strip(",.;:!?") == word]
     return ExamItem(uid=uid, kind="pick_word", stem=f"Choose {what} in this sentence.",
-                    answer=str(tokens.index(word)), answer_type="pick_word", checker="pick_word",
+                    answer=str(at[0]), answer_type="pick_word", checker="pick_word",
                     group="grammar and punctuation", node=_WORD_NODE[year], choices=tuple(tokens))
 
 
