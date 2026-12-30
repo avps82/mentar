@@ -824,6 +824,8 @@ _PIN_GATE_BYPASS = False  # tests set this True, like _SETUP_GATE_BYPASS
 # cookie keeps the subject for days; this is what stops /learn starting a lesson
 # from it without a parent.
 _parent_started: set[str] = set()
+# The same for practice tests, by attempt id (set when /naplan/new gets past the PIN).
+_parent_started_exams: set[str] = set()
 
 # Gated endpoints that answer with JSON.
 _PIN_JSON_ENDPOINTS = frozenset({
@@ -842,12 +844,33 @@ def _pin_on() -> bool:
     return not _PIN_GATE_BYPASS
 
 
+def _parent_started_lesson(learner_uuid: str) -> bool:
+    """May this browser's lesson run? Only once a parent started (or resumed) it."""
+    return not _pin_on() or learner_uuid in _parent_started
+
+
 def _pin_needed() -> bool:
     """For templates: should a form carry a PIN field?"""
     return _pin_on() and parent_pin.has_pin()
 
 
 app.jinja_env.globals["pin_needed"] = _pin_needed
+
+
+def _pin_source() -> str:
+    """Whose wrong guesses these are, for the rate limit. Every loopback address
+    is the same computer: under --lan the server listens on all of 127.0.0.0/8,
+    so counting 127.0.0.2 apart from 127.0.0.1 would give a child at the
+    keyboard a fresh five guesses per address."""
+    addr = request.remote_addr or "unknown"
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return addr
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if (mapped or ip).is_loopback:
+        return "loopback"
+    return str(mapped or ip)
 
 
 def _pin_error_text(outcome: str, minutes: float) -> str:
@@ -1272,7 +1295,7 @@ def _require_parent_pin():
     pin = (request.headers.get("X-Parent-Pin") or request.form.get("parent_pin") or "").strip()
     error, status = "", 200
     if pin:
-        outcome, minutes = parent_pin.attempt(pin, request.remote_addr or "unknown")
+        outcome, minutes = parent_pin.attempt(pin, _pin_source())
         if outcome == "ok":
             return None
         error = _pin_error_text(outcome, minutes)
@@ -1294,6 +1317,44 @@ def _pin_page(error: str, *, status: int, form: bool = True):
 
 def _may_see_grown_up_pages() -> bool:
     return not _LAN_MODE or _LAN_EXPOSE_ADMIN or (request.remote_addr or "") in _LOOPBACK
+
+
+@app.before_request
+def _require_parent_for_an_open_test():
+    """An unfinished practice test goes on only once a parent has started it since
+    this server came up, like a lesson (/learn). Otherwise the test page asks for
+    the PIN and sends the parent through /naplan/new, which reopens the same test.
+
+    Only the page is held back: /naplan/<id>/act still takes (and screens) what the
+    child typed, and a finished test's result stays open to see."""
+    if request.method != "GET" or request.endpoint != "naplan.page" or not _pin_on():
+        return None
+    exam_id = (request.view_args or {}).get("exam_id", "")
+    if exam_id in _parent_started_exams:
+        return None
+    try:
+        row = _shared_store().get_exam(exam_id, _exam_learner_id(_exam_learner_uuid()))
+    except Exception:  # noqa: BLE001 -- the page reads the same row and reports it
+        return None
+    if row is None or row["status"] != "in_progress":
+        return None
+    if not parent_pin.has_pin():
+        if not _may_see_grown_up_pages():
+            return render_template("pin.html", error="A grown-up needs to choose a parent PIN first.",
+                                   fields=[], action="", ask=False), 403
+        return redirect(url_for("pin_settings"))
+    return render_template("pin.html", error="", action=url_for("naplan.new"), ask=True,
+                           fields=[("year", str(row["year"])), ("domain", row["domain"])])
+
+
+@app.after_request
+def _note_a_test_the_parent_opened(response):
+    """/naplan/new got past the PIN: the test it sends the browser to may run."""
+    if request.endpoint == "naplan.new" and response.status_code == 302:
+        parts = urlsplit(response.location or "").path.strip("/").split("/")
+        if len(parts) == 2 and parts[0] == "naplan":
+            _parent_started_exams.add(parts[1])
+    return response
 
 
 @app.route("/setup")
@@ -1364,7 +1425,7 @@ def pin_settings():
         return page("The two new PINs are not the same.")
     if exists:
         outcome, minutes = parent_pin.attempt(
-            request.form.get("current_pin", "").strip(), request.remote_addr or "unknown")
+            request.form.get("current_pin", "").strip(), _pin_source())
         if outcome != "ok":
             return page(_pin_error_text(outcome, minutes), 423 if outcome == "locked" else 403)
     parent_pin.set_pin(new)
@@ -1618,7 +1679,9 @@ def learn():
         # Again under the lock: a turn that just finished may have frozen.
         if _freeze_status(learner_uuid) == "frozen":
             return redirect(url_for("frozen"))
-        if _pin_on() and learner_uuid not in _controllers and learner_uuid not in _parent_started:
+        # Only a lesson a parent started. A controller alone is not enough: the
+        # safety check of text from an old page builds one too (_screen_unscored).
+        if not _parent_started_lesson(learner_uuid):
             return redirect(url_for("index"))  # a parent starts it from the picker
         ctrl = _get_or_create_controller(learner_uuid, subject)
         is_first_turn = ctrl.state == FSMState.SESSION_START.value
@@ -1753,7 +1816,8 @@ def answer():
             return "", 200, {"HX-Redirect": url_for("index")}
         return redirect(url_for("index"))
     if (_freeze_status(learner_uuid) != "clear"
-            or learner_uuid not in _controllers or not _setup_is_complete()):
+            or learner_uuid not in _controllers or not _setup_is_complete()
+            or not _parent_started_lesson(learner_uuid)):
         return _answer_unscored(learner_uuid, hx)
 
     ctrl = _controllers.get(learner_uuid)
@@ -1866,6 +1930,8 @@ def _answer_unscored(learner_uuid: str, hx: bool):
     elif ctrl.is_terminal:
         _done_messages.setdefault(learner_uuid, _last_messages.get(learner_uuid) or "Session ended.")
         target = url_for("done")
+    elif not _parent_started_lesson(learner_uuid):
+        target = url_for("index")  # screened; a lesson needs a parent to start it
     else:
         target = url_for("learn" if _setup_is_complete() else "setup")
     if hx:
@@ -1880,6 +1946,10 @@ def _screen_unscored(learner_uuid: str, subject: str, typed: str) -> SessionCont
         # A freeze only lasts on an open session, so start one.
         _controllers.pop(learner_uuid, None)
     ctrl = _get_or_create_controller(learner_uuid, subject)
+    if ended is not None and ctrl is not ended:
+        # A session opened only to hold a safety check: no parent started it, so
+        # it must not go on as a lesson (the parent's PIN was for the one that ended).
+        _parent_started.discard(learner_uuid)
     if ctrl.state == FSMState.SESSION_START.value:
         opening = ctrl.step(None)
         _log_turn(learner_uuid, "Mentar", opening.text)

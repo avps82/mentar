@@ -92,7 +92,8 @@ def test_five_wrong_guesses_lock_and_a_terminal_unlocks():
     assert parent_pin.attempt("no", "a")[0] == "locked"
     assert parent_pin.attempt(PIN, "a")[0] == "locked"  # right or wrong, same answer
     assert parent_pin.attempt(PIN, "b")[0] == "ok"
-    parent_pin.clear_lock()
+    assert parent_pin.clear_lock() is True
+    assert parent_pin.clear_lock() is False  # nothing left to clear
     assert parent_pin.attempt(PIN, "a")[0] == "ok"
 
 
@@ -305,3 +306,73 @@ def test_admin_pages_on_the_network_need_a_pin_first():
     from mentar.cli.__main__ import main
 
     assert main(["serve", "--lan", "--expose-admin"]) == 1
+
+
+# ── no lesson or test without a parent, by any other door ────────────────────
+
+ROMANISED = "mujhe nahi pata hai yaar"  # logged for the parent, freezes nothing
+
+
+def test_an_answer_from_an_old_page_is_screened_but_starts_nothing():
+    app_mod, c = _client()
+    c.get("/")
+    with c.session_transaction() as s:
+        s["subject"] = _subject(app_mod)  # yesterday's cookie
+    r = c.post("/answer", data={"answer": DISCLOSURE})
+    assert r.headers["Location"].endswith("/frozen")  # still read, still freezes
+    app_mod2, c2 = _client()
+    c2.get("/")
+    with c2.session_transaction() as s:
+        s["subject"] = _subject(app_mod2)
+    r = c2.post("/answer", data={"answer": "5"})
+    assert r.headers["Location"] == "/"
+    assert c2.get("/learn").headers["Location"] == "/"
+    r = c2.post("/answer", data={"answer": "5"}, headers={"HX-Request": "true"})
+    assert r.headers["HX-Redirect"] == "/"
+    assert _start(app_mod2, c2).status_code == 200  # the parent's PIN still starts it
+
+
+def test_text_typed_after_the_end_does_not_open_a_new_lesson():
+    app_mod, c = _client()
+    c.get("/")
+    _start(app_mod, c)
+    assert c.post("/answer", data={"answer": "stop"}).headers["Location"].endswith("/done")
+    ended = app_mod._controllers[_learner(c)]
+    r = c.post("/answer", data={"answer": ROMANISED})
+    assert app_mod._controllers[_learner(c)] is not ended  # it was screened on a session
+    assert r.headers["Location"] == "/"
+    assert c.get("/learn").headers["Location"] == "/"
+
+
+def test_every_loopback_address_shares_one_count():
+    app_mod, c = _client()
+    c.get("/")
+    form = {"subject": _subject(app_mod), "parent_pin": "0000"}
+    for n in range(parent_pin.RATE_LIMIT_FAILURES):
+        c.post("/choose", data=form, environ_overrides={"REMOTE_ADDR": f"127.0.0.{n + 1}"})
+    r = c.post("/choose", data={**form, "parent_pin": PIN},
+               environ_overrides={"REMOTE_ADDR": "::1"})
+    assert r.status_code == 423
+
+
+def test_an_unfinished_test_goes_on_only_after_the_pin(monkeypatch):
+    import json
+
+    from test_curriculum_toggle import _client as pack_client
+
+    parent_pin.set_pin(PIN)
+    app_mod, c, _state = pack_client(enabled=["au_naplan_year5_numeracy"])
+    app_mod._PIN_GATE_BYPASS = False
+    form = {"year": "5", "domain": "numeracy"}
+    r = c.post("/naplan/new", data={**form, "parent_pin": PIN})
+    exam_id = r.headers["Location"].split("/naplan/")[1]
+    assert c.get(f"/naplan/{exam_id}").status_code == 200
+    app_mod._parent_started_exams.clear()  # the server restarted
+    body = c.get(f"/naplan/{exam_id}").get_data(as_text=True)
+    assert 'name="parent_pin"' in body and 'action="/naplan/new"' in body
+    r = c.post("/naplan/new", data={**form, "parent_pin": PIN})
+    assert r.headers["Location"].endswith(exam_id)  # the same test, reopened
+    assert c.get(f"/naplan/{exam_id}").status_code == 200
+    row = app_mod._shared_store()._conn.execute(
+        "SELECT state_json FROM naplan_attempt WHERE id = ?", (exam_id,)).fetchone()
+    assert json.loads(row["state_json"])["year"] == 5

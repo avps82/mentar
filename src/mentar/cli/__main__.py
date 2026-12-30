@@ -1039,8 +1039,8 @@ def _set_parent_pin(args) -> int:
     if parent_pin.has_pin():
         print("A parent PIN is already set. Use `mentar change-parent-pin` to change it.")
         return 1
-    pin1 = getpass.getpass("Enter the parent PIN: ")
-    pin2 = getpass.getpass("Confirm the parent PIN: ")
+    pin1 = getpass.getpass("Enter the parent PIN: ").strip()
+    pin2 = getpass.getpass("Confirm the parent PIN: ").strip()
     if pin1 != pin2:
         print("PINs do not match. Nothing was written.")
         return 1
@@ -1062,12 +1062,12 @@ def _change_parent_pin(args) -> int:
     if not parent_pin.has_pin():
         print("No parent PIN is set yet. Use `mentar set-parent-pin` to set one.")
         return 1
-    current = getpass.getpass("Enter the current parent PIN: ")
+    current = getpass.getpass("Enter the current parent PIN: ").strip()
     if not parent_pin.verify_pin(current):
         print("Current PIN is wrong. Nothing was changed.")
         return 1
-    new1 = getpass.getpass("Enter the new parent PIN: ")
-    new2 = getpass.getpass("Confirm the new parent PIN: ")
+    new1 = getpass.getpass("Enter the new parent PIN: ").strip()
+    new2 = getpass.getpass("Confirm the new parent PIN: ").strip()
     if new1 != new2:
         print("New PINs do not match. Nothing was changed.")
         return 1
@@ -1092,8 +1092,8 @@ def _reset_parent_pin(args) -> int:
     if confirm != "reset":
         print("Cancelled. Nothing was changed.")
         return 0
-    pin1 = getpass.getpass("Enter the new parent PIN: ")
-    pin2 = getpass.getpass("Confirm the new parent PIN: ")
+    pin1 = getpass.getpass("Enter the new parent PIN: ").strip()
+    pin2 = getpass.getpass("Confirm the new parent PIN: ").strip()
     if pin1 != pin2:
         print("PINs do not match. Nothing was written.")
         return 1

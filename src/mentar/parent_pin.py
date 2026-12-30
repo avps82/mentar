@@ -274,13 +274,18 @@ def clear_lock(source: str | None = None, path: Path | None = None) -> bool:
     every source (``mentar clear-parent-pin-lock`` from the terminal).
 
     Deletes only counter data: no PIN record, no transcript, no escalation log.
-    Returns True when the file no longer contains a live lock.
+    Returns True when there was a live lock to clear.
     """
     p = path or limit_path()
     counter = _read_counter(p)
+    now = _now()
+    had_lock = any(
+        isinstance(e, dict) and (e.get("locked_until") or 0) > now
+        for name, e in counter.items() if source in (None, name)
+    )
     if source is None:
         counter.clear()
     else:
         counter.pop(source, None)
     _atomic_write(p, json.dumps(counter, indent=1, sort_keys=True) + "\n")
-    return not any(isinstance(e, dict) and e.get("locked_until") for e in counter.values())
+    return had_lock
