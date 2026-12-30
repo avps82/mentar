@@ -661,9 +661,10 @@ The hosted tier (Phase 3) will require a full formal written security program be
 **Parent PIN gate.** *(Implemented — card 612, design `docs/design/PARENT_PIN_GATE.md`.)*
 
 - A parent PIN is required to acknowledge escalation alerts and resume a frozen session
-  (Layer 3 §3.3, Step 6), to start or pause a timed test, and to change grown-up settings.
-- Starting a lesson needs no PIN (maintainer decision, 2026-12-30: a PIN for each
-  lesson was too much friction). Parent presence at the start is by parental supervision, as
+  (Layer 3 §3.3, Step 6) and to change grown-up settings. These cannot be switched off.
+- The parent chooses whether starting a lesson (off by default), starting a timed test (on)
+  and pausing or stopping one (on) ask for the PIN (maintainer decision, 2026-12-30: a PIN for
+  each lesson was too much friction). With the lesson switch off, parent presence at the start is by parental supervision, as
   in Phase 0; the PIN does not enforce it.
 - While any safety alert is unacknowledged, no lesson opens on any browser, and the first PIN
   can only be chosen from a terminal.

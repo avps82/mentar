@@ -280,7 +280,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         # Pause and resume are the grown-up's. Checked here, after what was typed has
         # been screened and whether or not the PIN turns out to be right.
         pin_problem = ""
-        if go in ("pause", "unpause"):
+        if go in ("pause", "unpause", "stop"):
             pin_problem = hooks.parent_pin_error()
 
         def change(exam: ExamSession) -> None:
@@ -305,9 +305,9 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 target["q"] = 0
                 return
             try:
-                if go in ("pause", "unpause"):
+                if go in ("pause", "unpause", "stop"):
                     if not pin_problem:
-                        (exam.pause if go == "pause" else exam.unpause)(now)
+                        {"pause": exam.pause, "unpause": exam.unpause, "stop": exam.stop}[go](now)
                     return
                 if exam.paused:
                     return

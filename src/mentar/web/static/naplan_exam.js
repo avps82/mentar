@@ -47,7 +47,10 @@
   var pauseForm = document.getElementById("naplan-pause");
   var answerForm = document.getElementById("naplan-form");
   if (pauseForm && answerForm) {
-    pauseForm.addEventListener("submit", function () {
+    pauseForm.addEventListener("submit", function (e) {
+      // with no PIN asked for, one stray click must not end the test
+      if (e.submitter && e.submitter.value === "stop" && !pauseForm.querySelector("[name=parent_pin]") &&
+          !window.confirm("Stop the test? It cannot be restarted.")) { e.preventDefault(); return; }
       new FormData(answerForm).forEach(function (value, name) {
         if (name === "go" || name === "q" || name === "at") return;
         var copy = document.createElement("input");

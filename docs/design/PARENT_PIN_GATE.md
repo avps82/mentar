@@ -18,10 +18,10 @@ tags: [safety, parent-pin, authentication, escalation, phase-1]
 
 # Parent PIN gate — Phase-1 authentication for start / resume / ack
 
-> **Changed 2026-12-30 (maintainer).** Lesson starts are no longer gated: a PIN for each one
-> was too much friction. The PIN guards timed tests (start and pause), freeze release, alert
-> acknowledgement and grown-up settings. Where this document says a lesson start is gated
-> (§2.3, §2.5, §3), it describes the earlier design.
+> **Changed 2026-12-30 (maintainer).** A PIN for every lesson was too much friction. Freeze
+> release, alert acknowledgement and grown-up settings always ask. Lesson start (default off),
+> test start (on) and test pause or stop (on) are switches on the Parent PIN page. Where this
+> document says a lesson start is always gated (§2.3, §2.5, §3), it describes the earlier design.
 
 **Purpose.** This is the engineering contract for the **Phase-1 parent PIN gate**, the
 mechanism SAFETY.md already specifies but the pilot does not yet build. It exists so an
