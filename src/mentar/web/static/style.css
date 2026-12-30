@@ -960,3 +960,18 @@ details.settings-section[open] > summary { margin-bottom: 14px; padding-bottom: 
   min-height: 44px; padding: 8px 18px; border: 2px solid var(--border); border-radius: 10px;
   background: none; color: var(--text); font-size: 1rem; cursor: pointer; }
 .exam-moves button:disabled { opacity: 0.4; cursor: default; }
+
+.exam-order label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.exam-order .exam-value { display: inline-block; min-width: 5em; font-size: 1.2rem; }
+.exam-order select { min-height: 44px; min-width: 6em; }
+.exam-words { border: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.exam-words input { position: absolute; opacity: 0; }
+.exam-words span { display: inline-block; min-height: 44px; min-width: 44px; padding: 10px 12px; box-sizing: border-box;
+  border: 2px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; }
+.exam-words input:checked + span { border-width: 4px; font-weight: 700; text-decoration: underline; }
+.exam-words input:focus-visible + span { outline: 3px solid var(--text); }
+.exam-answer textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 10px; }
+.exam-calc summary { min-height: 44px; cursor: pointer; }
+.exam-calc output { display: block; border: 2px solid var(--border); border-radius: 8px; padding: 8px; font-size: 1.3rem; text-align: right; min-height: 1.4em; overflow-x: auto; }
+.calc-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; max-width: 360px; }
+.calc-keys button { min-height: 44px; border: 2px solid var(--border); border-radius: 8px; background: none; color: var(--text); font-size: 1.1rem; cursor: pointer; }

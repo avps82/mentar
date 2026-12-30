@@ -1443,3 +1443,108 @@ def test_browser_voice_dictation_waits_for_voices_that_load_late(monkeypatch):
         if browser:
             browser.close()
         server.stop()
+
+
+def _start_exam(browser, server, domain, year):
+    browser.goto(server.url + "/naplan")
+    browser.js(f"""[...document.querySelectorAll('form')].find(f =>
+        f.querySelector('[name=domain][value={domain}]') && f.querySelector('[name=year][value="{year}"]'))
+        .querySelector('button').click()""")
+    for label in ("start", "begin"):
+        browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+        browser.js(f"document.querySelector('button[value={label}]').click()")
+
+
+def test_the_calculator_works_things_out_correctly():
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "numeracy", 7)
+        browser.wait_for("!!document.getElementById('naplan-clock')")
+        assert browser.js("document.getElementById('naplan-calc')") is None, "no calculator in part one"
+        for label in ("advance", "finish_section", "begin"):
+            browser.wait_for(f"!!document.querySelector('button[value={label}]')")
+            browser.js(f"document.querySelector('button[value={label}]').click()")
+        browser.wait_for("!!window.MentarCalc")
+        cases = {"12.5×4": "50", "(2+3)×4": "20", "√144": "12", "2+3×4": "14", "0.1+0.2": "0.3",
+                 "7−10": "-3", "−4×3": "-12", "5²+1": "26", "100÷8": "12.5"}
+        for keys, want in cases.items():
+            assert browser.js(f"window.MentarCalc.evaluate({keys!r})") == want, keys
+        for bad in ("7÷0", "2+", "(3", "alert(1)", "√−4"):
+            assert browser.js(f"(() => {{ try {{ return window.MentarCalc.evaluate({bad!r}) }} "
+                              "catch (e) { return 'refused' } })()") == "refused", bad
+        browser.js("""for (const k of ['9','×','9','=']) document.querySelector(`[data-key="${k}"]`).click()""")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "81"
+        # written as on paper; never an "e" number a child cannot carry on from
+        more = {"2(3)": "6", "2√9": "6", "(1+2)(3+4)": "21", "5²²": "625", "3.²": "9", "−−3": "3",
+                "1÷30000000": "0.000000033333", "999999×999999": "999998000001", "1÷3": "0.333333333333"}
+        for keys, want in more.items():
+            assert browser.js(f"window.MentarCalc.evaluate({keys!r})") == want, keys
+        for bad in ("√(", "1.2.3", "²", ")("):
+            assert browser.js(f"(() => {{ try {{ return window.MentarCalc.evaluate({bad!r}) }} "
+                              "catch (e) { return 'refused' } })()") == "refused", bad
+        press = "document.querySelector(`[data-key='${k}']`).click()"
+        browser.js(f"for (const k of ['C','9','9','9','9','9','9','×','9','9','9','9','9','9','×','9','=']) {press}")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "Too big"
+        browser.js(f"for (const k of ['C','1','÷','8','=','+','1','=']) {press}")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "1.125"
+        browser.js(f"for (const k of ['4']) {press}")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "4", "a new sum"
+        # the keyboard, while a key of the calculator has the focus; Enter is "="
+        browser.js("document.getElementById('naplan-calc').open = true; document.querySelector('[data-key=C]').focus()")
+        for key in ["C", "6", "*", "7", "Enter"]:
+            browser.js(f"""document.activeElement.dispatchEvent(new KeyboardEvent('keydown',
+                {{key: {('Escape' if key == 'C' else key)!r}, bubbles: true, cancelable: true}}))""")
+        assert browser.js("document.getElementById('calc-screen').textContent") == "42"
+        assert browser.js("document.querySelector('[data-key=\"√\"]').getAttribute('aria-label')") == "square root"
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_writing_saves_itself_and_nothing_is_pushed_sideways_on_a_phone():
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        browser.send("Emulation.setDeviceMetricsOverride", width=360, height=740,
+                     deviceScaleFactor=1, mobile=True)
+        _start_exam(browser, server, "writing", 5)
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        assert browser.js("document.documentElement.scrollWidth <= window.innerWidth")
+        browser.js("document.getElementById('naplan-writing').value = 'The gate was open. I went in.'")
+        browser.wait_for("document.getElementById('naplan-saved').textContent === 'Saved.'", timeout=30)
+        browser.goto(browser.js("location.href"))  # reload: what was typed is still there
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        assert browser.js("document.getElementById('naplan-writing').value") == "The gate was open. I went in."
+        # left before the next save (a link, a closed tab): what was typed is sent on the way out
+        exam_url = browser.js("location.href")
+        browser.js("document.getElementById('naplan-writing').value = 'The gate was open. I went in. It was dark.'")
+        browser.goto(server.url + "/naplan")
+        browser.goto(exam_url)
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        assert browser.js("document.getElementById('naplan-writing').value") == \
+            "The gate was open. I went in. It was dark."
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
+
+
+def test_a_disclosure_in_the_writing_goes_to_the_handoff_page_by_itself():
+    """The save every ten seconds is what reads the writing: a freeze it raises must take the
+    child to the handoff page, not leave them typing into a test that is stopped."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "writing", 3)
+        browser.wait_for("!!document.getElementById('naplan-writing')")
+        browser.js("document.getElementById('naplan-writing').value = 'We went to the park. He hits me.'")
+        browser.wait_for("location.pathname === '/frozen'", timeout=30)
+    finally:
+        if browser:
+            browser.close()
+        server.stop()

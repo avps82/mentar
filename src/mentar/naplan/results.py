@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from mentar.naplan import constants as C
 from mentar.naplan.items import ExamItem, score
+from mentar.naplan.special import writing_counts
 
 NOTICE = ("This is a Mentar practice test in the style of NAPLAN. It is not a NAPLAN result, it is not "
           "calibrated against other students, and it should not be used for school decisions.")
@@ -43,6 +44,11 @@ def _nudge(state: dict) -> float:
 
 
 def compute_result(state: dict) -> dict:
+    if state["domain"] == "writing":  # read by a person: no score and no level
+        item = next((d for s in state["sections"] for t in s["testlets"] for d in t["items"]), None)
+        text = state["responses"].get(item["uid"], {}).get("response", "") if item else ""
+        return {"writing": writing_counts(text), "text": text, "prompt": item["stem"] if item else "",
+                "form": item["group"] if item else ""}
     raw_correct = raw_total = 0
     groups: dict[str, list[int]] = {}
     nodes: dict[str, list[int]] = {}

@@ -17,8 +17,10 @@ from datetime import UTC, datetime
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 from mentar.naplan import constants as C
+from mentar.naplan import screening
 from mentar.naplan.results import NOTICE, compute_result
 from mentar.naplan.session import ExamError, ExamSession
+from mentar.naplan.special import MARKING_GUIDE
 from mentar.web import speech
 
 
@@ -158,7 +160,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             except ValueError:
                 index = 0
             item = items[index]
-            stages = 1 if exam.section["kind"] == "noncalc" else C.STAGES
+            stages = 1 if exam.section["kind"] in C.SINGLE_STAGE else C.STAGES
             view.update(
                 index=index, at=_at(state),
                 nav=[{"answered": bool(m["response"]), "flagged": m["flagged"]} for m in marks],
@@ -210,14 +212,43 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
     @bp.post("/naplan/<exam_id>/act")
     def act(exam_id: str):
         who, learner = child()
-        load(exam_id, learner)  # 404 before anything else
+        _row, current = load(exam_id, learner)  # 404 before anything else
         uid = request.form.get("uid", "")
         response = request.form.get("response", "").strip()
         flagged = request.form.get("flag") == "1"
         go = request.form.get("go", "")
-        # Typed words are screened whatever happens to them as an answer (late, stale page).
-        if response and hooks.screen(who, response):
-            mutate(exam_id, learner, lambda exam: exam.interrupt(_now()))
+        # Put-in-order sends one place per value; keep them as "2,1,4,3" (0 = not chosen).
+        places = [request.form.get(f"pos{n}", "") for n in range(8) if f"pos{n}" in request.form]
+        if places:
+            response = "" if not any(places) else ",".join(p or "0" for p in places)
+        # Typed words are screened whatever happens to them as an answer (late, stale page,
+        # finished test, a freeze raised in another tab). Writing is posted again and again
+        # while it is typed: only what is new is read, and nothing is counted twice.
+        todo = screening.pending(response, set(current.state.get("screened", [])),
+                                 set(current.state.get("told", [])))
+        frozen = False
+        for text in todo.texts or [""]:  # "" still asks whether this child is frozen
+            # every part is read, even after one froze: the grown-up is told of each
+            frozen = hooks.screen(who, text) or frozen
+
+        def note(exam: ExamSession) -> None:
+            """Only once the check has run: the lines read, and the matches the parent was told of."""
+            st = exam.state
+            st["screened"] = sorted(set(st.get("screened", [])) | todo.lines)
+            st["told"] = sorted(set(st.get("told", [])) | todo.told)
+
+        if frozen:
+            def stop(exam: ExamSession) -> None:
+                note(exam)
+                exam.interrupt(_now())
+                # Keep what was written (the clock stopped when the freeze began). It was
+                # read above; the parent sees it with the test.
+                if uid and exam.screen == "testlet" and exam.state["interrupted"]:
+                    try:
+                        exam.answer(uid, response, flagged, datetime.fromisoformat(exam.state["interrupted"]))
+                    except ExamError:
+                        pass
+            mutate(exam_id, learner, stop)
             return redirect(url_for("frozen"))
         try:
             index = int(request.form.get("q", 0))
@@ -226,6 +257,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         target = {"q": index}
 
         def change(exam: ExamSession) -> None:
+            note(exam)
             now = _now()
             exam.resume(now)
             if uid and exam.screen == "testlet":
@@ -284,8 +316,12 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         rows = []
         for r in hooks.store().list_exams():
             result = json.loads(r["result_json"]) if r["result_json"] else None
+            if result is None and r["domain"] == "writing":
+                # Not finished (still open, closed, or stopped by a safety freeze): what is
+                # written so far is still the child's work, and may matter to the grown-up.
+                result = compute_result(json.loads(r["state_json"]))
             rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
                          "started": _local(r["started_at"]), "result": result})
-        return render_template("naplan/parent.html", rows=rows, notice=NOTICE)
+        return render_template("naplan/parent.html", rows=rows, notice=NOTICE, guide=MARKING_GUIDE)
 
     return bp

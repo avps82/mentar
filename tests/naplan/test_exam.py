@@ -36,11 +36,19 @@ def begun(year: int = 5, domain: str = "numeracy", seed: int = 1) -> ExamSession
     return exam
 
 
+def right(item: ExamItem) -> str:
+    """The response a child who knows it would send."""
+    if item.kind == "order":
+        order = item.answer.split("|")
+        return ",".join(str(order.index(v) + 1) for v in item.choices)
+    return item.answer
+
+
 def fill(exam: ExamSession, fraction: float, when: datetime = T0) -> None:
     """Answer the newest testlet, the first `fraction` of it correctly, the rest blank."""
     items = [ExamItem.from_dict(d) for d in exam.section["testlets"][-1]["items"]]
     for n, item in enumerate(items):
-        exam.answer(item.uid, item.answer if n < round(fraction * len(items)) else "", False, when)
+        exam.answer(item.uid, right(item) if n < round(fraction * len(items)) else "", False, when)
 
 
 def run(exam: ExamSession, fraction: float) -> ExamSession:
@@ -87,7 +95,7 @@ def test_changing_an_earlier_answer_does_not_re_route():
     exam.advance(T0)  # nothing answered: easiest set
     assert exam.section["testlets"][1]["code"] == "C"
     for d in first:
-        exam.answer(d["uid"], d["answer"], False, T0)
+        exam.answer(d["uid"], right(ExamItem.from_dict(d)), False, T0)
     assert [t["code"] for t in exam.section["testlets"]] == ["A", "C"]
     assert compute_result(exam.state)["raw_correct"] == len(first), "the corrected answers still score"
 
@@ -223,7 +231,7 @@ def test_unknown_test_is_refused():
     with pytest.raises(ExamError):
         ExamSession.new(4, "numeracy", 1, T0)
     with pytest.raises(ExamError):
-        ExamSession.new(5, "writing", 1, T0)
+        ExamSession.new(5, "spelling", 1, T0)
 
 
 # ── the questions ────────────────────────────────────────────────────────────
@@ -235,10 +243,13 @@ def test_no_question_is_asked_twice_in_one_test(year, domain):
         exam = run(_started(year, domain, seed), 1.0)
         items = [d for s in exam.state["sections"] for t in s["testlets"] for d in t["items"]]
         # the right answer is part of what was asked ("Which is a pronoun?" with new words)
-        def right(d):
-            return d["choices"]["ABCD".index(d["answer"])] if d["choices"] else (
-                d["answer"] if d["kind"] in ("dictation", "proofread") else "")
-        keys = [(d["passage_title"], d["stem"], str(d["visual"]), right(d)) for d in items]
+        def asked(d):
+            if d["kind"] == "mc":
+                return d["choices"]["ABCD".index(d["answer"])]
+            if d["kind"] in ("order", "pick_word"):
+                return "|".join(d["choices"])
+            return d["answer"] if d["kind"] in ("dictation", "proofread") else ""
+        keys = [(d["passage_title"], d["stem"], str(d["visual"]), asked(d)) for d in items]
         assert len(set(keys)) == len(keys), [k for k in keys if keys.count(k) > 1][:2]
         assert len({d["uid"] for d in items}) == len(items)
 
@@ -314,7 +325,7 @@ def _finished(year, domain, path, share):
         testlet["code"] = code
     items = [ExamItem.from_dict(d) for t in testlets for d in t["items"]]
     for n, item in enumerate(items):
-        state["responses"][item.uid] = {"response": item.answer if n < round(share * len(items)) else "",
+        state["responses"][item.uid] = {"response": right(item) if n < round(share * len(items)) else "",
                                         "flagged": False}
     return compute_result(state)
 

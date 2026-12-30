@@ -1159,6 +1159,8 @@ def _stop_frozen_learners():
         return None
     status = _freeze_status(learner_uuid)
     if status == "frozen":
+        if request.endpoint == "naplan.act":
+            return None  # screens and keeps what was typed (a test's writing), then goes to /frozen
         return redirect(url_for("frozen"))
     if status == "unknown":
         return _ask_a_grown_up()
@@ -1830,7 +1832,10 @@ def _exam_screen(learner_uuid: str, typed: str) -> bool:
         if subject not in SUBJECTS:
             subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
         with _turn_lock(learner_uuid):
-            _screen_unscored(learner_uuid, subject, typed)
+            if _freeze_status(learner_uuid) == "frozen":  # typed in a tab left open: still told
+                _keep_text_typed_while_frozen(learner_uuid, typed)
+            else:
+                _screen_unscored(learner_uuid, subject, typed)
     return _freeze_status(learner_uuid) == "frozen"
 
 
@@ -1839,7 +1844,9 @@ app.register_blueprint(create_naplan_blueprint(NaplanHooks(
     learner_id=_exam_learner_id,
     store=_shared_store,
     screen=_exam_screen,
-    available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS if f"au_naplan_year{y}_{d}" in SUBJECTS],
+    # writing has no practice pack of its own: it comes with the year's conventions pack
+    available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS
+                       if f"au_naplan_year{y}_{'conventions' if d == 'writing' else d}" in SUBJECTS],
 )))
 
 @app.route("/speak", methods=["POST"])

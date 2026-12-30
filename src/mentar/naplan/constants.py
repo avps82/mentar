@@ -8,12 +8,13 @@ NOT published by ACARA: they are Mentar's assumptions, kept as data so they can 
 from __future__ import annotations
 
 YEARS = (3, 5, 7, 9)
-DOMAINS = ("numeracy", "reading", "conventions")  # writing comes later
+DOMAINS = ("numeracy", "reading", "conventions", "writing")
 
 # Minutes per section. Years 7 and 9 numeracy: a non-calculator part, then a calculator part.
 MINUTES = {
     ("numeracy", 3): 45, ("numeracy", 5): 50,
     ("noncalc", 7): 10, ("noncalc", 9): 10, ("calc", 7): 55, ("calc", 9): 55,
+    ("writing", 3): 40, ("writing", 5): 42, ("writing", 7): 42, ("writing", 9): 42,
     ("reading", 3): 45, ("reading", 5): 50, ("reading", 7): 65, ("reading", 9): 65,
     # Conventions of language has ONE clock: spelling starts it, grammar shares it.
     ("spelling", 3): 45, ("spelling", 5): 50, ("spelling", 7): 65, ("spelling", 9): 65,
@@ -28,6 +29,9 @@ GRAMMAR_ITEMS = {3: 9, 5: 9, 7: 10, 9: 10}
 PASSAGES_PER_TESTLET = 3
 READING_ITEMS = {3: 12, 5: 13, 7: 15, 9: 15}  # per set, spread over its passages
 STAGES = 3
+SINGLE_STAGE = ("noncalc", "writing")  # sections with one set only
+MAX_ANSWER_CHARS = 200
+MAX_WRITING_CHARS = 8000
 
 # (stage just completed, testlet code) -> [(minimum fraction correct, next code), ...].
 # First match wins. C is the easiest testlet; D and F are the hardest.

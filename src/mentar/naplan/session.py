@@ -125,7 +125,7 @@ class ExamSession:
     def advance(self, now: datetime) -> None:
         """Move on from this stage (route to the next testlet, or end the section)."""
         self._need("testlet")
-        stages = 1 if self.section["kind"] == "noncalc" else C.STAGES
+        stages = 1 if self.section["kind"] in C.SINGLE_STAGE else C.STAGES
         current = self.section["testlets"][-1]
         if self.state["stage"] >= stages:
             self.state["screen"] = "section_end"
@@ -175,9 +175,12 @@ class ExamSession:
         deadline = self.section["deadline"]
         if deadline and now > _time(deadline) + timedelta(seconds=C.GRACE_SECONDS):
             raise ExamError("time is up")
-        if uid not in {d["uid"] for t in self.section["testlets"] for d in t["items"]}:
+        item = next((d for t in self.section["testlets"] for d in t["items"] if d["uid"] == uid), None)
+        if item is None:
             raise ExamError("that question is not open")
-        self.state["responses"][uid] = {"response": response.strip()[:200], "flagged": bool(flagged)}
+        limit = C.MAX_WRITING_CHARS if item["kind"] == "writing" else C.MAX_ANSWER_CHARS
+        response = response.replace("\r\n", "\n").strip()[:limit]
+        self.state["responses"][uid] = {"response": response, "flagged": bool(flagged)}
 
     def tick(self, now: datetime) -> bool:
         """Apply an expired deadline. Call before anything else on every request."""
