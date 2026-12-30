@@ -1781,13 +1781,15 @@ def answer():
         if hx:
             return _render_turn_fragment(learner_uuid, ctrl)
         return redirect(url_for("learn"))
+    # set as soon as the lock is held (before the freeze check below, which reads the
+    # database), so a second press of the same words is seen as one
+    _inflight_text[learner_uuid] = typed
     if _controllers.get(learner_uuid) is not ctrl or _freeze_status(learner_uuid) != "clear":
         # Frozen, replaced or released while this request waited for the lock.
+        _inflight_text.pop(learner_uuid, None)
         lock.release()
         return _answer_unscored(learner_uuid, hx)
     try:
-        # set as soon as the lock is held, so a second press of the same words is seen as one
-        _inflight_text[learner_uuid] = typed
         # R2.3: the answer-mode registry owns how the posted form composes into
         # the ONE string ctrl.step() accepts (e.g. fraction's num/den -> "n/d")
         # — one owned place instead of a type-specific if/elif here.
