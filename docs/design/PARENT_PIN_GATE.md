@@ -1,7 +1,7 @@
 ---
 type: Mentar Design Doc
 title: "Parent PIN gate — Phase-1 authentication for start / resume / ack"
-status: "Design — REPORT ONLY (no code); pending safety review sign-off"
+status: "Built (2026-12-30) with the changes noted at the top; professional safety review still pending"
 version: v0.1
 generated:
   by: turnstone/claude-sonnet

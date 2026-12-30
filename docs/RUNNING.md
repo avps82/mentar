@@ -384,6 +384,26 @@ The PIN is stored only as a salted hash on that computer. It keeps a child out o
 grown-up controls in the app; it does not protect the files from someone who can
 use a terminal.
 
+### NAPLAN practice and timed tests
+
+For Years 3, 5, 7 and 9. Written by Mentar: **not official NAPLAN material, and not affiliated with or
+endorsed by ACARA.**
+
+1. **Turn it on.** In the first-run year step tick *Also add NAPLAN practice for this year*, or switch
+   the NAPLAN packs on later in **⚙️ Settings → Curriculum packs**.
+2. **Practise with help.** The packs appear under *NAPLAN practice (Australia)* on the home screen.
+3. **Sit a timed test.** Open **Timed practice tests** under that heading (or go to `/naplan`). A test
+   is offered for each pack that is on; writing comes with the conventions pack. By default a grown-up
+   enters the PIN to start one (see [The parent PIN](#the-parent-pin)).
+4. **Read the results.** On the parent page open **Practice test results** (`/parent/naplan`).
+
+- There are no hints or feedback during a test, and the child sees no score.
+- The clock is kept by Mentar. A grown-up can pause or stop the test from the question page.
+- Spelling words are read aloud on this computer. On Linux you may need a voice installed
+  ([Read-aloud on Linux](#read-aloud-on-linux)).
+- Writing is not scored: you read it, with a ten-point guide.
+- The indicative level is Mentar's own estimate. It is not calibrated and is not a NAPLAN result.
+
 **Terminal session** — headless, quick dev/testing (no parent UI):
 ```bash
 ./mentar run-session
