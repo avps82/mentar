@@ -31,6 +31,7 @@ class Hooks:
     store: Callable[[], object]                 # LearnerStore
     screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
     available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
+    parent_pin_error: Callable[[], str]         # "" when the posted parent PIN is right
 
 
 def _now() -> datetime:
@@ -151,8 +152,11 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             "year": state["year"], "domain": state["domain"], "kind": exam.section["kind"],
             "minutes": exam.section["minutes"], "seconds_left": exam.seconds_left(_now()),
             "sections": [s["minutes"] for s in state["sections"]],
+            "pin_problem": request.args.get("pin", ""),
         }
-        if exam.screen in ("testlet", "section_end"):
+        if exam.paused and exam.screen in ("testlet", "section_end"):
+            view["screen"] = "paused"  # no questions on the page while the clock is stopped
+        elif exam.screen in ("testlet", "section_end"):
             items = exam.items()
             marks = [exam.response(i.uid) for i in items]
             try:
@@ -185,7 +189,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         """An open dictation question of this child's test, or 404."""
         _who, learner = child()
         _row, exam = load(exam_id, learner)
-        if exam.screen not in ("testlet", "section_end"):
+        if exam.screen not in ("testlet", "section_end") or exam.paused:
             abort(404)
         item = next((i for i in exam.items() if i.uid == uid and i.say), None)
         if item is None:
@@ -264,6 +268,11 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         except ValueError:
             index = 0
         target = {"q": index}
+        # Pause and resume are the grown-up's. Checked here, after what was typed has
+        # been screened and whether or not the PIN turns out to be right.
+        pin_problem = ""
+        if go in ("pause", "unpause"):
+            pin_problem = hooks.parent_pin_error()
 
         def change(exam: ExamSession) -> None:
             note(exam)
@@ -287,6 +296,12 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 target["q"] = 0
                 return
             try:
+                if go in ("pause", "unpause"):
+                    if not pin_problem:
+                        (exam.pause if go == "pause" else exam.unpause)(now)
+                    return
+                if exam.paused:
+                    return
                 if go == "start":
                     exam.start(now)
                 elif go == "begin":
@@ -317,7 +332,8 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         if autosave:  # the page is told the truth: kept, or not (time up, or another window)
             return jsonify(saved=target.get("saved", False), rev=exam.response(uid).get("rev", 0),
                            elsewhere=target.get("elsewhere", False))
-        return redirect(url_for("naplan.page", exam_id=exam_id, q=max(target["q"], 0)))
+        return redirect(url_for("naplan.page", exam_id=exam_id, q=max(target["q"], 0),
+                                pin=pin_problem or None))
 
     @bp.post("/naplan/<exam_id>/beat")
     def beat(exam_id: str):
@@ -330,7 +346,8 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             exam.tick(now)
 
         exam = mutate(exam_id, learner, change)
-        return jsonify(screen=exam.screen, seconds_left=exam.seconds_left(_now()))
+        return jsonify(screen="paused" if exam.paused else exam.screen,
+                       seconds_left=exam.seconds_left(_now()))
 
     @bp.get("/parent/naplan")
     def parent():
@@ -341,7 +358,11 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 # Not finished (still open, closed, or stopped by a safety freeze): what is
                 # written so far is still the child's work, and may matter to the grown-up.
                 result = compute_result(json.loads(r["state_json"]))
-            rows.append({"title": _title(r["year"], r["domain"]), "status": r["status"],
+            if result is None:  # pauses are shown while a test is still open, too
+                result_pauses = len(json.loads(r["state_json"]).get("pauses", []))
+            else:
+                result_pauses = 0
+            rows.append({"open_pauses": result_pauses, "title": _title(r["year"], r["domain"]), "status": r["status"],
                          "started": _local(r["started_at"]), "result": result})
         return render_template("naplan/parent.html", rows=rows, notice=NOTICE, guide=MARKING_GUIDE)
 

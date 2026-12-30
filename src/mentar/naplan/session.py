@@ -75,10 +75,17 @@ class ExamSession:
     def response(self, uid: str) -> dict:
         return self.state["responses"].get(uid, {"response": "", "flagged": False})
 
+    @property
+    def paused(self) -> str | None:
+        """When a grown-up paused the test, or None."""
+        return self.state.get("paused")
+
     def seconds_left(self, now: datetime) -> int | None:
         deadline = self.section["deadline"]
         if deadline is None or self.screen == "finished":
             return None
+        if self.paused:
+            now = _time(self.paused)
         return max(0, int((_time(deadline) - now).total_seconds()))
 
     # ── moving ───────────────────────────────────────────────────────────────
@@ -173,8 +180,11 @@ class ExamSession:
     def answer(self, uid: str, response: str, flagged: bool, now: datetime) -> None:
         self._need("testlet")
         deadline = self.section["deadline"]
-        if deadline and now > _time(deadline) + timedelta(seconds=C.GRACE_SECONDS):
+        if deadline and now > _time(deadline) + timedelta(seconds=C.GRACE_SECONDS) and not self.paused:
             raise ExamError("time is up")
+        # only what was already on its way when the pause began still counts
+        if self.paused and now > _time(self.paused) + timedelta(seconds=C.GRACE_SECONDS):
+            raise ExamError("the test is paused")
         item = next((d for t in self.section["testlets"] for d in t["items"] if d["uid"] == uid), None)
         if item is None:
             raise ExamError("that question is not open")
@@ -186,7 +196,7 @@ class ExamSession:
 
     def tick(self, now: datetime) -> bool:
         """Apply an expired deadline. Call before anything else on every request."""
-        if self.screen not in ("testlet", "section_end") or self.state["interrupted"]:
+        if self.screen not in ("testlet", "section_end") or self.state["interrupted"] or self.paused:
             return False
         deadline = self.section["deadline"]
         if not deadline or now <= _time(deadline) + timedelta(seconds=C.GRACE_SECONDS):
@@ -218,7 +228,7 @@ class ExamSession:
     def heartbeat(self, now: datetime) -> None:
         """The page says it is still open. A long silence before this means the window was
         closed or the computer stopped: give that time back, up to a fixed total."""
-        if self.screen not in ("testlet", "section_end"):
+        if self.screen not in ("testlet", "section_end") or self.paused:
             return  # no clock is running: nothing to give back, nothing to record
         last = self.state["heartbeat"]
         self.state["heartbeat"] = _iso(now)
@@ -230,8 +240,25 @@ class ExamSession:
                     self.state["credit_used"] += credit
                     self._extend(credit)
 
+    def pause(self, now: datetime) -> None:
+        """A grown-up stops the clock (NAPLAN lets the supervisor do this)."""
+        self._need("testlet", "section_end")
+        if not self.paused and not self.state["interrupted"]:
+            self.state["paused"] = _iso(now)
+
+    def unpause(self, now: datetime) -> None:
+        since = self.paused
+        if not since:
+            return
+        seconds = max(0.0, (now - _time(since)).total_seconds())
+        self._extend(seconds)
+        self.state.setdefault("pauses", []).append({"at": since, "seconds": round(seconds)})
+        self.state["paused"] = None
+        self.state["heartbeat"] = None
+
     def interrupt(self, now: datetime) -> None:
         """A safety freeze: stop the clock until the child is back."""
+        self.unpause(now)  # one stopped clock at a time, or the overlap is given back twice
         if not self.state["interrupted"] and self.screen != "finished":
             self.state["interrupted"] = _iso(now)
 

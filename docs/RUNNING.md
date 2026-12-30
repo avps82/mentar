@@ -357,7 +357,8 @@ missing, `--lan` refuses to start instead of quietly falling back.
 ### The parent PIN
 
 Mentar asks a grown-up for a PIN before a lesson or a timed test starts, before a
-paused lesson goes on, and before settings change. You choose it in the browser the
+paused lesson goes on, and before settings change. It also pauses a timed test
+(“Grown-up: pause the test”, under the question); paused time does not count. You choose it in the browser the
 first time, and change it from **Settings → Parent PIN**. After the computer
 restarts Mentar, starting a lesson asks for it again.
 

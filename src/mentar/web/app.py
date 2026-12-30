@@ -2031,6 +2031,17 @@ def _exam_learner_id(learner_uuid: str) -> int:
     return db_id
 
 
+def _exam_parent_pin_error() -> str:
+    """For pausing and resuming a test: "" when the posted PIN is right."""
+    if not _pin_on():
+        return ""
+    if not parent_pin.has_pin():
+        return "A grown-up needs to choose a parent PIN first (Settings, Parent PIN)."
+    outcome, minutes = parent_pin.attempt(
+        request.form.get("parent_pin", "").strip(), _pin_source())
+    return "" if outcome == "ok" else _pin_error_text(outcome, minutes)
+
+
 def _exam_screen(learner_uuid: str, typed: str) -> bool:
     """The safety check for words typed into a test. True when the child is now frozen."""
     if needs_screening(typed):
@@ -2050,6 +2061,7 @@ app.register_blueprint(create_naplan_blueprint(NaplanHooks(
     learner_id=_exam_learner_id,
     store=_shared_store,
     screen=_exam_screen,
+    parent_pin_error=_exam_parent_pin_error,
     # writing has no practice pack of its own: it comes with the year's conventions pack
     available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS
                        if f"au_naplan_year{y}_{'conventions' if d == 'writing' else d}" in SUBJECTS],

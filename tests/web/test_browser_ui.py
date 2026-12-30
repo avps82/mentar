@@ -1668,3 +1668,46 @@ def test_parent_pin_from_first_choice_to_a_settings_change(monkeypatch, tmp_path
         if browser:
             browser.close()
         server.stop()
+
+
+def test_a_grown_up_pauses_a_test_and_nothing_typed_is_lost(monkeypatch, tmp_path):
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    from mentar import parent_pin
+
+    monkeypatch.setattr(parent_pin, "pin_path", lambda: tmp_path / "parent_pin.yaml")
+
+    def click(selector):
+        browser.js(f"window.__old = true; document.querySelector('{selector}').click()")
+        browser.wait_for("!window.__old && document.readyState === 'complete'")
+
+    def shot(name):
+        out = os.environ.get("MENTAR_SHOTS")
+        if out:
+            data = browser.send("Page.captureScreenshot", captureBeyondViewport=True)["data"]
+            pathlib.Path(out, f"{name}.png").write_bytes(base64.b64decode(data))
+
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "writing", 5)
+        browser.wait_for("!!document.querySelector('#naplan-writing')")
+        parent_pin.set_pin("2468")
+        server.app_mod._PIN_GATE_BYPASS = False
+        browser.goto(browser.js("location.href"))  # now with the PIN field on the page
+        browser.wait_for("!!document.querySelector('#naplan-pause input[name=parent_pin]')")
+        browser.js("document.querySelector('#naplan-writing').value = 'The dog ran.\\nIt was fast.'")
+        browser.js("document.querySelector('.exam-pause summary').click()")
+        browser.js("document.querySelector('#naplan-pause input[name=parent_pin]').value = '2468'")
+        shot("pause-1-button")
+        click("#naplan-pause button")
+        browser.wait_for("document.body.textContent.includes('Test paused')")
+        assert not browser.js("!!document.querySelector('#naplan-writing, #naplan-timer')")
+        shot("pause-2-paused")
+        browser.js("document.querySelector('input[name=parent_pin]').value = '2468'")
+        click("button[value=unpause]")
+        browser.wait_for("!!document.querySelector('#naplan-writing')")
+        assert browser.js("document.querySelector('#naplan-writing').value") == "The dog ran.\nIt was fast."
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
