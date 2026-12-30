@@ -205,3 +205,20 @@ def test_with_the_switch_off_pause_and_stop_need_no_pin(test_app):
     client.post(f"{url}/act", data={"go": "unpause"})
     client.post(f"{url}/act", data={"go": "stop"})
     assert state()["screen"] == "finished"
+
+
+def test_a_stopped_writing_test_says_nothing_about_questions(test_app):
+    client, _url, _state = test_app
+    pack = "au_naplan_year5_conventions"  # writing comes with it
+    app_mod = sys.modules["mentar.web.app"]
+    app_mod._PIN_GATE_BYPASS = True  # turning the pack on is not what is tested
+    if pack not in app_mod.SUBJECTS:
+        client.post(f"/settings/curricula/{pack}/enable")
+    app_mod._PIN_GATE_BYPASS = False
+    r = client.post("/naplan/new", data={"year": "5", "domain": "writing", "parent_pin": PIN})
+    url = r.headers["Location"]
+    for go in ("start", "begin"):
+        client.post(f"{url}/act", data={"go": go})
+    client.post(f"{url}/act", data={"go": "stop", "parent_pin": PIN})
+    page = client.get("/parent/naplan").get_data(as_text=True)
+    assert "stopped this test early" in page and "not reached" not in page

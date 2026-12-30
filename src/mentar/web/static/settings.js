@@ -541,6 +541,12 @@
             const voices = window.speechSynthesis.getVoices();
             if (voiceSelect && voices.length > 0) {
                 voiceSelect.innerHTML = "";
+                // With no voice chosen, read-aloud uses the browser's own default.
+                // Without this entry the list showed whichever voice came first.
+                const unchosen = document.createElement("option");
+                unchosen.value = "";
+                unchosen.textContent = "Browser default";
+                voiceSelect.appendChild(unchosen);
 
                 voices.forEach(function (voice) {
                     const option = document.createElement("option");
