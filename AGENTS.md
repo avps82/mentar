@@ -34,6 +34,7 @@ dependency bump (see the comment at the top of that file).
 ```bash
 .venv/bin/python -m pytest tests/ -q   # full test suite
 .venv/bin/ruff check .                 # lint (must be clean)
+.venv/bin/python -m mypy               # types (must be clean; settings in pyproject.toml)
 ./mentar setup                         # hardware-aware model pick + download
 ./mentar run-session                   # headless tutoring session
 ./mentar serve                         # localhost web app
@@ -97,7 +98,8 @@ Two checks split that job, because they ask different questions:
   bundle-root `index.md` files **and** `DECLARED_VERSION` in the conformance test.
 
 ## The gate (every change)
-`python -m pytest tests/ -q` **green** *and* `ruff check .` **clean** before a change is done.
+`python -m pytest tests/ -q` **green**, `ruff check .` **clean** *and* `python -m mypy` **clean**
+before a change is done. The safety code, PIN, consent record and answer checker are checked strictly.
 
 ## Prompt changes require a safety-eval re-run (A18)
 Any change to a `prompts/*.md` file's body-hash (the versioned prompt templates — see

@@ -23,6 +23,7 @@ import secrets
 import threading
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -109,7 +110,7 @@ def _atomic_write(path: Path, text: str) -> None:
         pass
 
 
-def _read_record(path: Path) -> dict:
+def _read_record(path: Path) -> dict[str, Any]:
     """The stored PIN record, or {} for any shape that is not a usable one.
 
     A corrupt record reads as NO PIN (verification fails closed, the parent is
@@ -124,7 +125,7 @@ def _read_record(path: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def set_pin(pin: str, path: Path | None = None) -> dict:
+def set_pin(pin: str, path: Path | None = None) -> dict[str, Any]:
     """Write the PIN record: a fresh 16-byte salt, a scrypt digest, 0600.
 
     Setting a PIN is additive — it touches only the record file, never the
@@ -226,7 +227,7 @@ def attempt(pin: str, source: str) -> tuple[str, float]:
 # BOUNDARY, not in the counter: ``clear_lock`` is a terminal command.
 
 
-def _read_counter(path: Path) -> dict:
+def _read_counter(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     try:

@@ -46,14 +46,17 @@ RUFF=".venv/bin/ruff";  [ -x "$RUFF" ] || RUFF="ruff"
 # gate failed for real).
 fail() { rm -f .gate-passed; echo ""; echo "GATE FAILED: $1" >&2; exit 1; }
 
-echo "== 1/6 ruff"
+echo "== 1/7 ruff"
 command -v "$RUFF" >/dev/null 2>&1 || [ -x "$RUFF" ] || fail "ruff not installed"
 "$RUFF" check . || fail "ruff is not clean"
 
-echo "== 2/6 doc paths"
+echo "== 2/7 types"
+"$PY" -m mypy || fail "mypy is not clean (or not installed: pip install -c constraints.txt -e '.[dev]')"
+
+echo "== 3/7 doc paths"
 "$PY" src/mentar/tools/check_doc_paths.py || fail "a doc references a path not in the repo"
 
-echo "== 3/6 test suite (parallel)"
+echo "== 4/7 test suite (parallel)"
 set +e
 # -n auto: one worker per core (pytest-xdist, in the dev extras); serially the
 # suite took 13-22 min. --durations keeps the slowest tests visible.
@@ -64,14 +67,14 @@ set -e
 printf '%s\n' "$out" | tail -45
 [ "$rc" -eq 0 ] || fail "tests are failing"
 
-echo "== 4/6 browser checks actually ran"
+echo "== 5/7 browser checks actually ran"
 # CI installs chromium and runs these; _skip_unless_browser() skips the whole
 # file without it, so a green suite can mean "verified nothing about rendering".
 if printf '%s' "$out" | grep -qE 'SKIPPED.*test_browser_ui|test_browser_ui.*[Ss]kipped'; then
   fail "the browser checks SKIPPED (chromium missing) -- CI runs them, so this would go red"
 fi
 
-echo "== 5/6 packaging imports (frozen-binary safety)"
+echo "== 6/7 packaging imports (frozen-binary safety)"
 # The single-file builds failed on all three platforms for days behind a green
 # gate and green CI: nothing here touched the packaging path, so a module-level
 # `import inflect` (it reads Python source while importing, which a PyInstaller
@@ -82,7 +85,7 @@ echo "== 5/6 packaging imports (frozen-binary safety)"
 "$PY" -m pytest tests/test_frozen_imports.py -q >/dev/null \
   || fail "the app cannot be imported in a frozen binary (see tests/test_frozen_imports.py)"
 
-echo "== 6/6 gitleaks (full history)"
+echo "== 7/7 gitleaks (full history)"
 if command -v gitleaks >/dev/null 2>&1 && gitleaks --help 2>&1 | grep -qE '^[[:space:]]+git[[:space:]]'; then
   gitleaks git . --no-banner --redact -v || fail "gitleaks found something"
 else

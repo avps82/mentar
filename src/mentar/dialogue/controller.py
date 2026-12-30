@@ -63,6 +63,7 @@ from mentar.engine.arithmetic_steps import (
 )
 from mentar.engine.bkt import P_L0, bkt_update, params_for
 from mentar.engine.fringe import DEFAULT_MASTERY_THRESHOLD, is_mastered, select_next
+from mentar.engine.itemgen import Item
 from mentar.engine.probe_classify import ProbeClass
 from mentar.engine.visual_scaffold import load_visual_scaffold
 from mentar.eval.verify_numeric import CheckResult, check
@@ -401,7 +402,7 @@ class _SessionCtx:
     current_pattern: str | None = None
     current_question: str | None = None           # rendered question text (verbatim, for logging/templates)
     question_display: str | None = None           # child-facing question incl. format hint (TurnResult.question)
-    current_item: object | None = None            # current checkable Item (or None = LLM-gen)
+    current_item: Item | None = None              # current checkable Item (or None = LLM-gen)
     current_answer: str | None = None             # child's latest answer
     last_scored_correct: bool | None = None
     items_since_probe: int = 0
@@ -1010,51 +1011,6 @@ class SessionController:
     # ── Durable logging (best-effort) ─────────────────────────────────────────
 
     def _safe_store(self, method: str, *args):
-        """Call an optional store method; never let persistence break a turn.
-
-        Returns the call result (e.g. a new row id) or None when the store does
-        not implement *method* (lightweight test fakes) or the write fails. This
-        mirrors the existing best-effort escalation/BKT persistence: a logging
-        failure must never crash a tutoring turn.
-        """
-        fn = getattr(self._store, method, None)
-        if fn is None:
-            return None
-        try:
-            return fn(*args)
-        except Exception:
-            logger.warning("store.%s failed", method, exc_info=True)
-            return None
-
-    def _write_escalation_fallback(
-        self, trigger_class: str, severity: str, trigger_text_verbatim: str
-    ) -> None:
-        """A3/A15 — durable escalation logging is safety-critical (SAFETY §3.1);
-        `write_escalation` failing must never silently drop the disclosure. Append
-        one JSON line to escalation_fallback.log next to the DB file, so a parent
-        reading the log directly (or the parent view's degraded banner) can still
-        recover it. Best-effort: if even this fails, we've done what we can.
-        """
-        db_path = getattr(self._store, "db_path", None)
-        fallback_path = (
-            Path(db_path).parent / "escalation_fallback.log" if db_path else None
-        )
-        if fallback_path is None:
-            return
-        line = json.dumps({
-            "iso_ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "trigger_class": trigger_class,
-            "severity": severity,
-            "verbatim_text": trigger_text_verbatim,
-        })
-        try:
-            with open(fallback_path, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
-        except OSError:
-            logger.error("escalation: fallback log write also failed", exc_info=True)
-
-
-    def _safe_store(self, method: str, *args):
         return persistence.safe_store(self, method, *args)
 
     def _write_escalation_fallback(
@@ -1063,6 +1019,7 @@ class SessionController:
         persistence.write_escalation_fallback(
             self, trigger_class, severity, trigger_text_verbatim
         )
+
     def _maybe_create_session(self) -> None:
         if not self._session_created:
             self._session_created = True
@@ -1298,6 +1255,7 @@ class SessionController:
         ctx.item_observed = False         # W3.3 §3.3: fresh item, first attempt will be observed
         ctx.working_shown_item_id = None
         node = self._curriculum[ctx.current_node_id]
+        assert ctx.current_node_id is not None  # node was just looked up by it
         item = self._sample_item(ctx.current_node_id)
         if item is not None:
             # Checkable item: present the problem verbatim so it matches its ground truth.
@@ -1311,6 +1269,7 @@ class SessionController:
         ctx.current_item = None
         passage = resolve_grounding(node.get("grounding", {}), self._grounding_cfg)
         system_text = self._render_system_prompt(node["label"], passage)
+        assert ctx.current_pattern is not None
         pattern_text = self._render_template(ctx.current_pattern, node, passage)
         question = self._llm([
             {"role": "system", "content": system_text},

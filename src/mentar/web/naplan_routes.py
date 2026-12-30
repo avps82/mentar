@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
+from mentar.db.store import LearnerStore
 from mentar.naplan import constants as C
 from mentar.naplan import screening
 from mentar.naplan.results import NOTICE, compute_result, pause_summary
@@ -28,7 +29,7 @@ from mentar.web import speech
 class Hooks:
     learner_uuid: Callable[[], str]             # this browser's child, creating the cookie id
     learner_id: Callable[[str], int]            # ...and its database row
-    store: Callable[[], object]                 # LearnerStore
+    store: Callable[[], LearnerStore]
     screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
     available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
     parent_pin_error: Callable[[], str]         # "" when the posted parent PIN is right
@@ -57,7 +58,7 @@ def _title(year: int, domain: str) -> str:
     return f"{name} — Year {year}"
 
 
-def pause_open_exams(store, learner_id: int) -> None:
+def pause_open_exams(store: LearnerStore, learner_id: int) -> None:
     """A safety freeze raised anywhere (a lesson in another tab, too) stops every unfinished
     test's clock; resume() gives the time back once a grown-up releases it."""
     for row in store.list_exams(learner_id):
@@ -70,7 +71,10 @@ def pause_open_exams(store, learner_id: int) -> None:
             exam.interrupt(_now())
             if store.save_exam(row["id"], row["version"], json.dumps(exam.state), exam.state["status"]):
                 break
-            row = store.get_exam(row["id"], learner_id)
+            fresh = store.get_exam(row["id"], learner_id)
+            if fresh is None:
+                break
+            row = fresh
 
 
 def create_blueprint(hooks: Hooks) -> Blueprint:
@@ -260,7 +264,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 now = _now()
                 # a stale window posting into a paused test: screened above, not an answer
                 paused = exam.paused
-                late = bool(paused) and now > datetime.fromisoformat(paused) + timedelta(
+                late = paused is not None and now > datetime.fromisoformat(paused) + timedelta(
                     seconds=C.GRACE_SECONDS)
                 exam.interrupt(now)
                 # Keep what was written (the clock stopped when the freeze began). It was

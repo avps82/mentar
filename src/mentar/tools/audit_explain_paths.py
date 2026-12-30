@@ -36,6 +36,7 @@ import random
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -95,7 +96,7 @@ def step_grid_kind(problem: str):
 
 
 def audit():
-    rows = []
+    rows: list[dict[str, Any]] = []
     templates = sorted(p for p in (REPO / "curriculum" / "templates").rglob("*.md")
                        if p.name not in ("index.md", "log.md"))
     for tpl in templates:
@@ -108,7 +109,7 @@ def audit():
             continue
         subject = meta.get("subject") or ""
         src_name = meta.get("item_source")
-        src = REGISTRY.get(src_name)
+        src = REGISTRY.get(src_name or "")
         if src is None:
             rows.append({"template": rel, "error": f"item_source {src_name!r} not in registry"})
             continue
@@ -121,9 +122,9 @@ def audit():
             bank = load_item_bank(bank_path) if bank_path and Path(bank_path).exists() else None
             source = CompositeItemSource(gen, bank)
 
-            kinds = Counter()
+            kinds: Counter[str] = Counter()
             sample_problem = None
-            answer_types = Counter()
+            answer_types: Counter[str] = Counter()
             for _ in range(DRAWS):
                 item = source.sample(node_id)
                 if item is None:

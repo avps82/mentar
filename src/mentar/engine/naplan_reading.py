@@ -107,8 +107,7 @@ def validate_passage(p: dict, year: int, source: str = "") -> list[str]:
     for key in ("title", "body", "author"):
         if not isinstance(p.get(key), str) or not p[key].strip():
             bad(f"missing {key}")
-    body = p.get("body") if isinstance(p.get("body"), str) else ""
-    title = p.get("title") if isinstance(p.get("title"), str) else ""
+    body, title = (v if isinstance(v := p.get(key), str) else "" for key in ("body", "title"))
     for label, text in (("title", title), ("body", body)):
         if _BRANDING.search(text):
             bad(f"{label} mentions NAPLAN/ACARA branding")

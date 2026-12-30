@@ -36,6 +36,7 @@ import re
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 from mentar.paths import config_path
 
@@ -204,7 +205,7 @@ def load_inference_config(path: str | Path | None = None) -> dict | None:
       so callers can fall back to environment defaults.
     """
     explicit = path is not None
-    cfg_path = Path(path) if explicit else _default_config_path()
+    cfg_path = Path(path) if path is not None else _default_config_path()
     if not cfg_path.exists():
         if explicit:
             raise FileNotFoundError(f"inference config not found: {cfg_path}")
@@ -393,7 +394,7 @@ def _make_openai_call(endpoint: dict, gen: dict) -> LLMCall:
             try:
                 resp = _client().chat.completions.create(
                     model=model,
-                    messages=messages,
+                    messages=cast(Any, messages),  # plain role/content dicts
                     temperature=temperature,
                     max_tokens=max_tokens,
                     extra_body=extra_body,

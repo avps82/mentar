@@ -35,6 +35,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from flask import (
@@ -507,9 +508,10 @@ def _subject_groups() -> list[tuple[str, list[str]]]:
     tryout = [g for g in groups if g[0] == "Try-out topics"]
     groups = [g for g in groups if g[0] != "Try-out topics"]
     for section in KNOWN_SECTIONS:
-        keys = by_section.get(section)
-        if not keys:
+        found = by_section.get(section)
+        if not found:
             continue
+        keys = found
         keys.sort(key=lambda k: (_grade_sort_key(SUBJECTS[k]["year_level"]),
                                  _SECTION_DOMAIN_ORDER.get(SUBJECTS[k].get("naplan_domain") or "", 9), k))
         country = next((SUBJECTS[k]["country"] for k in keys if SUBJECTS[k]["country"]), None)
@@ -608,12 +610,11 @@ def _reload_inference_config() -> None:
     # (_INFERENCE_CONFIG_PATH), not a second, independently-computed default
     # that only coincidentally matches it in production. An explicit path
     # that doesn't exist raises, unlike the no-arg form -- guard it here.
-    _INFERENCE_CFG = load_inference_config(_INFERENCE_CONFIG_PATH) if _INFERENCE_CONFIG_PATH.exists() else None
-    if _INFERENCE_CFG is None:
-        _INFERENCE_CFG = {
-            "backend": "vllm",
-            "vllm": {"base_url": LLM_BASE_URL, "api_key": LLM_CRED, "model": LLM_MODEL},
-        }
+    loaded = load_inference_config(_INFERENCE_CONFIG_PATH) if _INFERENCE_CONFIG_PATH.exists() else None
+    _INFERENCE_CFG = loaded if loaded is not None else {
+        "backend": "vllm",
+        "vllm": {"base_url": LLM_BASE_URL, "api_key": LLM_CRED, "model": LLM_MODEL},
+    }
     _GROUNDING_CFG = _INFERENCE_CFG.get("grounding", {})
     _LLM_STATUS_ENDPOINT = resolve_http_endpoint(_INFERENCE_CFG)
     _llm_call_cached = None
@@ -1603,7 +1604,7 @@ def setup_save():
                          "'Sign in with ChatGPT…' first."})
         from mentar.consent import record_cloud_consent
         record_cloud_consent(backend)
-        cfg = {"backend": backend, backend: {"model": model}}
+        cfg: dict[str, Any] = {"backend": backend, backend: {"model": model}}
         write_inference_config(cfg, _INFERENCE_CONFIG_PATH)
         _reload_inference_config()
         return redirect(url_for("index"))
@@ -1992,10 +1993,7 @@ def _screen_unscored(learner_uuid: str, subject: str, typed: str) -> SessionCont
         _last_messages[learner_uuid] = opening.message
     if typed:
         _log_turn(learner_uuid, "Child", typed)
-        if typed.lower() in STOP_WORDS:
-            result = ctrl.step(typed)
-        else:
-            result = ctrl.screen_only(typed)
+        result = ctrl.step(typed) if typed.lower() in STOP_WORDS else ctrl.screen_only(typed)
         if result is not None and result.text:
             _log_turn(learner_uuid, "Mentar", result.text)
             _last_messages[learner_uuid] = result.message
@@ -2016,8 +2014,8 @@ def _keep_text_typed_while_frozen(learner_uuid: str, typed: str) -> None:
     try:
         store = _shared_store()
         db_id = _db_learner_id(learner_uuid)
-        session_id = _freeze_session_id(store, db_id)
-        if session_id:
+        session_id = _freeze_session_id(store, db_id) if db_id is not None else None
+        if session_id and db_id is not None:
             turn_index = store.max_turn_index_for_session(db_id, session_id) + 1
             store.write_transcript(db_id, session_id, turn_index, "learner", typed)
     except Exception:  # noqa: BLE001 -- the freeze holds either way
@@ -2026,6 +2024,8 @@ def _keep_text_typed_while_frozen(learner_uuid: str, typed: str) -> None:
         return
     trigger_class, severity, outcome = alert
     try:
+        if store is None or db_id is None:
+            raise LookupError("no learner to file the alert under")  # to the fallback file
         store.write_escalation(
             db_id, trigger_class, typed, severity=severity, session_id=session_id,
             turn_index=turn_index, session_outcome=outcome,
@@ -2805,8 +2805,10 @@ def _requested_learner(values) -> int | None:
 
 def _uuids_for(db_id: int) -> list[str]:
     """Browsers with something in memory for this learner."""
-    name = _shared_store().get_learner(db_id)["name"]
-    return [u for u in {*_controllers, *_db_learner_ids} if _learner_name(u) == name]
+    learner = _shared_store().get_learner(db_id)
+    if learner is None:
+        return []
+    return [u for u in {*_controllers, *_db_learner_ids} if _learner_name(u) == learner["name"]]
 
 
 @app.route("/parent")
@@ -2917,7 +2919,10 @@ def parent_ack():
         # No-op: wrong/missing confirm word acknowledges nothing and changes no state.
         return redirect(url_for("parent", learner=db_id))
     store = _shared_store()
-    lock = _lock_for(store.get_learner(db_id)["name"])
+    learner = store.get_learner(db_id)
+    if learner is None:
+        return redirect(url_for("parent"))
+    lock = _lock_for(learner["name"])
     if not lock.acquire(timeout=_RELEASE_WAIT_SECONDS):
         return redirect(url_for("parent", learner=db_id, busy=1))
     try:
