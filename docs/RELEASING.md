@@ -39,7 +39,8 @@ Bump them in a normal PR merged before the release.
 
 1. Cards merge into Forgejo `main` through PRs, using **"Create merge commit"**. `scripts/release.sh`
    finds a card by the merge subject (`… from ts/NNN-slug into main`); a squash or rebase
-   merge leaves no card trace, so the card would count as "not merged".
+   merge leaves no card trace, so the card would count as "not merged". A pull request from
+   another branch counts if its title names the card, as `(card 412)` or `(cards 412/612)`, written exactly so. Use it only on the pull request that finishes the card.
 2. Features are marked `release: vX.Y.Z-preview` on the board. When the last defining card
    merges, the mirror (card 411) sends one Discord DM: "ready to release".
 3. Bump the version in a PR (see above).
