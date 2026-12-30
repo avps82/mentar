@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Choose the correct spelling for the gap.\n\n“A _____ effort pays off.” A) perisistent  B) persistint  C) persistent  D) persistant. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“The _____ puppy hid my shoes.” A) mischevous  B) misschievous  C) mischievious  D) mischievous. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“A rainbow here is a rare occurence.” A) occurence  B) here  C) rare  D) rainbow. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“The comedian told a humerous story.” A) story  B) comedian  C) humerous  D) told. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is an apostrophe in a CONTRACTION? A) the dog's collar (one dog)  B) apple's for sale (just a plural, no apostrophe needed)  C) the players' rooms (many players)  D) it's, standing for 'it is'. Answer with the letter."
+      - "Which of these is an apostrophe in a CONTRACTION? A) The dog's collar is red.  B) We picked three apple's.  C) Both teams' rooms were locked.  D) I think it's raining. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -69,19 +69,19 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside.. Answer with the letter."
+      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
     bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
 
-  - id: nap7c_active_passive
-    label: "Active and passive voice"
+  - id: nap7c_punctuation_marks
+    label: "Commas, colons and brackets"
     strand: "Grammar and punctuation"
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is passive voice (the subject RECEIVES the action)? A) the dog chased the cat  B) the chef cooked the meal  C) she wrote the letter  D) the house was built by them. Answer with the letter."
+      - "Which sentence is punctuated correctly?\n\n“My brother who is nine can juggle” A) My brother who is nine, can juggle.  B) My brother who, is nine, can juggle.  C) My brother, who is nine can juggle.  D) My brother, who is nine, can juggle. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is correct? A) Both of the answers was correct.  B) The students in the library was very quiet.  C) The box of pencils are on the desk.  D) The boxes of pencils are on the desk.. Answer with the letter."
+      - "Which sentence is correct? A) Both of the answers was correct.  B) The students in the library was very quiet.  C) The box of pencils are on the desk.  D) The boxes of pencils are on the desk. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "A bag holds 10 marbles and 1 of them are red. What is the probability of picking a red marble? Give a decimal."
+      - "A bag holds 10 marbles and 1 of them is red. What is the probability of picking a red marble? Give a decimal."
     verifier:
       answer_type: decimal
       checker: decimal_exact

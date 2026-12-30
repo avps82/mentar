@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Choose the correct spelling for the gap.\n\n“My brother starts school next _____.” A) yeare  B) yaer  C) year  D) yeer. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“We are going to the zoo _____.” A) tomorow  B) tomorrw  C) tommorow  D) tomorrow. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“My brother starts school next yeare.” A) school  B) brother  C) yeare  D) starts. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“The train went throgh the long tunnel.” A) long  B) train  C) went  D) throgh. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -69,7 +69,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which is the correct way to punctuate these words?\n\n“how many apples are in the bowl” A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl?. Answer with the letter."
+      - "Which is the correct way to punctuate these words?\n\n“how many apples are in the bowl” A) How many apples are in the bowl  B) How many apples are in the bowl.  C) how many apples are in the bowl?  D) How many apples are in the bowl? Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -81,7 +81,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is MISSING its speech marks? A) “Wait for me,” called Ben.  B) Ben ran to catch the bus.  C) Mia said, “It's my turn now.”  D) Mia said, it's my turn now.. Answer with the letter."
+      - "Which of these is MISSING its speech marks? A) “Wait for me,” called Ben.  B) Ben ran to catch the bus.  C) Mia said, “It's my turn now.”  D) Mia said, it's my turn now. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -105,7 +105,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is in the past tense? A) Grandpa writes a letter.  B) Grandpa will write a letter.  C) Ella played soccer on Fridays.  D) My uncle will run to school.. Answer with the letter."
+      - "Which sentence is in the past tense? A) Grandpa writes a letter.  B) Grandpa will write a letter.  C) Ella played soccer on Fridays.  D) My uncle will run to school. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a superlative adjective (comparing THREE OR MORE things)? A) bigger  B) taller  C) faster  D) smallest. Answer with the letter."
+      - "Choose the word that fits the gap.\n\n“This path is _____ than that one.” A) long  B) more long  C) longest  D) longer. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

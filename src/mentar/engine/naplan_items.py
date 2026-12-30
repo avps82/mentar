@@ -23,6 +23,7 @@ with the generators that use it: nothing extra to bundle or keep in step.
 from __future__ import annotations
 
 import random
+import re
 import weakref
 from functools import reduce
 from math import gcd
@@ -194,6 +195,159 @@ def gen_index_laws(rng: random.Random):
     return _mc(stem, options, idx)
 
 
+# ───────────────────── Level fixes (curriculum check, 2026-12-30): at-level generators ─────────────────────
+# NAPLAN is sat in March, so it mostly asks what was taught in EARLIER years.
+
+def gen_add_march_y3(rng: random.Random):
+    """Two-digit sums (Year 2 work), or three-digit sums with no carrying."""
+    if rng.random() < 0.6:
+        a, b = rng.randint(12, 69), rng.randint(11, 29)
+    else:
+        a = rng.randint(1, 6) * 100 + rng.randint(0, 5) * 10 + rng.randint(0, 5)
+        b = rng.randint(1, 3) * 100 + rng.randint(0, 4) * 10 + rng.randint(0, 4)
+    return ("int", "int_exact", f"What is {a} + {b}?", str(a + b))
+
+
+def gen_sub_march_y3(rng: random.Random):
+    """Two-digit subtraction, or three-digit with no borrowing."""
+    if rng.random() < 0.6:
+        a = rng.randint(31, 99)
+        b = rng.randint(11, a - 10)
+    else:
+        a = rng.randint(3, 9) * 100 + rng.randint(3, 9) * 10 + rng.randint(3, 9)
+        b = rng.randint(1, 2) * 100 + rng.randint(0, 3) * 10 + rng.randint(0, 3)
+    return ("int", "int_exact", f"What is {a} − {b}?", str(a - b))
+
+
+def gen_fraction_of_amount(rng: random.Random):
+    """A unit fraction of a collection ("1/4 of 20")."""
+    d = rng.choice([2, 3, 4, 5, 10])
+    part = rng.randint(2, 9)
+    thing = rng.choice(["stickers", "marbles", "cards", "apples", "shells"])
+    name = rng.choice(_NAMES)
+    stem = f"{name} has {d * part} {thing} and gives away 1/{d} of them. How many {thing} is that?"
+    return ("int", "int_exact", stem, str(part))
+
+
+def gen_mode(rng: random.Random):
+    """The most common value in a short list."""
+    mode = rng.randint(2, 12)
+    others = rng.sample([v for v in range(1, 15) if v != mode], 3)
+    data = [mode] * 3 + others
+    rng.shuffle(data)
+    return ("int", "int_exact",
+            f"The number of goals in six games was {', '.join(map(str, data))}. Which number came up most often?",
+            str(mode))
+
+
+def gen_discount(rng: random.Random):
+    """A percentage discount on a friendly price."""
+    pct = rng.choice([10, 20, 25, 50])
+    price = rng.choice([20, 40, 60, 80, 100, 120, 200])
+    stem = (f"A jacket costs ${price}. It is on sale for {pct}% off. "
+            "How many dollars do you save?")
+    return ("int", "int_exact", stem, str(price * pct // 100))
+
+
+def gen_area_rectangle(rng: random.Random):
+    a, b = rng.randint(3, 15), rng.randint(2, 12)
+    return ("int", "int_exact",
+            f"A rectangle is {a} m long and {b} m wide. What is its area in square metres?", str(a * b))
+
+
+def _choice(stem: str, table: list[tuple[str, tuple[str, str, str]]]) -> GenFn:
+    """One right and three wrong punctuations of the same words, authored row by row.
+
+    The stem quotes the bare words, so each row is its own question: the no-repeat window
+    keys an mc4 item on its stem, and one fixed stem made every row look the same."""
+    def gen(rng: random.Random):
+        right, wrong = rng.choice(table)
+        options, idx = _place(rng, right, list(wrong))
+        bare = " ".join(re.sub(r"[,;:()—.]", " ", right).split())
+        return _mc(f"{stem}\n\n“{bare}”", options, idx)
+    return gen
+
+
+def _fill(rows: list[tuple[str, str, tuple[str, str, str]]], lead: str) -> GenFn:
+    """A sentence with a gap; the sentence is in the question so each row is its own question."""
+    def gen(rng: random.Random):
+        sentence, right, wrong = rng.choice(rows)
+        options, idx = _place(rng, right, list(wrong))
+        return _mc(f"{lead}\n\n“{sentence}”", options, idx)
+    return gen
+
+
+# Year 3: comparing words, asked without the terms "comparative" or "superlative".
+# A superlative row needs "of all" or "ever": "Sam is the tall child in the class" is good
+# English, so "tall" would fit too. Two-syllable words get double forms as the "more/most"
+# option, since "most funny" and "more heavy" are heard and printed.
+_COMPARING = [
+    ("Of all the children in the class, Sam is the _____.", "tallest", ("taller", "tall", "more tall")),
+    ("A horse is _____ than a dog.", "bigger", ("biggest", "big", "more big")),
+    ("Today is _____ than yesterday.", "colder", ("coldest", "cold", "more cold")),
+    ("That was the _____ joke I have ever heard.", "funniest", ("funnier", "funny", "most funniest")),
+    ("My bag is _____ than yours.", "heavier", ("heaviest", "heavy", "more heavier")),
+    ("Of all the animals on land, the cheetah is the _____.", "fastest", ("faster", "fast", "more fast")),
+    ("This path is _____ than that one.", "longer", ("longest", "long", "more long")),
+    ("Of all the months on the trip, January was the _____.", "hottest", ("hotter", "hot", "most hot")),
+]
+gen_comparing_words = _fill(_COMPARING, "Choose the word that fits the gap.")
+
+gen_punct_marks_y7 = _choice("Which sentence is punctuated correctly?", [
+    ("We packed three things: a hat, a towel and some water.",
+     ("We packed three things, a hat: a towel and some water.",
+      "We packed: three things a hat, a towel and some water.",
+      "We packed three things a hat, a towel: and some water.")),
+    ("Our teacher (who loves maths) set a puzzle.",
+     ("Our teacher (who loves maths set) a puzzle.",
+      "Our teacher who (loves maths) set, a puzzle.",
+      "Our (teacher who loves maths set) a puzzle.")),
+    ("Although it was raining, we played outside.",
+     ("Although it was, raining we played outside.",
+      "Although it was raining we, played outside.",
+      "Although, it was raining we played outside.")),
+    ("My brother, who is nine, can juggle.",
+     ("My brother, who is nine can juggle.",
+      "My brother who is nine, can juggle.",
+      "My brother who, is nine, can juggle.")),
+    ("The recipe needs two items: flour and eggs.",
+     ("The recipe needs: two items flour and eggs.",
+      "The recipe needs two: items flour and eggs.",
+      "The recipe needs two items flour: and eggs.")),
+    ("After lunch, the class returned to the library.",
+     ("After, lunch the class returned to the library.",
+      "After lunch the class, returned to the library.",
+      "After lunch the class returned, to the library.")),
+])
+
+gen_punct_marks_y9 = _choice("Which sentence is punctuated correctly?", [
+    ("The match was cancelled; the oval was under water.",
+     ("The match was cancelled, the oval was under water.",
+      "The match was; cancelled the oval was under water.",
+      "The match was cancelled the oval; was under water.")),
+    ("She had one goal: to finish the race.",
+     ("She had one goal; to finish the race.",
+      "She had: one goal to finish the race.",
+      "She had one: goal to finish the race.")),
+    ("We visited Perth, Western Australia; Hobart, Tasmania; and Darwin.",
+     ("We visited Perth; Western Australia, Hobart; Tasmania, and Darwin.",
+      "We visited Perth, Western Australia, Hobart; Tasmania and, Darwin.",
+      "We visited Perth: Western Australia, Hobart: Tasmania and Darwin.")),
+    ("I wanted to go; however, the tickets had sold out.",
+     ("I wanted to go, however the tickets had sold out.",
+      "I wanted to go however; the tickets had sold out.",
+      "I wanted to go; however the, tickets had sold out.")),
+    ("Three players — Ali, Mei and Tom — scored goals.",
+     ("Three players — Ali, Mei and Tom scored goals.",
+      "Three players Ali — Mei and Tom — scored goals.",
+      "Three — players Ali, Mei and Tom — scored goals.")),
+    ("The experiment failed: the battery was flat.",
+     ("The experiment failed, the battery was flat.",
+      "The experiment: failed the battery was flat.",
+      "The experiment failed the battery: was flat.")),
+])
+
+
 # ──────────────────────── Conventions: spelling bank (NEW, original) ────────────────────────
 # word -> three DISTINCT misspellings that are not words. AU spelling is the standard
 # (so "favorite"-type US forms are deliberately absent, not offered as wrong answers).
@@ -203,19 +357,19 @@ def gen_index_laws(rng: random.Random):
 _SPELL = {
     3: {
         "because": ("becuase", "becouse", "becase"), "friend": ("freind", "frend", "frind"),
-        "said": ("siad", "sed", "sayed"), "again": ("agen", "agian", "agane"),
+        "said": ("siad", "saied", "sayed"), "again": ("aggain", "agian", "agane"),
         "different": ("diffrent", "diferent", "differant"),
         "beautiful": ("beutiful", "beautifull", "butiful"),
-        "believe": ("beleive", "belive", "beleve"), "bought": ("bougt", "bawt", "boght"),
-        "caught": ("cought", "caugt", "cawt"), "choose": ("chooze", "choos", "chuse"),
+        "believe": ("beleive", "beleev", "beleve"), "bought": ("bougt", "bawt", "boght"),
+        "caught": ("cought", "caugt", "cawt"), "choose": ("chooze", "choos", "chewse"),
         "enough": ("enouf", "enogh", "inough"), "every": ("evry", "evary", "evrey"),
-        "heard": ("heared", "hurd", "hearrd"), "island": ("iland", "islan", "ieland"),
+        "heard": ("heared", "herad", "hearrd"), "island": ("iland", "islan", "ieland"),
         "knew": ("kneu", "knw", "knue"), "learn": ("lern", "learne", "laern"),
         "minute": ("minit", "minnute", "minuite"),
         "neighbour": ("nieghbour", "naybour", "neigbour"),
         "often": ("offen", "ofen", "oftan"), "people": ("peeple", "peopel", "pepole"),
         "quiet": ("quiat", "quiett", "qiuet"), "straight": ("stright", "straigt", "straite"),
-        "through": ("throo", "throgh", "thorugh"), "thought": ("thort", "thougt", "thaught"),
+        "through": ("throo", "throgh", "thorugh"), "thought": ("thougth", "thougt", "thaught"),
         "tomorrow": ("tommorow", "tomorow", "tomorrw"), "usually": ("usualy", "usally", "usualley"),
         "whole": ("whol", "wholl", "whoel"), "year": ("yeer", "yeare", "yaer"),
         "young": ("yung", "youg", "yonng"), "write": ("writte", "wrte", "wirte"),
@@ -252,12 +406,12 @@ _SPELL = {
         "appearance": ("appearence", "apearance", "appearanse"), "awkward": ("akward", "awkword", "aukward"),
         "conscience": ("conscence", "consience", "concience"), "conscious": ("concious", "consious", "conscius"),
         "curiosity": ("curiousity", "curiosty", "curosity"),
-        "desperate": ("desparate", "desperet", "despirate"), "develop": ("develope", "devellop", "devolop"),
+        "desperate": ("desparate", "desperet", "despirate"), "develop": ("divelop", "devellop", "devolop"),
         "dilemma": ("dilema", "dillemma", "dilemna"), "discipline": ("disipline", "disciplin", "discepline"),
         "exaggerate": ("exagerate", "exaggarate", "exagggerate"),
         "existence": ("existance", "existense", "exsistence"),
         "fascinate": ("facinate", "fascinat", "fasinate"), "foreign": ("foriegn", "foreing", "forein"),
-        "guarantee": ("garantee", "guarentee", "guarante"), "harass": ("harrass", "haras", "harras"),
+        "guarantee": ("garantee", "guarentee", "guarante"), "harass": ("harrass", "herass", "harras"),
         "height": ("hieght", "heigth", "heigt"), "humorous": ("humourous", "humerous", "humorus"),
         "immediately": ("immediatly", "imediately", "immedietly"),
         "independent": ("independant", "indepedent", "independint"),
@@ -281,7 +435,7 @@ _SPELL = {
         "correspondence": ("correspondance", "corespondence", "correspondense"),
         "criticism": ("critisism", "critcism", "critisicm"), "eligible": ("eligable", "elegible", "eligeble"),
         "entrepreneur": ("entrepeneur", "enterpreneur", "entreprenuer"),
-        "fluorescent": ("florescent", "flourescent", "fluoresent"),
+        "fluorescent": ("fluorescant", "flourescent", "fluoresent"),
         "hierarchy": ("heirarchy", "hierachy", "hiearchy"), "hypocrisy": ("hypocricy", "hipocrisy", "hypocracy"),
         "jeopardy": ("jeapordy", "jeopardey", "jepardy"), "labyrinth": ("labrynth", "labirinth", "labyrinthe"),
         "liaison": ("liason", "liaision", "laison"),
@@ -419,6 +573,153 @@ _PROOF_REST = {
     }
 }
 _PROOF = {y: {**_PROOF_FIRST[y], **_PROOF_REST[y]} for y in _PROOF_FIRST}
+
+
+# Easier words (curriculum check: every year's list sat in the top band, so an average speller
+# met nothing they could do). Same rules: three misspellings that are not words.
+_SPELL_EASY = {
+    3: {
+        "went": ("wint", "whent", "wentt"),
+        "night": ("nihgt", "nigth", "niht"),
+        "train": ("trane", "trayn", "trian"),
+        "happy": ("hapy", "happey", "hapey"),
+        "green": ("grene", "gren", "greun"),
+        "school": ("schoool", "schol", "scool"),
+        "three": ("thre", "threa", "tharee"),
+        "house": ("houce", "howse", "huose"),
+        "mother": ("mothre", "mothor", "mothar"),
+        "little": ("littel", "litle", "lital"),
+        "where": ("whear", "wher", "wehre"),
+        "water": ("warter", "watta", "watar"),
+        "family": ("famly", "familey", "famaly"),
+        "rain": ("rane", "rayn", "rian"),
+        "jump": ("jumpt", "jomp", "jummp"),
+    },
+    5: {
+        "stopped": ("stopd", "stoppt", "stoppd"),
+        "hoping": ("hopeing", "hopeng", "hopin"),
+        "carried": ("carryed", "carred", "carrid"),
+        "answer": ("anwser", "answar", "ansewr"),
+        "weather": ("weathr", "weathar", "waether"),
+        "station": ("staton", "stashun", "stasion"),
+        "circle": ("circel", "sircle", "cirkle"),
+        "remember": ("remeber", "rememmber", "remembor"),
+        "country": ("countery", "contry", "coutnry"),
+        "decide": ("descide", "deside", "decied"),
+        "early": ("erly", "earley", "eerly"),
+        "finally": ("finaly", "finelly", "finnally"),
+        "suddenly": ("sudenly", "suddenley", "suddnly"),
+        "journey": ("journy", "jurney", "jorney"),
+        "thought": ("thougth", "thougt", "thaught"),
+    },
+    7: {
+        "actually": ("actualy", "acturally", "actully"),
+        "although": ("allthough", "althogh", "althouh"),
+        "decision": ("desision", "decison", "decission"),
+        "excellent": ("excelent", "exellent", "excellant"),
+        "favourite": ("favourit", "favrite", "faverite"),
+        "interested": ("intrested", "interessted", "interisted"),
+        "opposite": ("oposite", "opposit", "opisite"),
+        "probably": ("probly", "probaly", "probabley"),
+        "surprised": ("suprised", "surprissed", "surpised"),
+        "beginning": ("begining", "beggining", "beginnning"),
+        "different": ("diffrent", "diferent", "differant"),
+        "disappear": ("dissapear", "disapear", "disappeer"),
+        "important": ("importent", "importnat", "inportant"),
+        "separate": ("seperate", "separete", "sepparate"),
+        "necessary": ("neccessary", "necesary", "necessery"),
+    },
+    9: {
+        "frequently": ("frequentley", "frequenly", "freqently"),
+        "package": ("packege", "pacage", "packadge"),
+        "dividing": ("deviding", "divideing", "dividding"),
+        "mystery": ("mystary", "mysterey", "mystry"),
+        "achieve": ("acheive", "achive", "acheeve"),
+        "recommend": ("reccommend", "recomend", "reccomend"),
+        "occasion": ("occassion", "ocasion", "occation"),
+        "environment": ("enviroment", "envirnment", "enviornment"),
+        "government": ("goverment", "governmant", "govenment"),
+        "immediately": ("immediatly", "imediately", "immedietly"),
+        "knowledge": ("knowlege", "knowladge", "knowledgee"),
+        "success": ("sucess", "succes", "sucsess"),
+        "possession": ("posession", "possesion", "possesssion"),
+        "schedule": ("shedule", "scedule", "schedual"),
+        "definitely": ("definately", "definitly", "defanitely"),
+    },
+}
+_PROOF_EASY = {
+    3: {
+        "went": "We {w} home after school.",
+        "night": "The stars came out at {w}.",
+        "train": "We caught the {w} to the city.",
+        "happy": "The puppy looked very {w}.",
+        "green": "The frog is bright {w}.",
+        "school": "Our {w} has a big garden.",
+        "three": "I saw {w} ducks on the pond.",
+        "house": "Their {w} has a red door.",
+        "mother": "His {w} packed the lunch.",
+        "little": "A {w} bird sat on the fence.",
+        "where": "Tell me {w} you put the ball.",
+        "water": "Please fill the glass with {w}.",
+        "family": "My {w} went camping.",
+        "rain": "The {w} fell all morning.",
+        "jump": "Can you {w} over the puddle?",
+    },
+    5: {
+        "stopped": "The bus {w} at the corner.",
+        "hoping": "We are {w} for a sunny day.",
+        "carried": "Dad {w} the box inside.",
+        "answer": "She knew the {w} straight away.",
+        "weather": "The {w} turned cold.",
+        "station": "Meet me at the train {w}.",
+        "circle": "Draw a {w} on the page.",
+        "remember": "I will {w} to bring my book.",
+        "country": "Australia is a large {w}.",
+        "decide": "We could not {w} which game to play.",
+        "early": "The baker starts work {w}.",
+        "finally": "The rain {w} stopped.",
+        "suddenly": "The lights went out {w}.",
+        "journey": "The {w} took two days.",
+        "thought": "I {w} about the question.",
+    },
+    7: {
+        "actually": "The test was {w} quite fair.",
+        "although": "We walked, {w} it was hot.",
+        "decision": "It was a difficult {w}.",
+        "excellent": "Your project is {w}.",
+        "favourite": "Soccer is my {w} sport.",
+        "interested": "He is {w} in space.",
+        "opposite": "The shop is {w} the park.",
+        "probably": "It will {w} rain tonight.",
+        "surprised": "We were {w} by the result.",
+        "beginning": "Start at the {w} of the page.",
+        "different": "Each team chose a {w} colour.",
+        "disappear": "The fog will {w} by noon.",
+        "important": "It is {w} to drink water.",
+        "separate": "Keep the two piles {w}.",
+        "necessary": "A permission note is {w}.",
+    },
+    9: {
+        "frequently": "Buses run {w} on weekdays.",
+        "package": "A {w} arrived this morning.",
+        "dividing": "We finished by {w} the work fairly.",
+        "mystery": "The missing key is still a {w}.",
+        "achieve": "You can {w} your goal with practice.",
+        "recommend": "I would {w} this book.",
+        "occasion": "It was a special {w}.",
+        "environment": "The factory must protect the {w}.",
+        "government": "The {w} announced the plan.",
+        "immediately": "Please leave the building {w}.",
+        "knowledge": "Her {w} of history is wide.",
+        "success": "The concert was a great {w}.",
+        "possession": "The trophy is now in our {w}.",
+        "schedule": "Check the train {w} before you go.",
+        "definitely": "I will {w} be there.",
+    },
+}
+for _y in _SPELL:
+    _SPELL[_y].update(_SPELL_EASY[_y])
+    _PROOF[_y].update(_PROOF_EASY[_y])
 
 
 def gen_spelling_choice(year: int) -> GenFn:
@@ -655,8 +956,8 @@ _Z = _en
 
 NAPLAN_Y3_NUMERACY: dict[str, GenFn] = {
     "nap3n_place_value": _au.gen_place_value_3digit,
-    "nap3n_addition": _au.gen_add_within_1000,
-    "nap3n_subtraction": _au.gen_sub_within_1000,
+    "nap3n_addition": gen_add_march_y3,
+    "nap3n_subtraction": gen_sub_march_y3,
     "nap3n_mult_facts": _au.gen_mult_facts_3_4_5_10,
     "nap3n_division": _au._gen_whole_number_division,
     "nap3n_unit_fractions": _au._gen_unit_fractions,
@@ -667,7 +968,8 @@ NAPLAN_Y3_NUMERACY: dict[str, GenFn] = {
     "nap3n_shapes_3d": _J.gen_shape_3d,
     "nap3n_picture_graph": _J.gen_picture_graph,
     "nap3n_column_graph": gen_column_graph_read(3),
-    "nap3n_chance": _J.gen_chance_words,
+    "nap3n_time_oclock": _J.gen_time_oclock,
+    "nap3n_length_compare": _J.gen_length_compare,
 }
 
 NAPLAN_Y5_NUMERACY: dict[str, GenFn] = {
@@ -676,9 +978,8 @@ NAPLAN_Y5_NUMERACY: dict[str, GenFn] = {
     "nap5n_mult_facts": _au.gen_mult_facts_to_10x10,
     "nap5n_division_remainder": _au.gen_division_remainder_as_fraction,
     "nap5n_equiv_fractions": _au._gen_equivalent_fractions,
-    "nap5n_fraction_whole": _au.gen_mult_fraction_whole,
+    "nap5n_fraction_of_amount": gen_fraction_of_amount,
     "nap5n_percent": _au.gen_percentage_of_quantity,
-    "nap5n_negative": _au.gen_negative_numbers,
     "nap5n_sequence": _J.gen_sequence_rule,
     "nap5n_perimeter": _J.gen_perimeter_formula_y5,
     "nap5n_area_squares": _J.gen_area_count_squares,
@@ -687,7 +988,7 @@ NAPLAN_Y5_NUMERACY: dict[str, GenFn] = {
     "nap5n_angles": _J.gen_angle_degrees,
     "nap5n_grid": _J.gen_grid_move,
     "nap5n_column_graph": gen_column_graph_read(5),
-    "nap5n_mean": _J.gen_mean_small,
+    "nap5n_mode": gen_mode,
 }
 
 NAPLAN_Y7_NUMERACY: dict[str, GenFn] = {
@@ -696,10 +997,11 @@ NAPLAN_Y7_NUMERACY: dict[str, GenFn] = {
     "nap7n_fractions": _au.gen_unlike_denom_fractions,
     "nap7n_mult_decimals": _au.gen_mult_decimal_by_decimal,
     "nap7n_frac_dec": _au.gen_fraction_decimal_equiv,
-    "nap7n_percent_change": _au.gen_percentage_change,
+    "nap7n_discount": gen_discount,
     "nap7n_best_buy": AU_ESSENTIAL_Y11_GENERATORS["au11e_best_buy"],
     "nap7n_ratio": gen_ratio_share(7),
     "nap7n_equations": _au.gen_one_step_equations,
+    "nap7n_area_rectangle": gen_area_rectangle,
     "nap7n_area_triangle": _J.gen_area_triangle,
     "nap7n_volume": _J.gen_volume_prism,
     "nap7n_unit_convert": gen_metric_conversion(7),
@@ -737,7 +1039,7 @@ NAPLAN_Y3_CONVENTIONS: dict[str, GenFn] = {
     "nap3c_speech_marks": _jen.gen_speech_marks,
     "nap3c_contractions": _Z.gen_contractions_y4,
     "nap3c_verb_tense": gen_verb_tense(3),
-    "nap3c_comparatives": _Z.gen_adjectives_comparative_y3,
+    "nap3c_comparatives": gen_comparing_words,
 }
 
 NAPLAN_Y5_CONVENTIONS: dict[str, GenFn] = {
@@ -756,7 +1058,7 @@ NAPLAN_Y7_CONVENTIONS: dict[str, GenFn] = {
     "nap7c_proofread": gen_proofread_choice(7),
     "nap7c_apostrophes": _jen.gen_apostrophes,
     "nap7c_commas": _jen.gen_commas,
-    "nap7c_active_passive": _Z.gen_active_passive_y7,
+    "nap7c_punctuation_marks": gen_punct_marks_y7,
     "nap7c_clauses": _Z.gen_clauses_y8,
     "nap7c_formal": _Z.gen_formal_informal_y7,
     "nap7c_agreement": gen_subject_verb_agreement(7),
@@ -772,12 +1074,29 @@ NAPLAN_Y9_CONVENTIONS: dict[str, GenFn] = {
     "nap9c_modality": _Z.gen_modality_y9,
     "nap9c_cohesion": _Z.gen_cohesion_y10,
     "nap9c_apostrophes": _jen.gen_apostrophes,
+    "nap9c_active_passive": _Z.gen_active_passive_y7,
+    "nap9c_punctuation_marks": gen_punct_marks_y9,
 }
 
 NAPLAN_Y3_READING = _reading_source(3)
 NAPLAN_Y5_READING = _reading_source(5)
 NAPLAN_Y7_READING = _reading_source(7)
 NAPLAN_Y9_READING = _reading_source(9)
+
+# Skills that are this year's content but not usually taught by the March test (or that the
+# official descriptions place in the top band). Practice keeps them; in a timed test they
+# appear only in the harder sets.
+STRETCH_NODES: frozenset[str] = frozenset({
+    "nap3n_elapsed_time", "nap3n_perimeter", "nap3n_picture_graph",
+    "nap5n_add_sub_decimals", "nap5n_division_remainder", "nap5n_percent", "nap5n_unit_convert",
+    "nap5n_24h_time",
+    "nap7n_mult_decimals", "nap7n_ratio", "nap7n_area_triangle", "nap7n_volume", "nap7n_median",
+    # Pythagoras (AC9M8M06) is Year 8 content, so at level by the check; it is here so Year 9's
+    # harder sets have a third skill until harder Year 9 variants exist. Scatterplots are Year 10
+    # content (AC9M10ST02). Two-stage chance (Year 8) is NOT here: it is Year 9's only
+    # probability skill, and probability is 5-10% of the test.
+    "nap9n_index_laws", "nap9n_scatter", "nap9n_pythagoras",
+})
 
 NAPLAN_ITEM_SOURCES: dict[str, dict[str, GenFn]] = {
     "naplan_y3_numeracy": NAPLAN_Y3_NUMERACY,

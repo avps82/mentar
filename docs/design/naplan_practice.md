@@ -57,6 +57,23 @@ ACARA, so Mentar writes its own.
 - Differences from the real test: reading is shorter (small passage bank); no calculator, drag-and-drop or
   hot-spot items; difficulty comes from the year a skill belongs to.
 
+## Level (curriculum check, 2026-12-30)
+NAPLAN is sat in March, so it mostly asks what was taught in earlier years. Checked against the
+Australian Curriculum v9 and ACARA's framework and proficiency descriptions:
+- Skills from later years were replaced (negative numbers and the mean in Year 5, percentage increase in
+  Year 7, probability in Year 3); active and passive voice moved to Year 9.
+- `STRETCH_NODES` (this year's content that is usually not taught by March, or sits in the top band) stay
+  in practice and appear only in the harder exam sets (D, E, F). No exam question is drawn from a later
+  year's pack, but two stretch skills are later-year content kept for the hard sets: Year 3 perimeter
+  (Year 4-5) and Year 9 scatterplots (Year 10). Year 9 Pythagoras is Year 8 content, in the list only so
+  Year 9 has three harder skills; Year 9 hard sets are about a third stretch until harder variants exist.
+- No skill is asked more than twice in one set while another is free.
+- Easier spelling words were added to every year, and Year 9 gained semicolon/colon/dash practice.
+- Still open: spelling is multiple choice (the real test has the child type the word); the Year 7 and 9
+  reading passages sit at the easy end; Year 5 has no probability skill; harder variants of own-year
+  skills (regrouped three-digit sums, numeric-base index laws, division without fraction remainders)
+  were recommended and are not written.
+
 ## Not built yet (see the plan)
 Conventions of language as a test (spelling needs dictation); writing; an on-screen calculator; drag-and-drop
 and hot-spot items; a parent-gated pause.

@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Choose the correct spelling for the gap.\n\n“The school _____ meets on Tuesdays.” A) comittee  B) commmittee  C) committee  D) commitee. Answer with the letter."
+      - "Choose the correct spelling for the gap.\n\n“Her uncle runs a small _____.” A) bussiness  B) busness  C) buisness  D) business. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“The school comittee meets on Tuesdays.” A) comittee  B) meets  C) Tuesdays  D) school. Answer with the letter."
+      - "One word in this sentence is spelt incorrectly. Which word is it?\n\n“The begining of the story was exciting.” A) begining  B) The  C) exciting  D) story. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside.. Answer with the letter."
+      - "Which of these is a comma used CORRECTLY after an opener? A) We packed hats, snacks, water and a map.  B) We packed hats snacks water and a map.  C) The stall sold apples, pears, plums and grapes.  D) Before the bell, everyone lined up outside. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -105,7 +105,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is in the future tense? A) Ella plays soccer on Fridays.  B) Grandpa wrote a letter.  C) Ella will play soccer on Fridays.  D) Grandpa is writing a letter.. Answer with the letter."
+      - "Which sentence is in the future tense? A) Ella plays soccer on Fridays.  B) Grandpa wrote a letter.  C) Ella will play soccer on Fridays.  D) Grandpa is writing a letter. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
@@ -117,7 +117,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which sentence is correct? A) Many students does their homework after dinner.  B) My friends has a new puppy.  C) The dog are asleep in the sun.  D) The dogs are asleep in the sun.. Answer with the letter."
+      - "Which sentence is correct? A) Many students does their homework after dinner.  B) My friends has a new puppy.  C) The dog are asleep in the sun.  D) The dogs are asleep in the sun. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

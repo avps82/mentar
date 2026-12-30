@@ -204,15 +204,17 @@ gen_writing_style = _mc("Which of these is {label}?", {
 # ── Year 7 ───────────────────────────────────────────────────────────────────
 
 gen_apostrophes = _mc("Which of these is {label}?", {
-    "an apostrophe of POSSESSION used correctly": ["the dog's collar (one dog)",
-                                                   "the players' rooms (many players)"],
-    "an apostrophe in a CONTRACTION": ["don't, standing for 'do not'", "it's, standing for 'it is'"],
-    "an apostrophe ERROR": ["apple's for sale (just a plural, no apostrophe needed)",
-                            "its' — never a correct form"],
+    # No notes beside the options: "(just a plural, no apostrophe needed)" WAS the answer.
+    "an apostrophe of POSSESSION used correctly": ["The dog's collar is red.",
+                                                   "Both teams' rooms were locked."],
+    "an apostrophe in a CONTRACTION": ["We don't have one.", "I think it's raining."],
+    # "Fresh apple's for sale." also reads as "Fresh apple is for sale", a contraction.
+    "an apostrophe ERROR": ["We picked three apple's.",
+                            "The cat licked its' paw."],
 }, {
     "an apostrophe of POSSESSION used correctly": "owner + apostrophe: singular 's, plural s'",
     "an apostrophe in a CONTRACTION": "the apostrophe marks the missing letters",
-    "an apostrophe ERROR": "plurals never take an apostrophe",
+    "an apostrophe ERROR": "a plain plural takes no apostrophe, and its' is never right",
 }, "APOSTROPHES")
 
 # ── Year 8 ───────────────────────────────────────────────────────────────────

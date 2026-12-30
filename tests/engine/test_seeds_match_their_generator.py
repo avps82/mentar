@@ -40,7 +40,10 @@ from mentar.engine.itemgen import ItemGenerator  # noqa: E402
 
 _BANK = REPO_ROOT / "curriculum" / "itembank" / "pilot_fractions.jsonl"
 # "STEM A) one  B) two  C) three  D) four. Answer with the letter."
-_OPTIONS = re.compile(r"\b([A-D])\)\s*(.+?)(?=\s\s+[A-D]\)|\.\s*Answer with the letter)", re.S)
+# The closing "." is optional: an option that ends in its own full stop or question mark
+# gets no second one, and older seeds still carry "it rained.. Answer". Options are
+# compared without a trailing full stop for that reason.
+_OPTIONS = re.compile(r"\b([A-D])\)\s*(.+?)(?=\s\s+[A-D]\)|\.?\s*Answer with the letter)", re.S)
 
 
 def _seed_options(seed: str) -> list[str]:
@@ -74,7 +77,8 @@ def test_every_mc4_seed_uses_options_its_generator_still_draws():
                 drawn = gen._make(nid)
                 drawable.update(drawn.choices or ())
                 stems.add((drawn.stem or "").strip())
-            missing = [o for o in wanted if o not in drawable]
+            drawable_bare = {o.rstrip(".") for o in drawable}
+            missing = [o for o in wanted if o.rstrip(".") not in drawable_bare]
             if missing:
                 stale.append(f"{tpl.parent.name}/{tpl.name} [{nid}]: options {missing[:2]}")
             # Only FIXED-prompt generators can be stem-checked. A parameterised

@@ -45,7 +45,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "What is 494 + 244?"
+      - "What is 402 + 333?"
     verifier:
       answer_type: int
       checker: int_exact
@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "What is 594 − 438?"
+      - "What is 963 − 233?"
     verifier:
       answer_type: int
       checker: int_exact
@@ -183,17 +183,29 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
-  - id: nap3n_chance
-    label: "Chance words"
-    strand: "Probability"
+  - id: nap3n_time_oclock
+    label: "Reading o'clock time"
+    strand: "Measurement"
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is IMPOSSIBLE? A) the sun rising tomorrow morning  B) a tossed coin landing on heads  C) picking a red marble from a bag of only red marbles  D) a pet dog laying an egg. Answer with the letter."
+      - "What o'clock is it on this clock?"
     verifier:
-      answer_type: mc4
-      checker: mc_choice
-    bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap3n_length_compare
+    label: "Comparing lengths"
+    strand: "Measurement"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "A pencil is 18 cm long. A crayon is 9 cm long. How many centimetres longer is the pencil?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 ---
 
 # NAPLAN practice: Numeracy, Year 3

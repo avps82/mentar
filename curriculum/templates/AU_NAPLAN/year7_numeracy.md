@@ -57,7 +57,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "What is 4/5 + 1/4?"
+      - "What is 1/5 + 3/6?"
     verifier:
       answer_type: fraction
       checker: fraction_equiv
@@ -87,13 +87,13 @@ concepts:
       checker: decimal_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
-  - id: nap7n_percent_change
-    label: "Percentage increase and decrease"
+  - id: nap7n_discount
+    label: "Percentage discounts"
     strand: "Number"
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "A price of $130 increases by 20%. What is the new price?"
+      - "A jacket costs $200. It is on sale for 50% off. How many dollars do you save?"
     verifier:
       answer_type: int
       checker: int_exact
@@ -130,6 +130,18 @@ concepts:
     grounding: {}
     transfer_seeds:
       - "If x + 13 = 27, what is x?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap7n_area_rectangle
+    label: "Area of a rectangle"
+    strand: "Measurement"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "A rectangle is 9 m long and 8 m wide. What is its area in square metres?"
     verifier:
       answer_type: int
       checker: int_exact
@@ -213,7 +225,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "A bag holds 10 marbles and 1 of them are red. What is the probability of picking a red marble? Give a decimal."
+      - "A bag holds 10 marbles and 1 of them is red. What is the probability of picking a red marble? Give a decimal."
     verifier:
       answer_type: decimal
       checker: decimal_exact

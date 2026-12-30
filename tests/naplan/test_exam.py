@@ -14,6 +14,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
+from mentar.engine.naplan_items import STRETCH_NODES
 from mentar.naplan import constants as C
 from mentar.naplan.assembly import NONCALC_NODES, numeracy_skills
 from mentar.naplan.items import ExamItem, score
@@ -350,5 +351,75 @@ def test_the_nudge_only_moves_a_level_a_little():
             assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
 
 
+@pytest.mark.parametrize("year", C.YEARS)
+def test_the_first_set_has_no_stretch_skills_and_the_hard_sets_do(year):
+    for seed in range(15):
+        exam = begun(year, "numeracy", seed)
+        if year >= 7:
+            assert not {d["node"] for d in exam.section["testlets"][0]["items"]} & STRETCH_NODES
+            fill(exam, 1.0)  # the calculator part's first routing counts this part too
+            exam.advance(T0)
+            exam.finish_section(T0)
+            exam.begin_section(T0)
+        assert not {d["node"] for d in exam.section["testlets"][0]["items"]} & STRETCH_NODES
+        fill(exam, 1.0)
+        exam.advance(T0)
+        fill(exam, 1.0)
+        exam.advance(T0)
+        assert [t["code"] for t in exam.section["testlets"]] == ["A", "D", "F"]
+        hard = [d["node"] for d in exam.section["testlets"][2]["items"]]
+        # At least half, or (Year 9, three stretch skills, each asked at most twice) every
+        # stretch skill the year has: more would mean one skill filling the set.
+        own_stretch = sum(n.startswith(f"nap{year}n_") for n in STRETCH_NODES)
+        assert sum(n in STRETCH_NODES for n in hard) >= min(len(hard) // 2, own_stretch), hard
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_no_question_comes_from_a_year_above(year):
+    for seed in range(10):
+        exam = run(_started(year, "numeracy", seed), 1.0)
+        for section in exam.state["sections"]:
+            for testlet in section["testlets"]:
+                for d in testlet["items"]:
+                    if d["node"].startswith("nap"):
+                        assert int(d["node"][3]) <= year, d["node"]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_no_skill_fills_a_set(year):
+    """Year 9's only Number-strand stretch skill was index laws, and a stretch slot looked in
+    its own strand first: index laws took up to 7 of the 16 questions in a hard set."""
+    import random
+
+    from mentar.naplan.assembly import _LEVEL_MIX, numeracy_testlet
+    for code in _LEVEL_MIX:
+        if code == "A0" and year < 7:
+            continue
+        size = C.NONCALC_ITEMS if code == "A0" else C.NUMERACY_ITEMS[year]
+        for seed in range(150):
+            nodes = [i.node for i in numeracy_testlet(year, code, size, random.Random(seed), set(), "x")]
+            assert max(nodes.count(n) for n in nodes) <= 2, (code, seed, sorted(nodes))
+
+
+def test_the_year_2_skills_are_listed_once_under_their_real_strand():
+    from mentar.naplan.assembly import _pool
+    rows = _pool(1)
+    ids = [r[0] for r in rows]
+    assert len(ids) == len(set(ids)), ids
+    gens = [r[3] for r in rows]
+    assert len(gens) == len(set(gens)), "the same generator twice under two names"
+    strand = {r[0]: r[2] for r in rows}
+    assert strand["au2_time_oclock"] == strand["au2_length_compare"] == "Measurement"
+    assert strand["au2_position_words"] == "Space"
+
+
+@pytest.mark.parametrize("year", (7, 9))
+def test_probability_is_in_the_first_set_pool(year):
+    """Probability is 5-10% of the Year 7 and 9 tests (framework Table 11). Year 9's only
+    probability skill (two-stage chance, Year 8 content, at level) was marked stretch."""
+    own = [n for n, _label, strand in numeracy_skills(year) if strand == "Probability"]
+    assert [n for n in own if n not in STRETCH_NODES], own
