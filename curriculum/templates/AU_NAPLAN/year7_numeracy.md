@@ -135,6 +135,18 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
+  - id: nap7n_equations_times
+    label: "Solving equations with multiplication and division"
+    strand: "Algebra"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "If 9 × x = 81, what is x?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
   - id: nap7n_area_rectangle
     label: "Area of a rectangle"
     strand: "Measurement"

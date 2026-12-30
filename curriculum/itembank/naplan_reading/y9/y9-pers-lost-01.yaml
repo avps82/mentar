@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y9-pers-lost-01"
+year: 9
+text_type: persuasive
+title: "In Praise of Getting Lost"
+difficulty: "D"
+word_count: 496
+body: |
+  There is a particular kind of silence that falls inside a car when a navigation app loses its signal. The confident voice that has been issuing instructions for the past hour simply stops, the little arrow on the screen freezes, and the people inside are left to do something that has become surprisingly rare: work out for themselves where they are.
+
+  For many of us, that moment produces something close to panic. I would like to suggest that it should not, and that the habit of handing every journey over to a device, however convenient, is costing us something worth keeping.
+
+  Let me be clear about what I am not arguing. Satellite navigation is a genuinely remarkable technology. It has made unfamiliar cities less intimidating, it has helped emergency services to reach people faster, and it has almost certainly prevented countless arguments between drivers and their passengers. I have no wish to return to the days of unfolding a paper map across a steering wheel.
+
+  But convenience has a way of quietly becoming dependence. When we follow turn-by-turn directions, we tend to attend to the next instruction rather than to the place itself. We arrive, but we often could not explain how. Researchers who study spatial memory, the brain's capacity to build and store a mental map of our surroundings, have suggested that this ability, like many others, may grow stronger with use. If that is so, a lifetime of being told where to turn is unlikely to strengthen it.
+
+  There is also something less measurable at stake. A person who finds their own way through a town comes to know it: the hill that marks the turn-off, the bakery on the corner, the shortcut through the park that no algorithm would suggest. Over time, those small discoveries add up to a kind of private map that no device could draw for you. These are not merely landmarks. They are the beginnings of a relationship with a place, and they are precisely what a screen, by efficiently removing every decision, removes as well.
+
+  Getting lost, in the gentle sense I mean, is not a catastrophe. It is a detour that teaches. The wrong turn that leads to a street you would never have chosen, the conversation with a stranger who points you back in the right direction, the small satisfaction of recognising a corner you passed an hour ago: these experiences are part of what it means to travel rather than simply to be transported.
+
+  So I propose a modest experiment. The next time you are going somewhere familiar, or somewhere new but safe, leave the directions switched off. Study a map before you leave, if you like, and then put it away. Look for landmarks. Ask for help if you need it. You may arrive a little later than the app would have promised. But you will arrive knowing where you are, which is not quite the same thing as knowing where you are going.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the writer, what do we tend to do when we follow turn-by-turn directions?"
+    choices:
+      - "We argue with the other people in the car."
+      - "We look out for landmarks along the way."
+      - "We attend to the next instruction, not the place."
+      - "We study the map very carefully before we set out on the trip."
+    answer: "C"
+    evidence: "we tend to attend to the next instruction rather than to the place itself"
+  - id: "q2"
+    skill: persuasive
+    kind: mc
+    stem: "Why does the writer include the paragraph that begins \"Let me be clear about what I am not arguing\"?"
+    choices:
+      - "to admit that the main argument of the piece is probably mistaken"
+      - "to acknowledge the technology's benefits so the case seems fair"
+      - "to explain to readers how satellite navigation actually works"
+      - "to tell a personal story about once getting lost in a big city"
+    answer: "B"
+    evidence: "Satellite navigation is a genuinely remarkable technology."
+  - id: "q3"
+    skill: persuasive
+    kind: mc
+    stem: "How does the writer use the research on spatial memory?"
+    choices:
+      - "cautiously, as possible support rather than as proof"
+      - "as firm proof that navigation apps damage the brain"
+      - "as evidence that paper maps are more accurate than apps"
+      - "to show that most researchers disagree with the writer"
+    answer: "A"
+    evidence: "If that is so"
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "What is the effect of describing getting lost as \"a detour that teaches\"?"
+    choices:
+      - "It warns readers that getting lost can be risky."
+      - "It suggests that schools should teach map reading."
+      - "It reframes getting lost as useful, not a failure."
+      - "It shows that the writer often gets lost when driving."
+    answer: "C"
+    evidence: "Getting lost, in the gentle sense I mean, is not a catastrophe."
+  - id: "q5"
+    skill: inference
+    kind: mc
+    stem: "What distinction is the writer drawing in the final sentence?"
+    choices:
+      - "between travelling by car and travelling on foot"
+      - "between familiar places and places that are new"
+      - "between arriving on time and arriving a little late"
+      - "between knowing a place and following a route"
+    answer: "D"
+    evidence: "you will arrive knowing where you are"

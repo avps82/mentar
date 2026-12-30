@@ -463,3 +463,17 @@ llamacpp:
 You can skip this for a first run — grounding degrades gracefully (no ZIM file → the tutor
 just doesn't add a source passage). To enable it later, see
 `docs/design/W7_grounding_reader.md` and the `grounding:` block in `config/inference.example.yaml`.
+
+## Read-aloud on Linux
+
+Many Linux browsers list no speech voices (Chrome ignores the system speech service unless it is
+started with a special flag), so read-aloud would be silent. Install `espeak-ng` and Mentar makes
+the audio itself, on your computer:
+
+    sudo pacman -S espeak-ng        # Arch / CachyOS
+    sudo apt-get install espeak-ng  # Debian / Ubuntu
+    sudo dnf install espeak-ng      # Fedora
+
+Restart Mentar afterwards. A browser that has its own voices keeps using them. The voice is
+plain and robotic.
+

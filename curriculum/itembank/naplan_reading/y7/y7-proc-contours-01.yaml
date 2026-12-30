@@ -1,0 +1,90 @@
+schema: naplan-reading/1
+id: "y7-proc-contours-01"
+year: 7
+text_type: procedural
+title: "How to Read Contour Lines"
+difficulty: "A"
+word_count: 360
+body: |
+  A flat map has to show a world that is anything but flat. Bushwalkers, surveyors and orienteers solve this problem with contour lines, which show the shape of the land on paper. Reading them takes a little practice, but once you can do it, a page of wavy lines becomes a landscape of hills and valleys.
+
+  What you need
+
+  A topographic map of an area you know or plan to visit
+  A pencil and a sheet of paper
+  A ruler
+
+  Steps
+
+  1. Find the contour interval. Look in the map's legend, the box that explains its symbols. It will state the contour interval, which is the difference in height between one contour line and the next, for example 10 metres.
+
+  2. Follow a single line. Each contour line joins points that are the same height above sea level. If you walked along one on the ground, you would go neither uphill nor downhill.
+
+  3. Work out the heights. Some lines, usually darker than the others, are labelled with a number. These are called index contours. Count up or down from them, adding or subtracting the interval for each line you cross.
+
+  4. Judge the steepness. Where the lines are crowded close together, the land rises or falls steeply over a short distance. Where they are spread far apart, the slope is gentle.
+
+  5. Spot hills and valleys. A set of closed rings, one inside another, usually marks a hilltop, with the smallest ring at the top. Where the lines form a V or U shape, check the numbers: if the point of the V faces uphill, you are probably looking at a valley or a creek.
+
+  6. Check your reading. Choose two places on the map and use the ruler to draw a straight line between them. Mark the height of each contour line it crosses, then sketch the rise and fall on your paper. The bumpy line you draw is a side view, or profile, of the land.
+
+  Tip: Before setting out on a walk, find the section of your route where the contour lines are closest together. That is where you will need the most time and energy.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Where on a map should you look to find the contour interval?"
+    choices:
+      - "along the index contours"
+      - "in the centre of the closed rings"
+      - "in the map's legend"
+      - "at the point of each V-shaped line"
+    answer: "C"
+    evidence: "Look in the map's legend, the box that explains its symbols."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "On a map with a contour interval of 10 metres, a walker climbs steadily uphill and crosses five contour lines. About how much higher is the walker now?"
+    choices:
+      - "5 metres"
+      - "15 metres"
+      - "50 metres"
+      - "100 metres"
+    answer: "C"
+    evidence: "adding or subtracting the interval for each line you cross"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In step 6, what does the word \"profile\" mean?"
+    choices:
+      - "a side view of the land"
+      - "a list of the map's symbols"
+      - "a short description of a walker"
+      - "a view of the land from above"
+    answer: "A"
+    evidence: "a side view, or profile, of the land"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "Why is \"Check your reading\" placed as the last step?"
+    choices:
+      - "It is the step that most walkers find the easiest."
+      - "It is the step that needs the fewest materials."
+      - "It is less important than the other steps."
+      - "It uses the skills from the earlier steps."
+    answer: "D"
+    evidence: "Mark the height of each contour line it crosses"
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "What is the main purpose of the tip at the end of the text?"
+    choices:
+      - "to explain how contour lines are drawn on maps by surveyors"
+      - "to show how reading contour lines can help plan a walk"
+      - "to warn walkers to stay away from steep places"
+      - "to remind readers to bring a ruler on every walk"
+    answer: "B"
+    evidence: "That is where you will need the most time and energy."

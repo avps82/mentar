@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y9-narr-radio-01"
+year: 9
+text_type: narrative
+title: "Saturday Requests"
+difficulty: "E"
+word_count: 463
+body: |
+  My mother's view is that I need to "get out of my comfort zone", a phrase she uses as if my comfort zone were a slightly embarrassing room in the house that I should tidy up and occasionally leave. Which is how, on a Saturday morning in July, I found myself in a converted shipping container behind the bowling club, being shown how to operate a community radio station by a woman named Dolores who was, by her own cheerful admission, seventy-three.
+
+  "This slider is your microphone," she said, tapping one of a long row of identical sliders. "This one is the music. And this button," she pointed with great seriousness at a red one, "you do not touch. Ever."
+
+  I nodded as though this were all perfectly clear, and filed it under things I would definitely get wrong.
+
+  The program, it turned out, was called Saturday Requests, and it consisted of Dolores reading out song requests from listeners, most of whom she seemed to know personally, and playing them in no discernible order. My job was to find the songs in a filing cabinet full of discs, hand them to her and keep the tea coming. It was, I reflected at around the forty-minute mark, exactly as thrilling as I had predicted.
+
+  Then the phone rang. Dolores was midway through a sentence on air, so she waved at me to answer it. A man's voice, slow and careful, asked whether we might play a song for his wife, Beatriz. It was their fiftieth wedding anniversary, he said, and she was in the kitchen making scones and had no idea he was calling.
+
+  I wrote it down, found the song and slid the note across the desk. Dolores read it, glanced at me, and then did something unexpected: she pushed the microphone towards me.
+
+  "You read it," she whispered. "It's your caller."
+
+  I would like to report that I rose to the occasion. In fact, my voice came out about an octave higher than usual, and I mispronounced Beatriz. But I got through it: fifty years, the kitchen, the scones, a song I had never heard of. Then Dolores slid up the music, and for three minutes and forty seconds, somewhere across town, a woman was listening, possibly with flour on her hands.
+
+  The phone rang again almost immediately. It was the man. She had cried, he said, the good kind, and then laughed and told him he was a silly old thing.
+
+  I went back the next Saturday, and the one after that. I have not yet admitted to my mother that she was right, and I do not intend to; it would only encourage her. But I have learned what every slider does. I still have not touched the red button.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Why did the man telephone the radio station?"
+    choices:
+      - "to complain that a song had been played too often"
+      - "to ask Dolores to read out a recipe for scones"
+      - "to request a song for his wife on their anniversary"
+      - "to offer to help with the program the next Saturday"
+    answer: "C"
+    evidence: "It was their fiftieth wedding anniversary"
+  - id: "q2"
+    skill: language
+    kind: mc
+    stem: "The narrator says the program was \"exactly as thrilling as I had predicted\". The tone of this comment is best described as:"
+    choices:
+      - "dry and ironic."
+      - "angry and bitter."
+      - "anxious and fearful."
+      - "warm and admiring."
+    answer: "A"
+    evidence: "exactly as thrilling as I had predicted"
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "Why did Dolores most likely push the microphone towards the narrator?"
+    choices:
+      - "She had lost her voice after talking all morning."
+      - "She wanted the narrator to share in something that mattered."
+      - "She was too busy finding the song in the filing cabinet."
+      - "She wanted to test whether the narrator could read aloud well."
+    answer: "B"
+    evidence: "It's your caller."
+  - id: "q4"
+    skill: inference
+    kind: mc
+    stem: "What does the final paragraph suggest about the narrator's view of their mother's advice?"
+    choices:
+      - "The narrator still believes the advice was unfair and wrong."
+      - "The narrator has openly thanked their mother for the advice."
+      - "The narrator plans to give up the radio program quite soon."
+      - "The narrator privately accepts it but will not say so aloud."
+    answer: "D"
+    evidence: "I have not yet admitted to my mother that she was right"
+  - id: "q5"
+    skill: vocab
+    kind: mc
+    stem: "Dolores plays the songs \"in no discernible order\". This means that:"
+    choices:
+      - "the songs are played in order from the newest to the oldest."
+      - "the order of the songs is kept a secret."
+      - "the listeners vote on the order of the songs."
+      - "no pattern in the order of the songs can be noticed."
+    answer: "D"
+    evidence: "playing them in no discernible order"

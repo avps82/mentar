@@ -1,0 +1,90 @@
+schema: naplan-reading/1
+id: "y9-narr-closing-01"
+year: 9
+text_type: narrative
+title: "Closing Time"
+difficulty: "D"
+word_count: 513
+body: |
+  The last customers left the Lotus Pond Kitchen at nine-forty, a couple who had eaten there every Friday for longer than Mai had been alive. They hugged her father at the door, and the woman pressed a card into his hands, and for a moment nobody said anything at all.
+
+  Then the door swung shut, the bell above it gave its familiar double chime, and the restaurant was empty.
+
+  Mai began stacking chairs, because that was what she always did at closing time, and because it gave her something to do with her hands. On Monday, the removalists would come. By the end of the month, the Lotus Pond Kitchen would reopen across town in a building three times the size, with a car park, a proper cool room and a kitchen in which her father would no longer have to turn sideways to pass the dishwasher. Everyone said it was wonderful news. Mai had said so herself, more than once, in a voice she hoped sounded convincing.
+
+  She paused at table six, the one by the window, and ran her thumb along the mark in the laminate. She had been seven, perhaps eight, the night she set down a hot teapot too quickly and watched, horrified, as it left a pale crescent behind. She had waited to be scolded. Instead, her father had looked at the mark, then at her, and laughed. "Now this table has a story," he had said. "Every good table needs one."
+
+  There were other stories everywhere, if you knew where to look. The pencil marks on the kitchen doorframe, recording her height and her brother's each New Year. The fish tank in the corner, home to a succession of goldfish, each one named Captain. The stool by the register where she had done a decade of homework, absorbing the smell of ginger and garlic along with her times tables.
+
+  None of these things would fit in a removalist's truck.
+
+  "Leave the chairs, Mai." Her father had come out of the kitchen, wiping his hands on a tea towel. He looked tired in a way she had not noticed before. "The new place will have new chairs."
+
+  "I know," she said. "I just wanted to."
+
+  He followed her gaze to table six and seemed to understand. For a while they stood together without speaking, listening to the hum of the drinks fridge and the occasional hiss of a car passing on the wet road outside.
+
+  Then he went behind the counter, took a screwdriver from the drawer and walked to the kitchen doorway. Carefully, he began to loosen the screws that held the painted strip of wood with its column of pencil marks.
+
+  "Some things," he said, not looking at her, "we take with us."
+
+  Mai watched him work. The new restaurant would be bigger and brighter, and in time, she supposed, it would gather stories of its own. But that was a thought for another night. Tonight she picked up a chair, turned it over and set it gently on table six, the way she always had.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the story, which of these will the new restaurant have?"
+    choices:
+      - "a larger fish tank and a new register"
+      - "a car park and a proper cool room"
+      - "a second dining room for big parties"
+      - "a window table for every customer"
+    answer: "B"
+    evidence: "with a car park, a proper cool room"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does the phrase \"in a voice she hoped sounded convincing\" suggest about Mai?"
+    choices:
+      - "She is worried that customers will not find the new restaurant."
+      - "She has mixed feelings about the move that she keeps to herself."
+      - "She is excited about the move but too shy to say so in public."
+      - "She does not believe that the new building will really be bigger."
+    answer: "B"
+    evidence: "Everyone said it was wonderful news."
+  - id: "q3"
+    skill: structure
+    kind: mc
+    stem: "What is the main effect of the flashback to the night the teapot marked table six?"
+    choices:
+      - "It shows why ordinary objects in the restaurant hold meaning for Mai."
+      - "It explains why her father has decided to move to a bigger, newer restaurant."
+      - "It reveals that Mai was often careless when she was young."
+      - "It suggests that the old furniture had become unsafe to use."
+    answer: "A"
+    evidence: "Now this table has a story"
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer include the father removing the strip of wood from the doorway?"
+    choices:
+      - "to show that the removalists cannot be trusted with fragile items"
+      - "to suggest that he wants to sell the old building's fittings"
+      - "to show that he shares Mai's attachment to the old place"
+      - "to explain how the family keeps track of the children's ages"
+    answer: "C"
+    evidence: "we take with us"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best captures a central idea of the story?"
+    choices:
+      - "A bigger business is what brings a family real happiness."
+      - "Children should help their parents with the family business."
+      - "Old furniture should be kept and repaired rather than replaced with new."
+      - "Moving on can involve choosing which memories to carry with you."
+    answer: "D"
+    evidence: "we take with us"

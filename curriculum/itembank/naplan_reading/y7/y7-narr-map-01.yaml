@@ -1,0 +1,86 @@
+schema: naplan-reading/1
+id: "y7-narr-map-01"
+year: 7
+text_type: narrative
+title: "Show What Matters"
+difficulty: "D"
+word_count: 395
+body: |
+  The assignment had seemed simple enough when Ms Okafor wrote it on the board: Draw a map of the place where you live. Show what matters.
+
+  Ravi had moved to Larkin Street only six weeks earlier, so he did what seemed sensible. He walked to the end of the street and back with a notebook, recording the facts: fourteen houses on the left, eleven on the right, a bus shelter, a pharmacy, and a laundromat whose broken sign read LAUN ROMAT. At home he ruled straight lines, measured the distances in footsteps and labelled every building in neat capitals. The map was accurate. It was also, he had to admit, completely lifeless. It could have been any street in any suburb; nothing on it suggested that anyone actually lived there.
+
+  He was frowning at it on Saturday morning when Mrs Petrakis from number nine leaned over the fence.
+
+  "Homework on a weekend?" she said. "That's dedication."
+
+  He showed her. She studied it for a long moment, then tapped the square labelled 12.
+
+  "You've missed the lemon tree," she said. "Mr Haddad's. He leaves a bucket of lemons by the gate every winter, and anyone can take them. And here," she pointed to the bus shelter, "that's where the Nguyen twins wait every morning, arguing about football. You could set your watch by it."
+
+  Over the next week, Ravi began to notice things he had walked past without seeing. The dog at number four that barked at bicycles but not at people. The chalk hopscotch outside the pharmacy, redrawn after every rain by someone he never caught doing it. The old man at the laundromat who nodded to him each afternoon, as if they had an arrangement.
+
+  On Thursday, he started again. This time the lines were not straight. The lemon tree was larger than the houses on either side of it, and two small figures stood beside the bus shelter, mid-argument. In one corner he added a tiny house with a boy in the window, holding a pencil.
+
+  When Ms Okafor handed the maps back, she had written one sentence on his: You've drawn a neighbourhood, not a street.
+
+  Ravi pinned it above his desk. He realised, with some surprise, that he no longer thought of Larkin Street as the place he had moved to. He thought of it as the place where he lived.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What does Mr Haddad leave by his gate every winter?"
+    choices:
+      - "a box of old books"
+      - "a bucket of lemons"
+      - "a bowl of water for dogs"
+      - "a basket of chalk"
+    answer: "B"
+    evidence: "He leaves a bucket of lemons by the gate every winter"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What does Ravi mean when he admits that his first map was \"completely lifeless\"?"
+    choices:
+      - "It had no colour because he had drawn it in pencil."
+      - "It was too small for Ms Okafor to read it easily."
+      - "It left out several of the houses on each side of Larkin Street."
+      - "It was correct but showed nothing of the street's life."
+    answer: "D"
+    evidence: "The map was accurate."
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "Why did Ravi draw the lemon tree \"larger than the houses on either side of it\" on his second map?"
+    choices:
+      - "He had measured it and found it was very tall."
+      - "He wanted to cover up a mistake on that part of the map."
+      - "He was showing how much it mattered, not its real size."
+      - "Mrs Petrakis had told him to draw it that way."
+    answer: "C"
+    evidence: "Show what matters."
+  - id: "q4"
+    skill: language
+    kind: mc
+    stem: "The old man nodded to Ravi each afternoon \"as if they had an arrangement\". What does this suggest?"
+    choices:
+      - "The old man wanted Ravi to do his washing."
+      - "Ravi and the old man had once argued."
+      - "The old man was warning Ravi to stay away from him."
+      - "Their greeting had become a friendly habit."
+    answer: "D"
+    evidence: "who nodded to him each afternoon"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which idea is most central to the story?"
+    choices:
+      - "A place begins to feel like home as you come to know its people."
+      - "A good map needs to be measured carefully and accurately."
+      - "Moving to a new street is easier when you have a helpful teacher."
+      - "Homework should be done during the week rather than at the weekend."
+    answer: "A"
+    evidence: "He thought of it as the place where he lived."

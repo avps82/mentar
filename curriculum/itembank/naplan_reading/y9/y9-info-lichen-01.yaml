@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y9-info-lichen-01"
+year: 9
+text_type: information
+title: "Lichen: Two Lives in One"
+difficulty: "E"
+word_count: 446
+body: |
+  On a granite boulder in the high country, or on the weathered timber of an old fence post, you may notice crusty patches of grey-green, orange or pale yellow. They are easily mistaken for moss, or for a stain on the stone. They are lichens, and they are among the most remarkable partnerships in nature.
+
+  A lichen is not a single organism but a composite of two or more. The bulk of it is a fungus, which forms the lichen's structure. Living among the fungal threads is a photosynthetic partner, usually a green alga or a cyanobacterium, which, like a plant, uses sunlight to make sugars. The fungus cannot do this; it depends on its partner for food. In return, it provides a sheltered, moist environment and absorbs water and minerals, allowing the partner to survive in places where it could not live alone. Biologists describe such a relationship, in which both organisms benefit, as mutualism.
+
+  The arrangement has proved astonishingly successful. Lichens grow on bare rock in deserts, on the trunks of rainforest trees, on rooftops and on the frozen rocks of Antarctica. Many can survive being dried out almost completely, falling into a dormant state and reviving quickly when rain returns.
+
+  That success comes at a price: most lichens grow extremely slowly. Some crust-forming species spread by only a millimetre or so each year, so a patch the size of a dinner plate may be very old indeed.
+
+  Slow growth does not mean an unimportant role. Because lichens can colonise bare rock where little else can grow, they are often described as pioneer species. Over long periods, acids produced by some lichens help to break down the rock surface, and as lichens die and decay, they add small amounts of organic matter. Together, these processes contribute to the formation of soil, in which mosses and, eventually, larger plants can take hold.
+
+  Lichens are also unusually sensitive to their surroundings. Lacking roots, they take in much of what they need directly from the air and rain, and with it whatever pollutants the air happens to carry. Many species disappear from places where the air is badly polluted. For this reason, scientists sometimes survey the lichens in an area as an inexpensive indicator of air quality: a city park rich in varied lichens is likely to have cleaner air than one where they are scarce.
+
+  None of this is apparent at a glance. A lichen does nothing quickly or dramatically. But the next time you notice an orange smudge on a rock, it is worth remembering that you are looking at two very different forms of life that have, in effect, agreed to share a home.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what does the fungus in a lichen provide for its partner?"
+    choices:
+      - "sugars made from sunlight"
+      - "acids that break down rock"
+      - "shelter, moisture and minerals"
+      - "roots that reach deep into soil"
+    answer: "C"
+    evidence: "it provides a sheltered, moist environment and absorbs water and minerals"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "A crust-forming lichen on a boulder has spread to the size of a dinner plate. What can reasonably be concluded?"
+    choices:
+      - "It probably began to grow there many years ago."
+      - "The air around the boulder must be badly polluted."
+      - "It must have grown during one unusually wet season."
+      - "The boulder was most likely moved there by people."
+    answer: "A"
+    evidence: "a patch the size of a dinner plate may be very old indeed"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the second paragraph, the word \"composite\" most nearly means:"
+    choices:
+      - "something made up of separate parts."
+      - "something that has been dried out completely."
+      - "something that grows very slowly."
+      - "something that lives on bare rock."
+    answer: "A"
+    evidence: "not a single organism but a composite of two or more"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "Which statement best expresses the main idea of the text?"
+    choices:
+      - "Lichens are a kind of moss that grows on rocks, trees and rooftops in many places."
+      - "Lichens are partnerships whose way of living makes them hardy, slow and useful."
+      - "Scientists study lichens mainly to find out which cities have the cleanest air."
+      - "Fungi are unable to make their own food, so they depend on plants to survive."
+    answer: "B"
+    evidence: "they are among the most remarkable partnerships in nature"
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer mention a city park in the sixth paragraph?"
+    choices:
+      - "to suggest that lichens grow best in cities"
+      - "to warn readers not to touch lichens in parks"
+      - "to argue that cities should plant more lichens"
+      - "to show how lichens can indicate air quality"
+    answer: "D"
+    evidence: "an inexpensive indicator of air quality"

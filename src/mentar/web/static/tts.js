@@ -12,7 +12,12 @@
  * would be lost on every swap regardless of what it held.
  */
 (function () {
-  if (!("speechSynthesis" in window)) {
+  // Mentar can speak for a browser with no voice (web/speech.py), when the page says so.
+  var serverSpeech = !!(document.querySelector && document.querySelector('meta[name="mentar-speech"]'));
+  var synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  var audio = null; // the server-made reading that is playing, if any
+
+  if (!synth && !serverSpeech) {
     document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll(".tts-btn").forEach(function (b) { b.style.display = "none"; });
     });
@@ -26,7 +31,7 @@
   // missed the saved voice (fell back to default) even though the choice
   // was correctly saved on the Settings page -- the click handler's own
   // getVoices() lookup just ran before the browser had loaded anything.
-  window.speechSynthesis.getVoices();
+  if (synth) synth.getVoices();
 
   var STATE_IDLE = "idle";
   var STATE_SPEAKING = "speaking";
@@ -112,6 +117,25 @@
       .trim();
   }
 
+  function useServer() {
+    return serverSpeech && (!synth || synth.getVoices().length === 0);
+  }
+
+  function playFromServer(text, btn) {
+    var mine = new Audio();
+    audio = mine;
+    fetch("/speak", {method: "POST", body: new URLSearchParams({text: text})})
+      .then(function (r) { return r.ok ? r.blob() : Promise.reject(new Error("no audio")); })
+      .then(function (blob) {
+        if (audio !== mine) return; // another button was pressed meanwhile
+        mine.src = URL.createObjectURL(blob);
+        mine.onended = reset;
+        mine.onerror = reset;
+        return mine.play();
+      })
+      .catch(function () { if (audio === mine) reset(); });
+  }
+
   function cancelCurrent() {
     // Detach the old utterance's handlers BEFORE cancel(): its onend fires
     // asynchronously and would otherwise reset()/repaint AFTER a new utterance
@@ -120,7 +144,8 @@
       activeUtterance.onend = null;
       activeUtterance.onerror = null;
     }
-    window.speechSynthesis.cancel();
+    if (audio) { audio.onended = null; audio.onerror = null; audio.pause(); audio = null; }
+    if (synth) synth.cancel();
   }
 
   // A new question swapped in (htmx replaced #turn-area, including the
@@ -190,17 +215,25 @@
       var text = forSpeech(parts.join(". "));
       if (!text) return;
 
+      if (useServer()) {
+        activeBtn = btn;
+        state = STATE_SPEAKING;
+        paint(btn);
+        playFromServer(text, btn);
+        return;
+      }
+
       var utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 0.9; // slightly slower for a child listener
       var storedVoiceURI = null;
       try { storedVoiceURI = localStorage.getItem("mentar-tts-voice"); } catch (e) { /* storage unavailable */ }
       if (storedVoiceURI) {
-        var match = window.speechSynthesis.getVoices().find(function (v) { return v.voiceURI === storedVoiceURI; });
+        var match = synth.getVoices().find(function (v) { return v.voiceURI === storedVoiceURI; });
         if (match) { utterance.voice = match; utterance.lang = match.lang; }
       }
       utterance.onend = reset;
       utterance.onerror = reset;
-      window.speechSynthesis.speak(utterance);
+      synth.speak(utterance);
       activeUtterance = utterance;
       activeBtn = btn;
       state = STATE_SPEAKING;
@@ -209,11 +242,11 @@
       // Known ceiling: speechSynthesis.pause() is unreliable on some mobile
       // browsers (may behave as a full stop rather than a true pause) --
       // acceptable for the desktop/tablet pilot; no workaround attempted.
-      window.speechSynthesis.pause();
+      if (audio) audio.pause(); else synth.pause();
       state = STATE_PAUSED;
       paint(btn);
     } else if (state === STATE_PAUSED) {
-      window.speechSynthesis.resume();
+      if (audio) audio.play(); else synth.resume();
       state = STATE_SPEAKING;
       paint(btn);
     }

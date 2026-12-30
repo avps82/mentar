@@ -34,6 +34,8 @@ def _time(s: str) -> datetime:
 def _section_kinds(domain: str, year: int) -> list[str]:
     if domain == "numeracy" and year >= 7:
         return ["noncalc", "calc"]
+    if domain == "conventions":
+        return ["spelling", "grammar"]
     return [domain]
 
 
@@ -89,7 +91,7 @@ class ExamSession:
         number = st["section"] * C.STAGES + st["stage"]
         rng = random.Random(f"{st['seed']}:{number}")
         seen = set(st["seen"])
-        items = build_testlet(self.section["kind"], st["year"], code, rng, seen, f"q{number}")
+        items = build_testlet(self.section["kind"], st["year"], code, rng, seen, f"q{number}", stage=st["stage"])
         st["seen"] = sorted(seen)
         self.section["testlets"].append(
             {"code": code, "items": [i.to_dict() for i in items], "routed_fraction": None})
@@ -102,7 +104,10 @@ class ExamSession:
         self._need("section_intro")
         self.state["stage"] = 1
         self._add_testlet("A0" if self.section["kind"] == "noncalc" else "A")
-        self.section["deadline"] = _iso(now + timedelta(minutes=self.section["minutes"]))
+        if self.section["kind"] == "grammar":  # conventions has one clock for both parts
+            self.section["deadline"] = self.state["sections"][0]["deadline"]
+        else:
+            self.section["deadline"] = _iso(now + timedelta(minutes=self.section["minutes"]))
         self.state["screen"] = "testlet"
         # No clock ran on the intro screen: silence before this is not a closed window.
         self.state["heartbeat"] = None
@@ -146,6 +151,8 @@ class ExamSession:
             self.state["stage"] = 0
             self.state["screen"] = "section_intro"
             self.state["checking"] = False
+            if self.section["kind"] == "grammar":  # the clock is already running: no start page
+                self.begin_section(now)
         else:
             self._end("completed", now)
 
@@ -197,7 +204,11 @@ class ExamSession:
 
     def _extend(self, seconds: float) -> None:
         if self.screen in ("testlet", "section_end") and self.section["deadline"]:
-            self.section["deadline"] = _iso(_time(self.section["deadline"]) + timedelta(seconds=seconds))
+            # sections sharing one clock (conventions) move together
+            shared = self.section["deadline"]
+            for section in self.state["sections"]:
+                if section["deadline"] == shared:
+                    section["deadline"] = _iso(_time(shared) + timedelta(seconds=seconds))
 
     def heartbeat(self, now: datetime) -> None:
         """The page says it is still open. A long silence before this means the window was

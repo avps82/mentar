@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y5-narr-deepend-01"
+year: 5
+text_type: narrative
+title: "The Deep End"
+difficulty: "B"
+word_count: 212
+body: |
+  Zainab had been swimming in the shallow end of the Riverside pool all summer. The deep end, with its dark blue lines on the bottom, was a different country.
+
+  "Today's the day," said her cousin Amira, who was a year older and already swam laps with the squad. "Just one width. I'll swim right next to you."
+
+  Zainab stood at the edge with her toes curled over the tiles. The water looked much deeper than it had any right to be. A lifeguard in a yellow shirt sat in the high chair, twirling her whistle.
+
+  "What if I get tired halfway?" Zainab asked.
+
+  "Then you float on your back, like we practised," said Amira. "The water holds you up if you let it."
+
+  Zainab took a breath and pushed off. For the first few strokes she was fine. Then she looked down and saw the bottom far below, wobbly and blue, and her arms went stiff. She rolled onto her back, spread her arms wide and stared up at the sky. Amira floated beside her, humming.
+
+  After a moment, Zainab's breathing slowed down. She rolled over again and kicked the rest of the way to the far wall. When her fingers touched the tiles, she turned around and grinned.
+
+  "Again," she said.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What did Amira tell Zainab to do if she got tired?"
+    choices:
+      - "swim straight back to the shallow end"
+      - "wave to the lifeguard in the high chair"
+      - "float on her back as they had practised"
+      - "hold on to the lane rope and rest"
+    answer: "C"
+    evidence: "Then you float on your back, like we practised"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Zainab's arms go stiff halfway across?"
+    choices:
+      - "She had swum too fast and her arms were tired."
+      - "Seeing how deep the water was frightened her."
+      - "The water in the deep end was much colder."
+      - "Amira had swum away and left her behind."
+    answer: "B"
+    evidence: "saw the bottom far below, wobbly and blue, and her arms went stiff"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The writer says that the deep end \"was a different country\". What does this suggest?"
+    choices:
+      - "The deep end was a long way from Zainab's home."
+      - "People in the deep end spoke another language."
+      - "The deep end was closed to young swimmers."
+      - "The deep end felt strange and unknown."
+    answer: "D"
+    evidence: "was a different country"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is the story mainly about?"
+    choices:
+      - "a girl who faces her fear of deep water"
+      - "a lifeguard who teaches children to float"
+      - "two cousins who race each other in a pool"
+      - "a girl who joins her cousin's swimming squad"
+    answer: "A"
+    evidence: "When her fingers touched the tiles, she turned around and grinned."
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer end the story with Zainab saying \"Again\"?"
+    choices:
+      - "to show that Zainab did not reach the far wall"
+      - "to show that Zainab now feels confident"
+      - "to show that Amira wants another race"
+      - "to show that the lifeguard is calling them"
+    answer: "B"
+    evidence: "she turned around and grinned"

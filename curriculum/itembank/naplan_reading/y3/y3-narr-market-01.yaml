@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y3-narr-market-01"
+year: 3
+text_type: narrative
+title: "Saturday at the Market"
+difficulty: "A"
+word_count: 160
+body: |
+  Every Saturday, Nonna Rosa sells tomatoes, beans and fat purple eggplants at the farmers' market. This Saturday, Luca was allowed to help for the very first time.
+
+  "Your job is the money tin," Nonna told him. "Count carefully, and smile."
+
+  At first, Luca was too shy to look at the customers. He stared at the coins in his hand and mumbled, "Thank you." Then a man in a green raincoat bought two bags of beans. He handed Luca a ten-dollar note.
+
+  "That's six dollars," said Luca slowly. He counted four gold coins into the man's hand.
+
+  "Well done," said the man. "Not many helpers your age can do that so fast."
+
+  Luca felt his cheeks go warm. When the next customer came, he looked up and smiled before he even started counting.
+
+  By lunchtime, the tables were almost empty. Nonna gave Luca the last eggplant to take home. "For the best helper at the market," she said with a wink.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What was Luca's job at the market?"
+    choices:
+      - "selling the purple eggplants"
+      - "carrying the bags of beans"
+      - "setting up the market tables"
+      - "looking after the money tin"
+    answer: "D"
+    evidence: "Your job is the money tin"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why did Luca's cheeks go warm?"
+    choices:
+      - "He was pleased that the man praised him."
+      - "He had been standing out in the hot sun."
+      - "He had given the man the wrong change."
+      - "He had been running between the tables."
+    answer: "A"
+    evidence: "Luca felt his cheeks go warm."
+  - id: "q3"
+    skill: inference
+    kind: mc
+    stem: "What does the end of the story show about Nonna?"
+    choices:
+      - "She was tired after a long morning."
+      - "She was cross that Luca ate an eggplant."
+      - "She was proud of how Luca had helped."
+      - "She wanted to sell the last eggplant."
+    answer: "C"
+    evidence: "For the best helper at the market"
+  - id: "q4"
+    skill: vocab
+    kind: mc
+    stem: "Luca \"mumbled\" when he said \"Thank you\". This means he said it:"
+    choices:
+      - "loudly and happily."
+      - "quietly and not clearly."
+      - "in a singing voice."
+      - "again and again, very fast."
+    answer: "B"
+    evidence: "stared at the coins in his hand and mumbled"
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "How did Luca change from the start of the story to the end?"
+    choices:
+      - "He went from shy to more confident."
+      - "He went from happy to bored."
+      - "He went from hungry to full."
+      - "He went from careful to very careless."
+    answer: "A"
+    evidence: "he looked up and smiled before he even started counting"

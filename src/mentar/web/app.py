@@ -33,10 +33,21 @@ import socket
 import threading
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from markupsafe import escape
 
 from mentar.db.adapter import _DbStoreAdapter
@@ -73,6 +84,7 @@ from mentar.naplan.constants import DOMAINS as EXAM_DOMAINS
 from mentar.naplan.constants import YEARS as EXAM_YEARS
 from mentar.paths import bundle_root, config_path, data_dir, db_path, session_key_path
 from mentar.tools.validate_template import validate_or_raise
+from mentar.web import speech
 from mentar.web.answer_modes import mode_for
 from mentar.web.naplan_routes import Hooks as NaplanHooks
 from mentar.web.naplan_routes import create_blueprint as create_naplan_blueprint
@@ -420,6 +432,19 @@ def country_name(code: str | None) -> str:
 # optionally — spelled out "Australia" from this same map. The maintainer had
 # already reported exactly that wording on the Settings page in August).
 app.jinja_env.globals["country_name"] = country_name
+
+
+def _localtime(stamp) -> str:
+    """The database stores UTC; a parent reads the clock on their own wall."""
+    try:
+        return datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        return str(stamp or "")
+
+
+app.jinja_env.filters["localtime"] = _localtime
+# Whether this computer can speak for a browser that has no voice (web/speech.py).
+app.jinja_env.globals["server_speech"] = lambda: speech.engine() is not None
 
 
 # Optional template `section:` values -> the group name shown in the child picker.
@@ -1125,7 +1150,7 @@ def _reject_cross_origin_mutation():
 def _stop_frozen_learners():
     """Every child page, checked first. /frozen is where they are sent; /answer
     does its own check so the child's words are kept."""
-    if request.endpoint in ("static", "frozen", "answer"):
+    if request.endpoint in ("static", "frozen", "answer", "speak"):
         return None
     if request.path.startswith(_GROWN_UP_PREFIXES):
         return None
@@ -1155,7 +1180,7 @@ def _require_setup():
                             "setup_curriculum", "static",
                             # The handoff screen is fixed text: it must show
                             # whether or not a model is reachable.
-                            "frozen",
+                            "frozen", "speak",
                             # A parent must be able to see and lift a freeze
                             # while the model is down.
                             "parent", "parent_ack", "parent_alert_seen",
@@ -1816,6 +1841,14 @@ app.register_blueprint(create_naplan_blueprint(NaplanHooks(
     screen=_exam_screen,
     available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS if f"au_naplan_year{y}_{d}" in SUBJECTS],
 )))
+
+@app.route("/speak", methods=["POST"])
+def speak():
+    """Read-aloud for browsers with no voice of their own (web/speech.py)."""
+    audio = speech.synthesize(request.form.get("text", ""))
+    if audio is None:
+        return "", 404
+    return Response(audio, mimetype="audio/wav", headers={"Cache-Control": "no-store"})
 
 @app.route("/done")
 def done():

@@ -1,0 +1,82 @@
+schema: naplan-reading/1
+id: "y5-info-moon-01"
+year: 5
+text_type: information
+title: "Our Neighbour, the Moon"
+difficulty: "D"
+word_count: 280
+body: |
+  The Moon is Earth's closest neighbour in space, about 384 000 kilometres away. That sounds like a long way, but it is close enough that astronauts have travelled there and back.
+
+  Borrowed light
+
+  The Moon does not make its own light. What we see is sunlight bouncing off its grey, dusty surface. Half of the Moon is always lit by the Sun, but as the Moon travels around Earth, we see different amounts of that lit half. These changing shapes are called phases. When we cannot see the lit half at all, it is a new moon. When the whole lit half faces us, it is a full moon. It takes about a month for the Moon to go through all of its phases.
+
+  The face we always see
+
+  The Moon spins as it travels around Earth, but it spins at just the right speed to keep the same side facing us. That is why the light and dark patches on the Moon always look the same from Earth.
+
+  A world without weather
+
+  The Moon has almost no air. Without air there is no wind or rain, and nothing to carry sound. With no air to act like a blanket, the surface becomes extremely hot in sunlight and extremely cold in shadow.
+
+  The Moon is covered in round hollows called craters. Most were made long ago, when rocks from space crashed into its surface. On Earth, wind and rain slowly wear such marks away. On the Moon, with no weather to wear them down, craters can last for billions of years. For the same reason, the footprints that astronauts left in the dust may last for a very long time.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what is a new moon?"
+    choices:
+      - "the time when the whole of the lit half faces Earth"
+      - "the time when the Moon spins the other way"
+      - "the time when the Moon is closest to Earth"
+      - "the time when we cannot see the lit half at all"
+    answer: "D"
+    evidence: "When we cannot see the lit half at all, it is a new moon."
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Two astronauts are standing side by side on the Moon. Why would they need radios to talk to each other?"
+    choices:
+      - "The Moon is too far from Earth for voices to reach."
+      - "There is no air to carry the sound of their voices."
+      - "The craters would make their voices echo too much."
+      - "The surface is too cold for them to open their mouths."
+    answer: "B"
+    evidence: "nothing to carry sound"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the text, the word \"phases\" means:"
+    choices:
+      - "the changing shapes of the Moon."
+      - "the round hollows on the Moon's surface."
+      - "the dark patches on the Moon's face."
+      - "the rocks from space that hit the Moon."
+    answer: "A"
+    evidence: "These changing shapes are called phases."
+  - id: "q4"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer compare the Moon with Earth in the last paragraph?"
+    choices:
+      - "to show that Earth has more craters than the Moon"
+      - "to explain why astronauts went to the Moon"
+      - "to explain why craters last so long on the Moon"
+      - "to show that Earth's weather is getting worse"
+    answer: "C"
+    evidence: "with no weather to wear them down, craters can last for billions of years"
+  - id: "q5"
+    skill: main_idea
+    kind: mc
+    stem: "Which of these would be the best other title for the text?"
+    choices:
+      - "How to Become an Astronaut"
+      - "What the Moon Is Like"
+      - "Why the Sun Shines So Brightly"
+      - "Rocks That Fall From Space"
+    answer: "B"
+    evidence: "The Moon is Earth's closest neighbour in space"

@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y9-info-tides-01"
+year: 9
+text_type: information
+title: "The Pull of Two Bodies: Why the Tides Turn"
+difficulty: "D"
+word_count: 496
+body: |
+  Twice a day, along much of Australia's coastline, the sea creeps up the beach and then, just as patiently, withdraws. To anyone who has watched a rock platform vanish beneath the incoming water, the rhythm can seem as dependable as sunrise, and in a sense it is. Yet the explanation for it is less obvious than the event itself, and for centuries it puzzled even careful observers.
+
+  The principal cause is the Moon. Every object with mass exerts a gravitational pull on every other, and although the Moon is far smaller than Earth, it is close enough for its pull to be felt across our planet. Crucially, that pull is not equal everywhere. The ocean on the side of Earth facing the Moon is pulled slightly more strongly than Earth's centre, so it bulges towards the Moon. On the far side, the ocean is pulled slightly less strongly than the centre and forms a second bulge, as though it were being left behind.
+
+  As Earth rotates, a given stretch of coast passes through both bulges, experiencing two high tides separated by two low tides. Because the Moon is itself moving along its orbit, Earth must turn a little further each day to catch up with it. This is why high tide arrives roughly fifty minutes later each day, and why a tide chart for next week cannot simply repeat today's.
+
+  The Sun complicates the picture. Despite being vastly larger than the Moon, it is so much more distant that its effect on the tides is a little under half as strong. When the Sun, Earth and Moon fall roughly into a line, as they do at new moon and full moon, the two influences combine to produce spring tides, with unusually high highs and unusually low lows. The name has nothing to do with the season; it comes from an old sense of "spring" meaning to leap or rise. When the Sun and Moon pull at right angles to each other, near the Moon's first and last quarters, their effects partly cancel, producing the more modest range of neap tides.
+
+  Theory, however, only goes so far. Real coastlines are not smooth spheres of water, and the shape of the sea floor, the width of a bay or the narrowness of a channel can amplify, delay or dampen the tide. In some places the difference between high and low water is barely noticeable; in parts of north-western Australia, it can exceed ten metres. Some coastlines even experience a single high tide each day. For this reason, tide tables are not calculated from astronomy alone but are refined using years of local measurements.
+
+  For the fisher deciding when to launch a boat, or the family planning a walk across a sandbar, none of this theory is strictly necessary. A tide table will do. But knowing why the water moves as it does turns a column of numbers into something closer to a conversation between three bodies in space.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, when do spring tides occur?"
+    choices:
+      - "during the spring months of each year"
+      - "near the Moon's first and last quarters"
+      - "at new moon and full moon"
+      - "when the Sun is closest to Earth"
+    answer: "C"
+    evidence: "as they do at new moon and full moon"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "On a beach with two high tides a day, the morning high tide on Monday is at 9.00 am. At about what time would you expect the morning high tide on Tuesday?"
+    choices:
+      - "about 8.10 am"
+      - "about 9.00 am"
+      - "about 9.00 pm"
+      - "about 9.50 am"
+    answer: "D"
+    evidence: "high tide arrives roughly fifty minutes later each day"
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the fifth paragraph, the word \"amplify\" is closest in meaning to:"
+    choices:
+      - "increase."
+      - "measure."
+      - "calculate."
+      - "predict."
+    answer: "A"
+    evidence: "can amplify, delay or dampen the tide"
+  - id: "q4"
+    skill: structure
+    kind: mc
+    stem: "Which best describes how the writer organises the explanation?"
+    choices:
+      - "a list of tide times, followed by advice for fishers and families"
+      - "the main cause, then a complicating factor, then local effects"
+      - "a history of tide science, told in the order of discovery"
+      - "two opposing theories, followed by the writer's own judgement"
+    answer: "B"
+    evidence: "The principal cause is the Moon."
+  - id: "q5"
+    skill: language
+    kind: mc
+    stem: "What is the effect of describing the tides, in the final sentence, as \"a conversation between three bodies in space\"?"
+    choices:
+      - "It suggests that scientists still disagree about what causes the tides."
+      - "It hints that the tides make a sound that can be heard from space."
+      - "It presents the tides as an interplay of forces, not dry data."
+      - "It implies that the Sun has a stronger effect on the tides than the Moon."
+    answer: "C"
+    evidence: "turns a column of numbers into something closer to a conversation"

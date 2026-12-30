@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests" / "web"))
 from test_curriculum_toggle import _client, _skip_if_no_flask  # noqa: E402
 
 NUM5, NUM7, READ3 = "au_naplan_year5_numeracy", "au_naplan_year7_numeracy", "au_naplan_year3_reading"
+CONV3 = "au_naplan_year3_conventions"
 C_YEARS = (3, 5, 7, 9)
 
 
@@ -409,6 +410,110 @@ def test_results_are_a_grown_up_page_like_the_parent_view():
         assert c.get("/parent/naplan").status_code == 200
     finally:
         app_mod.set_lan_mode(False)
+
+def test_dictation_speaks_the_word_without_putting_it_in_the_page(monkeypatch):
+    _skip_if_no_flask()
+    from mentar.web import speech
+    heard = []
+    monkeypatch.setattr(speech, "engine", lambda: "/usr/bin/espeak-ng")
+    monkeypatch.setattr(speech, "synthesize", lambda text: heard.append(text) or b"RIFFfake")
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    items = _items(app_mod, exam)
+    html = _page(c, exam, 0)
+    item = items[0]
+    assert f'src="/naplan/{exam}/say/{item["uid"]}"' in html
+    assert not re.search(rf"\b{item['answer']}\b", html.split("<form")[1], re.I)
+    assert 'spellcheck="false"' in html and 'autocorrect="off"' in html
+    r = c.get(f"/naplan/{exam}/say/{item['uid']}")
+    assert r.status_code == 200 and r.mimetype == "audio/wav" and heard == [item["say"]]
+    assert c.post(f"/naplan/{exam}/words/{item['uid']}").status_code == 404, "never sent as text"
+    assert c.get(f"/naplan/{exam}/say/q999-1").status_code == 404
+    from test_client_helper import make_test_client
+    assert make_test_client(app_mod).get(f"/naplan/{exam}/say/{item['uid']}").status_code == 404
+
+
+def test_without_a_speech_engine_the_browser_fetches_words_on_request(monkeypatch):
+    _skip_if_no_flask()
+    from mentar.web import speech
+    monkeypatch.setattr(speech, "engine", lambda: None)
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+    html = _page(c, exam, 0)
+    assert "data-words=" in html and item["say"] not in html
+    assert c.post(f"/naplan/{exam}/words/{item['uid']}").get_json() == {"say": item["say"]}
+
+
+def test_a_whole_conventions_test_through_the_pages():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "conventions")
+    _begin(c, exam)
+    _answer_all(app_mod, c, exam, True)
+    assert "Before grammar and punctuation" in _page(c, exam)
+    _act(c, exam, go="finish_section")
+    _answer_all(app_mod, c, exam, True)
+    _act(c, exam, go="finish_section")
+    state, row = _state(app_mod, exam)
+    assert row["status"] == "completed" and json.loads(row["result_json"])["band"] == "Exceeding"
+    assert "Conventions of language" in c.get("/parent/naplan").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("year", C_YEARS)
+def test_no_spelling_page_shows_a_word_the_child_can_still_change(year):
+    """Every page of the spelling part, every set, the check screen too: none may print a
+    word of the part (the label "Your answer" once gave "answer" away in Year 5)."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[f"au_naplan_year{year}_conventions"])
+    for _ in range(3):
+        exam = _start(c, year, "conventions")
+        _begin(c, exam)
+        for _stage in range(3):
+            items = _items(app_mod, exam)
+            # a proofreading question's own misspelling may hold its word ("beautifull")
+            pages = [(_page(c, exam, q), i["answer"].casefold()) for q, i in enumerate(items)]
+            _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+        pages.append((_page(c, exam), None))  # "Finish your test?"
+        words = {i["answer"].casefold() for i in items}
+        for html, own in pages:
+            html = re.sub(r"<script.*?</script>", "", html, flags=re.S).casefold()
+            assert not [w for w in words - {own} if re.search(rf"\b{re.escape(w)}", html)]
+        _act(c, exam, go="finish_section")
+        for _stage in range(3):
+            items = _items(app_mod, exam)
+            _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+        _act(c, exam, go="finish_section")
+        assert _state(app_mod, exam)[1]["status"] == "completed"
+
+
+@pytest.mark.parametrize("year", C_YEARS)
+def test_words_the_test_pages_print_are_never_asked(year):
+    """The title says "Year 3", the start page "45 minutes", the box "Your answer": a word
+    any page of the test prints is one the child can copy, so it is never a spelling word."""
+    _skip_if_no_flask()
+    from mentar.engine.naplan_items import spelling_words
+    from mentar.naplan.assembly import _ON_THE_PAGE
+    app_mod, c, _s = _client(enabled=[f"au_naplan_year{year}_conventions"])
+    exam = _start(c, year, "conventions")
+    pages = [_page(c, exam)]
+    _act(c, exam, go="start")
+    pages.append(_page(c, exam))
+    _act(c, exam, go="begin")
+    for _stage in range(3):
+        items = _items(app_mod, exam)
+        html = _page(c, exam, len(items) - 1)
+        from markupsafe import escape
+        pages.append(html.replace(str(escape(items[-1]["stem"])), ""))  # the question: checked elsewhere
+        _act(c, exam, uid=items[-1]["uid"], q=str(len(items) - 1), go="advance")
+    pages.append(_page(c, exam))
+    chrome = re.sub(r"<script.*?</script>", "", " ".join(pages), flags=re.S).casefold()
+    easy, hard = spelling_words(year)
+    printed = {w for w in easy + hard if re.search(rf"\b{re.escape(w)}", chrome)}
+    assert printed <= _ON_THE_PAGE, printed - _ON_THE_PAGE
+
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

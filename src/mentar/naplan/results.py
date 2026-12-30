@@ -29,16 +29,17 @@ def _expected_questions(state: dict) -> int:
         for stage in range(C.STAGES):
             if stage < len(taken):
                 total += len(taken[stage]["items"])
-            elif section["kind"] == "reading":  # length varies with the passages
-                total += len(taken[-1]["items"]) if taken else 10
             else:
-                total += C.NUMERACY_ITEMS[state["year"]]
+                sizes = {"reading": C.READING_ITEMS, "spelling": C.SPELLING_ITEMS,
+                         "grammar": C.GRAMMAR_ITEMS}.get(section["kind"], C.NUMERACY_ITEMS)
+                total += sizes[state["year"]]
     return total
 
 
 def _nudge(state: dict) -> float:
-    codes = [t["code"] for s in state["sections"] if s["kind"] != "noncalc" for t in s["testlets"][1:]]
-    return sum(C.PATH_NUDGE[c] for c in codes) / (C.STAGES - 1) if codes else 0.0
+    staged = [s for s in state["sections"] if s["kind"] != "noncalc"]
+    codes = [t["code"] for s in staged for t in s["testlets"][1:]]
+    return sum(C.PATH_NUDGE[c] for c in codes) / ((C.STAGES - 1) * len(staged)) if codes else 0.0
 
 
 def compute_result(state: dict) -> dict:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 
@@ -233,7 +234,11 @@ def test_no_question_is_asked_twice_in_one_test(year, domain):
     for seed in range(10):
         exam = run(_started(year, domain, seed), 1.0)
         items = [d for s in exam.state["sections"] for t in s["testlets"] for d in t["items"]]
-        keys = [(d["passage_title"], d["stem"], str(d["visual"])) for d in items]
+        # the right answer is part of what was asked ("Which is a pronoun?" with new words)
+        def right(d):
+            return d["choices"]["ABCD".index(d["answer"])] if d["choices"] else (
+                d["answer"] if d["kind"] in ("dictation", "proofread") else "")
+        keys = [(d["passage_title"], d["stem"], str(d["visual"]), right(d)) for d in items]
         assert len(set(keys)) == len(keys), [k for k in keys if keys.count(k) > 1][:2]
         assert len({d["uid"] for d in items}) == len(items)
 
@@ -348,7 +353,7 @@ def test_the_nudge_only_moves_a_level_a_little():
     for path in ("ABC", "ABE", "ACC", "ACB", "ADE", "ADF"):
         for share in (0.0, 0.3, 0.5, 0.75, 1.0):
             result = _finished(5, "reading", path, share)
-            assert abs(result["weighted"] - result["percent"] / 100) <= 0.1 + 1e-9, (path, share)
+            assert abs(result["weighted"] - result["raw_correct"] / result["expected"]) <= 0.1 + 1e-4, (path, share)
 
 
 @pytest.mark.parametrize("year", C.YEARS)
@@ -383,6 +388,99 @@ def test_no_question_comes_from_a_year_above(year):
                 for d in testlet["items"]:
                     if d["node"].startswith("nap"):
                         assert int(d["node"][3]) <= year, d["node"]
+
+
+def test_year_3_tests_have_no_probability_and_scatterplots_only_in_the_hardest_set():
+    for seed in range(25):
+        for year, fraction in ((3, 1.0), (3, 0.0), (9, 1.0), (9, 0.6), (9, 0.0)):
+            exam = run(_started(year, "numeracy", seed), fraction)
+            for testlet in exam.state["sections"][-1]["testlets"]:
+                nodes = {d["node"] for d in testlet["items"]}
+                assert "nap3n_chance" not in nodes
+                if testlet["code"] != "F":
+                    assert "nap9n_scatter" not in nodes, (testlet["code"], seed)
+
+
+# ── conventions of language ──────────────────────────────────────────────────
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_spelling_is_heard_then_proofread_and_never_shows_the_word(year):
+    exam = begun(year, "conventions")
+    for stage in (1, 2, 3):
+        items = [ExamItem.from_dict(d) for d in exam.section["testlets"][-1]["items"]]
+        assert len(items) == C.SPELLING_ITEMS[year]
+        for item in items:
+            assert item.kind == ("dictation" if stage < 3 else "proofread")
+            shown = item.stem.lower().replace("\n", " ")
+            assert item.answer.lower() not in re.findall(r"[a-z]+", shown), shown
+            if item.kind == "dictation":
+                assert item.say.startswith(item.answer + ". ") and item.say.endswith(f" {item.answer}.")
+        exam.advance(T0)
+    assert exam.screen == "section_end"
+
+
+def test_spelling_locks_and_grammar_shares_the_one_clock():
+    exam = begun(5, "conventions")
+    first = exam.section["testlets"][0]["items"][0]["uid"]
+    for _ in range(3):
+        exam.advance(at(10))
+    exam.finish_section(at(20))
+    assert exam.screen == "testlet" and exam.section["kind"] == "grammar", "no second start page"
+    assert exam.seconds_left(at(20)) == 30 * 60
+    with pytest.raises(ExamError):
+        exam.answer(first, "x", False, at(20))
+    assert exam.tick(at(51)) and exam.state["status"] == "timed_out"
+
+
+def test_crash_credit_moves_the_shared_clock_once():
+    exam = begun(5, "conventions")
+    exam.heartbeat(T0)
+    exam.heartbeat(at(5, 20))
+    assert exam.seconds_left(T0) == 3000 + 300
+    assert len({s["deadline"] for s in exam.state["sections"] if s["deadline"]}) == 1
+
+
+def test_spelling_is_marked_exactly():
+    item = _item(kind="dictation", answer="because", answer_type="word", checker="word")
+    assert score(item, " Because ") and not score(item, "becuase") and not score(item, "because of")
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_a_full_conventions_test_and_its_result(year):
+    for seed in range(12):
+        exam = run(_started(year, "conventions", seed), 1.0)
+        result = compute_result(exam.state)
+        total = 3 * (C.SPELLING_ITEMS[year] + C.GRAMMAR_ITEMS[year])
+        assert result["raw_total"] == total == result["raw_correct"] and result["band"] == "Exceeding"
+        assert set(result["groups"]) == {"spelling", "grammar and punctuation"}
+        words = [d["answer"] for t in exam.state["sections"][0]["testlets"] for d in t["items"]]
+        assert len(set(words)) == len(words), "a word was asked twice"
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_no_proofreading_sentence_spells_out_another_word_of_the_part(year):
+    """Every answer of the spelling part stays open while proofreading is on the page, so a
+    sentence showing "school" (or "everyone", for "every") gives a child that answer."""
+    for seed in range(150):
+        exam = begun(year, "conventions", seed)
+        for stage in (1, 2):
+            fill(exam, (0.0, 0.5, 1.0)[seed % 3] if stage == 1 else (seed % 7) / 6)
+            exam.advance(T0)
+        items = [d for t in exam.section["testlets"] for d in t["items"]]
+        words = [d["answer"].casefold() for d in items]
+        assert "answer" not in words, "the page itself prints 'Your answer'"
+        for d in items:
+            if d["kind"] == "proofread":
+                shown = d["stem"].split("\u201c", 1)[1].casefold()
+                assert not [w for w in words if w != d["answer"].casefold() and w in shown], (seed, shown)
+
+
+@pytest.mark.parametrize("year", C.YEARS)
+def test_every_passage_has_enough_questions_for_its_share_of_a_set(year):
+    from mentar.engine.naplan_reading import load_passages
+    need = -(-C.READING_ITEMS[year] // C.PASSAGES_PER_TESTLET)
+    short = [p["id"] for p in load_passages(year) if len(p["questions"]) < need]
+    assert not short, f"a reading set would be shorter than {C.READING_ITEMS[year]}: {short}"
 
 
 if __name__ == "__main__":

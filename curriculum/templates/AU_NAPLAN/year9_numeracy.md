@@ -63,6 +63,66 @@ concepts:
       checker: int_exact
     bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
 
+  - id: nap9n_index_numeric
+    label: "Index laws with number bases"
+    strand: "Number"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "What number goes in place of the question mark? 7^5 × 7^2 = 7^?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9n_equations_both
+    label: "Equations with x on both sides"
+    strand: "Algebra"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "If 6x + 5 = 5x + 13, what is x?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9n_mean_score
+    label: "The score needed to reach a mean"
+    strand: "Statistics"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "Ella's scores are 16, 10, 14, 18. What score is needed next time for the mean of all 5 scores to be 15?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9n_triangle_prism
+    label: "Volume of a triangular prism"
+    strand: "Measurement"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "A prism is 18 cm long. Its end is a triangle with base 10 cm and height 9 cm. What is the volume of the prism in cubic centimetres?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
+  - id: nap9n_map_scale
+    label: "Map scales and ratios"
+    strand: "Space"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "On a map, 1 cm stands for 20 km. Two towns are 15 cm apart on the map. How many kilometres apart are they?"
+    verifier:
+      answer_type: int
+      checker: int_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
   - id: nap9n_index_laws
     label: "Index laws (multiplying, dividing and raising powers)"
     strand: "Algebra"

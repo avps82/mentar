@@ -46,6 +46,9 @@ NUMERACY = {
         ("nap3n_shapes_3d", "3D shapes", "Space"),
         ("nap3n_picture_graph", "Picture graphs", "Statistics"),
         ("nap3n_column_graph", "Reading a column graph", "Statistics"),
+        ("nap3n_add_regroup", "Adding three-digit numbers with carrying", "Number"),
+        ("nap3n_sub_regroup", "Subtracting three-digit numbers with borrowing", "Number"),
+        ("nap3n_chance", "Chance words", "Probability"),
         ("nap3n_time_oclock", "Reading o'clock time", "Measurement"),
         ("nap3n_length_compare", "Comparing lengths", "Measurement"),
     ],
@@ -53,6 +56,9 @@ NUMERACY = {
         ("nap5n_decimal_place_value", "Decimal place value (tenths)", "Number"),
         ("nap5n_add_sub_decimals", "Adding and subtracting decimals", "Number"),
         ("nap5n_mult_facts", "Times tables to 10 × 10", "Number"),
+        ("nap5n_division_whole", "Sharing equally (division)", "Number"),
+        ("nap5n_hundredths", "Adding decimals with hundredths", "Number"),
+        ("nap5n_chance", "Probability as a fraction", "Probability"),
         ("nap5n_division_remainder", "Division with a remainder, as a mixed number", "Number"),
         ("nap5n_equiv_fractions", "Equivalent fractions", "Number"),
         ("nap5n_fraction_of_amount", "Unit fractions of a collection", "Number"),
@@ -77,6 +83,7 @@ NUMERACY = {
         ("nap7n_best_buy", "Best buy (unit price)", "Number"),
         ("nap7n_ratio", "Ratios and rates", "Number"),
         ("nap7n_equations", "Solving one-step equations", "Algebra"),
+        ("nap7n_equations_times", "Solving equations with multiplication and division", "Algebra"),
         ("nap7n_area_rectangle", "Area of a rectangle", "Measurement"),
         ("nap7n_area_triangle", "Area of a triangle", "Measurement"),
         ("nap7n_volume", "Volume of a rectangular prism", "Measurement"),
@@ -90,6 +97,11 @@ NUMERACY = {
         ("nap9n_expressions", "Writing algebraic expressions from words", "Algebra"),
         ("nap9n_combine", "Combining algebraic expressions", "Algebra"),
         ("nap9n_two_step", "Solving two-step equations", "Algebra"),
+        ("nap9n_index_numeric", "Index laws with number bases", "Number"),
+        ("nap9n_equations_both", "Equations with x on both sides", "Algebra"),
+        ("nap9n_mean_score", "The score needed to reach a mean", "Statistics"),
+        ("nap9n_triangle_prism", "Volume of a triangular prism", "Measurement"),
+        ("nap9n_map_scale", "Map scales and ratios", "Space"),
         ("nap9n_index_laws", "Index laws (multiplying, dividing and raising powers)", "Algebra"),
         ("nap9n_neg_mult", "Multiplying negative numbers", "Number"),
         ("nap9n_squares", "Square numbers and square roots", "Number"),
@@ -188,7 +200,7 @@ def build(year: int, domain: str) -> str:
     d = DOMAINS[domain]
     src = NAPLAN_ITEM_SOURCES[f"naplan_y{year}_{domain}"]
     nodes = d["nodes"][year]
-    assert [n[0] for n in nodes] == list(src), f"node ids and generators differ for {year}/{domain}"
+    assert sorted(n[0] for n in nodes) == sorted(src), f"node ids and generators differ for {year}/{domain}"
     label = f"NAPLAN practice: {d['name']} — Year {year}"
     lines = [
         "---",

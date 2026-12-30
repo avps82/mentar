@@ -1,0 +1,80 @@
+schema: naplan-reading/1
+id: "y3-pers-walkingbus-01"
+year: 3
+text_type: persuasive
+title: "Let's Start a Walking School Bus"
+difficulty: "B"
+word_count: 140
+body: |
+  Dear Ms Abara,
+
+  I think our school should start a walking school bus. A walking school bus is not a real bus. It is a group of children who walk to school together, with one adult at the front and another adult at the back. It stops at "bus stops" along the way so that more walkers can join in.
+
+  First, walking is good exercise. We would get to school awake and ready to learn.
+
+  Second, there would be fewer cars at the school gate in the morning. That would make the road outside our school safer and less crowded.
+
+  Third, it would be fun. Walking with friends is much better than sitting in a car.
+
+  My dad and two other parents have already said they would help. Please let us try it for one term.
+
+  From Kiran, Year 3
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "Who walks at the back of a walking school bus?"
+    choices:
+      - "the youngest child"
+      - "the fastest walker"
+      - "the bus driver"
+      - "an adult"
+    answer: "D"
+    evidence: "another adult at the back"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "What is a \"bus stop\" on a walking school bus most likely to be?"
+    choices:
+      - "a place where children wait for a real bus to come"
+      - "a place where the group stops to have a rest"
+      - "a place where more children join the group"
+      - "a place where the adults buy their morning coffee"
+    answer: "C"
+    evidence: "so that more walkers can join in"
+  - id: "q3"
+    skill: purpose
+    kind: mc
+    stem: "Why does Kiran say that his dad and two other parents would help?"
+    choices:
+      - "to show that the plan could really work"
+      - "to complain that parents are very busy"
+      - "to ask the school to buy a real bus"
+      - "to explain why Kiran's dad drives to school"
+    answer: "A"
+    evidence: "My dad and two other parents have already said they would help."
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What does Kiran want Ms Abara to do?"
+    choices:
+      - "make the school car park bigger"
+      - "let students ride their bikes to school"
+      - "give the students more time to play"
+      - "let the school try a walking school bus"
+    answer: "D"
+    evidence: "Please let us try it for one term."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "Why does Kiran use the words \"First\", \"Second\" and \"Third\"?"
+    choices:
+      - "to count how many children would walk"
+      - "to list his reasons one at a time"
+      - "to show which bus stop comes first"
+      - "to number the days of the week"
+    answer: "B"
+    evidence: "Second, there would be fewer cars"

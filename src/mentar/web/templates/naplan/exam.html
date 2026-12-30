@@ -7,7 +7,9 @@
 {% if screen == "intro" %}
   <p>This is a practice test in the style of NAPLAN. It is not a real NAPLAN test.</p>
   <ul>
-    {% if sections|length > 1 %}
+    {% if domain == "conventions" %}
+    <li>You have {{ sections[0] }} minutes for both parts.</li>
+    {% elif sections|length > 1 %}
     <li>Part 1: no calculator, {{ sections[0] }} minutes.</li>
     <li>Part 2: you may use a calculator, {{ sections[1] }} minutes. Have one ready.</li>
     {% else %}
@@ -16,7 +18,7 @@
     <li>No hints, and you will not see whether an answer is right.</li>
     <li>The clock keeps going once you start. You cannot pause it.</li>
     <li>You can move between questions and change answers until you leave a part.</li>
-    {% if domain == "reading" %}<li>This practice test is shorter than the real reading test.</li>{% endif %}
+    {% if domain == "conventions" %}<li>Spelling comes first, then grammar and punctuation, on one clock. You need sound.</li>{% endif %}
   </ul>
   <form method="POST" action="{{ action }}"><button type="submit" class="exam-btn" name="go" value="start">Continue</button></form>
   <p><a href="/naplan">Not now</a></p>
@@ -30,12 +32,12 @@
   <div id="naplan-timer" class="exam-timer" data-left="{{ seconds_left }}" data-beat="/naplan/{{ exam_id }}/beat">
     <span id="naplan-clock">{{ seconds_left // 60 }}:{{ "%02d" % (seconds_left % 60) }}</span>
     <button type="button" id="naplan-clock-toggle" class="exam-link" hidden>Hide clock</button>
-    <span id="naplan-say" class="sr-only" aria-live="polite"></span>
+    <span id="naplan-announce" class="sr-only" aria-live="polite"></span>
   </div>
   {% if kind == "noncalc" %}<p class="hint">No calculator for this part.</p>{% endif %}
 
   {% if screen == "section_end" %}
-    <h3>{{ "Before the calculator questions" if more_sections else "Finish your test?" }}</h3>
+    <h3>{{ ("Before grammar and punctuation" if domain == "conventions" else "Before the calculator questions") if more_sections else "Finish your test?" }}</h3>
     <p>{{ unanswered }} not answered, {{ flagged }} flagged.</p>
     {% if more_sections %}<p><strong>When you go on, you cannot come back to these questions.</strong></p>{% endif %}
     <form method="POST" action="{{ action }}" id="naplan-form">
@@ -63,7 +65,18 @@
         {% endfor %}
       </fieldset>
       {% else %}
-      <label class="exam-answer">Your answer <input type="text" name="response" value="{{ response }}" maxlength="200"></label>
+      {% if item.kind == "dictation" %}
+        {% if server_voice %}
+        <audio class="exam-audio" controls preload="none" src="/naplan/{{ exam_id }}/say/{{ item.uid }}">
+          Your browser cannot play sound. Ask a grown-up for help.</audio>
+        {% else %}
+        <p><button type="button" class="exam-btn" id="naplan-say" data-words="/naplan/{{ exam_id }}/words/{{ item.uid }}">🔊 Hear the word</button>
+          <span class="hint">If you hear nothing, ask a grown-up to install a voice (espeak-ng).</span></p>
+        {% endif %}
+      {% endif %}
+      {# no red underline, no autocorrect: the spelling is the question #}
+      <label class="exam-answer">Your answer <input type="text" name="response" value="{{ response }}" maxlength="200"
+        spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></label>
       {% endif %}
       <p><label><input type="checkbox" name="flag" value="1" {% if flag %}checked{% endif %}> Flag to check later</label></p>
       <div class="exam-moves">

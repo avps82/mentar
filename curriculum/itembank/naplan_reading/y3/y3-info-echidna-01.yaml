@@ -1,0 +1,74 @@
+schema: naplan-reading/1
+id: "y3-info-echidna-01"
+year: 3
+text_type: information
+title: "The Spiny Echidna"
+difficulty: "B"
+word_count: 138
+body: |
+  The echidna is an animal found in Australia. Its body is covered in sharp spines, with coarse fur in between them. It has a long, thin snout and short, strong legs with claws for digging.
+
+  Echidnas eat ants and termites. An echidna uses its claws to break open a nest. Then it pokes its snout inside and catches the insects with its long, sticky tongue. An echidna has no teeth, so it mashes its food between its tongue and the roof of its mouth.
+
+  When it is frightened, an echidna does not run far. It digs into the ground until only its spines are showing, or it curls up into a spiky ball. Few animals want a mouthful of spines.
+
+  The echidna is one of very few mammals that lay eggs. A baby echidna is called a puggle.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "What does an echidna use to catch the insects inside a nest?"
+    choices:
+      - "its sharp spines"
+      - "its strong claws"
+      - "its short legs"
+      - "its tongue"
+    answer: "D"
+    evidence: "catches the insects with its long, sticky tongue"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Why do few animals try to bite an echidna?"
+    choices:
+      - "It runs too fast for them to catch."
+      - "It hides inside termite nests all day."
+      - "Its spines would hurt their mouths."
+      - "It tastes like the ants that it eats."
+    answer: "C"
+    evidence: "Few animals want a mouthful of spines."
+  - id: "q3"
+    skill: vocab
+    kind: mc
+    stem: "In the text, what is a \"puggle\"?"
+    choices:
+      - "a baby echidna"
+      - "an echidna's nest"
+      - "a kind of termite"
+      - "an echidna's sharp claw"
+    answer: "A"
+    evidence: "A baby echidna is called a puggle."
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "What is this text mostly about?"
+    choices:
+      - "how to look after a pet echidna"
+      - "how echidnas live and stay safe"
+      - "why ants and termites build nests"
+      - "where to see echidnas at the zoo"
+    answer: "B"
+    evidence: "When it is frightened, an echidna does not run far."
+  - id: "q5"
+    skill: structure
+    kind: mc
+    stem: "What does the third paragraph tell the reader about?"
+    choices:
+      - "what echidnas like to eat"
+      - "what an echidna looks like"
+      - "how baby echidnas hatch from eggs"
+      - "what echidnas do when scared"
+    answer: "D"
+    evidence: "When it is frightened, an echidna does not run far."

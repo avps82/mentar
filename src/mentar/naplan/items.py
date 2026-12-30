@@ -10,7 +10,7 @@ from mentar.eval.verify_numeric import CheckResult, check
 @dataclass(frozen=True)
 class ExamItem:
     uid: str
-    kind: str                       # "mc" | "text"
+    kind: str                       # "mc" | "text" | "dictation" | "proofread"
     stem: str
     answer: str                     # the key; never sent to the browser
     answer_type: str
@@ -22,6 +22,7 @@ class ExamItem:
     passage: str | None = None
     visual: tuple[str, ...] | None = None
     hint: str | None = None         # never shown in a test (kept to read older saved attempts)
+    say: str | None = None          # dictation: what is read out; never put in the page
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -42,6 +43,8 @@ def score(item: ExamItem, response: str | None) -> bool:
         return False
     if item.kind == "mc":
         return r.upper() == item.answer.upper()
+    if item.kind in ("dictation", "proofread"):  # spelling: the word, exactly (case aside)
+        return r.casefold() == item.answer.casefold()
     try:
         return check(item.answer_type, item.checker, r, item.answer).result is CheckResult.PASS
     except Exception:  # a marking fault must never crash a child's test

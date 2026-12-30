@@ -1,0 +1,78 @@
+schema: naplan-reading/1
+id: "y7-info-bread-01"
+year: 7
+text_type: information
+title: "Why Bread Rises"
+difficulty: "E"
+word_count: 342
+body: |
+  A loaf of bread begins as little more than flour, water, salt and a pinch of yeast, yet within a few hours the dough can double in size. The change is not magic, though it can look like it. It is the work of living things too small to see.
+
+  Yeast is a type of fungus made up of single cells so tiny that thousands would fit on the head of a pin. The dried yeast sold in packets is alive but inactive; once it is mixed with warm water and flour, it begins to feed. It breaks down sugars in the flour and, as it does so, releases a gas called carbon dioxide, along with small amounts of alcohol.
+
+  On its own, the gas would simply escape, were it not for gluten. When wheat flour is mixed with water, two of its proteins join together to form gluten, a stretchy network of strands. Kneading, which is the repeated pressing, folding and stretching of dough, makes this network stronger and more elastic. As the yeast produces gas, tiny bubbles become trapped in the gluten, and the dough swells like a balloon.
+
+  Temperature matters a great deal. Yeast is most active when it is warm, which is why recipes often suggest leaving dough to rise in a warm place. If the dough is too cold, the yeast works slowly and rising may take many hours; if the water used is too hot, the yeast can be killed before it has even started.
+
+  When the loaf finally goes into the oven, the yeast has one last burst of activity before the heat kills it. The trapped gas expands, the alcohol evaporates, and the gluten network sets firmly around the bubbles. Slice the finished loaf and you will see the evidence: a sponge of small holes, each one left behind by a bubble of gas.
+
+  Bakers relied on this process for thousands of years, long before anyone knew that yeast existed. They simply saved a little dough from each batch to start the next one.
+author: mentar
+created: "2026-12-30"
+provenance: original
+questions:
+  - id: "q1"
+    skill: find_info
+    kind: mc
+    stem: "According to the text, what can happen if the water used to make dough is too hot?"
+    choices:
+      - "The dough rises too quickly and collapses."
+      - "The gluten network becomes too stretchy."
+      - "The yeast may be killed before it starts."
+      - "The alcohol in the dough begins to evaporate."
+    answer: "C"
+    evidence: "if the water used is too hot, the yeast can be killed before it has even started"
+  - id: "q2"
+    skill: inference
+    kind: mc
+    stem: "Based on the text, why might dough that has not been kneaded rise less well?"
+    choices:
+      - "A weaker gluten network would hold fewer bubbles of gas."
+      - "The yeast would have no sugar in the flour to feed on."
+      - "The dough would become too warm for the yeast to survive."
+      - "The salt would stop the yeast from releasing any gas."
+    answer: "A"
+    evidence: "makes this network stronger and more elastic"
+  - id: "q3"
+    skill: language
+    kind: mc
+    stem: "The writer says the dough \"swells like a balloon\". Why is this comparison suitable?"
+    choices:
+      - "Both are light enough to float in the air."
+      - "Both are likely to burst if they are touched."
+      - "Both are made from materials that come from plants."
+      - "Both stretch as gas fills them from the inside."
+    answer: "D"
+    evidence: "tiny bubbles become trapped in the gluten, and the dough swells like a balloon"
+  - id: "q4"
+    skill: main_idea
+    kind: mc
+    stem: "Which sentence best expresses the main idea of the text?"
+    choices:
+      - "Dough rises best when it is left in a warm place."
+      - "Bread rises because yeast makes gas that gluten traps."
+      - "Bakers have made bread for thousands of years."
+      - "Yeast is a fungus with cells that are too small to see."
+    answer: "B"
+    evidence: "As the yeast produces gas, tiny bubbles become trapped in the gluten"
+  - id: "q5"
+    skill: purpose
+    kind: mc
+    stem: "Why does the writer end by describing bakers who \"saved a little dough from each batch\"?"
+    choices:
+      - "to give readers a recipe they can try at home"
+      - "to argue that old ways of baking are the best"
+      - "to show that people used the process long before they understood it"
+      - "to explain where the dried yeast that is sold in packets comes from today"
+    answer: "C"
+    evidence: "long before anyone knew that yeast existed"

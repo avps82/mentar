@@ -60,7 +60,7 @@
     {% for e in escalations %}
     {# Only these outcomes ever paused a lesson; the rest are notes. #}
     {% set paused = e.session_outcome in ('frozen', 'resumed', 'ended_by_parent') or (e.session_outcome == 'acknowledged' and e.severity != 'concern') %}
-    <tr><td>{{ e.freeze_started_at }}</td>
+    <tr><td>{{ e.freeze_started_at|localtime }}</td>
         <td>{% if paused %}{{ e.severity or 'high' }} — lesson paused{% else %}worth a conversation{% endif %}</td>
         <td>{{ e.trigger_class }}</td>
         <td>{{ e.trigger_text_verbatim }}</td>
