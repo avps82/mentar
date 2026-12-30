@@ -180,7 +180,9 @@ class ExamSession:
             raise ExamError("that question is not open")
         limit = C.MAX_WRITING_CHARS if item["kind"] == "writing" else C.MAX_ANSWER_CHARS
         response = response.replace("\r\n", "\n").strip()[:limit]
-        self.state["responses"][uid] = {"response": response, "flagged": bool(flagged)}
+        before = self.response(uid)
+        rev = before.get("rev", 0) + (response != before["response"])
+        self.state["responses"][uid] = {"response": response, "flagged": bool(flagged), "rev": rev}
 
     def tick(self, now: datetime) -> bool:
         """Apply an expired deadline. Call before anything else on every request."""

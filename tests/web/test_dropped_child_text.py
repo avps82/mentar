@@ -99,6 +99,34 @@ def test_double_press_of_the_same_text_is_not_counted_twice():
     assert _escalations(app_mod, who) == []
 
 
+def test_a_second_press_while_the_answer_is_still_being_read_is_dropped(monkeypatch):
+    """Card 616: the running turn's words must be known as soon as it holds the lock, not only
+    after the answer has been composed -- otherwise a second press is screened and counted twice."""
+    app_mod, c, who = _lesson()
+    real = app_mod.mode_for
+    second: list = []
+
+    def slow_mode(answer_type):
+        mode = real(answer_type)
+
+        class Slow:
+            def compose(self, form):
+                if not second:
+                    t = threading.Thread(target=lambda: second.append(c.post("/answer", data={"answer": DISCLOSURE})))
+                    second.append(None)
+                    t.start()
+                    t.join(timeout=3)
+                    second.append(not t.is_alive())  # dropped at once, not waiting for this turn
+                return mode.compose(form)
+
+        return Slow()
+
+    monkeypatch.setattr(app_mod, "mode_for", slow_mode)
+    c.post("/answer", data={"answer": DISCLOSURE})
+    assert second[-1] is True, "the second press waited to be screened again"
+    assert len(_escalations(app_mod, who)) == 1
+
+
 def test_ordinary_double_press_is_still_dropped_at_once():
     app_mod, c, who = _lesson()
     with app_mod._turn_lock(who):          # never released while we ask

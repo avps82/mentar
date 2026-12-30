@@ -91,6 +91,9 @@ from mentar.web.naplan_routes import create_blueprint as create_naplan_blueprint
 from mentar.web.naplan_routes import pause_open_exams
 
 app = Flask(__name__, template_folder="templates")
+# Nothing here is uploaded; the longest thing a page posts is a piece of writing (8,000
+# characters). Refuse anything far bigger before it is read into memory.
+app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 
 def _resolve_session_key(path=None) -> str:
@@ -1653,11 +1656,12 @@ def answer():
         lock.release()
         return _answer_unscored(learner_uuid, hx)
     try:
+        # set as soon as the lock is held, so a second press of the same words is seen as one
+        _inflight_text[learner_uuid] = typed
         # R2.3: the answer-mode registry owns how the posted form composes into
         # the ONE string ctrl.step() accepts (e.g. fraction's num/den -> "n/d")
         # — one owned place instead of a type-specific if/elif here.
         answer_text = mode_for(ctrl.current_answer_type).compose(request.form)
-        _inflight_text[learner_uuid] = typed
         _log_turn(learner_uuid, "Child", answer_text)
 
         result = ctrl.step(answer_text)

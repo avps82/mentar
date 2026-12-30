@@ -170,7 +170,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                       "passage_title": item.passage_title, "passage": item.passage,
                       "visual": item.visual},
                 server_voice=speech.engine() is not None,
-                response=marks[index]["response"], flag=marks[index]["flagged"],
+                response=marks[index]["response"], flag=marks[index]["flagged"], rev=marks[index].get("rev", 0),
                 last_stage=state["stage"] >= stages or bool(state.get("checking")),
                 more_sections=state["section"] + 1 < len(state["sections"]),
             )
@@ -217,6 +217,11 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         response = request.form.get("response", "").strip()
         flagged = request.form.get("flag") == "1"
         go = request.form.get("go", "")
+        autosave = request.form.get("autosave") == "1"  # a field, so a page-leave beacon can send it too
+        try:
+            rev = int(request.form.get("rev", 0))
+        except ValueError:
+            rev = 0
         # Put-in-order sends one place per value; keep them as "2,1,4,3" (0 = not chosen).
         places = [request.form.get(f"pos{n}", "") for n in range(8) if f"pos{n}" in request.form]
         if places:
@@ -260,9 +265,13 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             note(exam)
             now = _now()
             exam.resume(now)
-            if uid and exam.screen == "testlet":
+            # an automatic save from a window that is behind must not overwrite newer writing;
+            # a button the child presses always wins
+            target["elsewhere"] = autosave and exam.response(uid).get("rev", 0) != rev
+            if uid and exam.screen == "testlet" and not target["elsewhere"]:
                 try:
                     exam.answer(uid, response, flagged, now)
+                    target["saved"] = True
                 except ExamError:
                     pass  # time up or a stale page: the screen below says where we are
             if exam.tick(now):
@@ -295,7 +304,10 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             except (ExamError, ValueError):
                 pass
 
-        mutate(exam_id, learner, change)
+        exam = mutate(exam_id, learner, change)
+        if autosave:  # the page is told the truth: kept, or not (time up, or another window)
+            return jsonify(saved=target.get("saved", False), rev=exam.response(uid).get("rev", 0),
+                           elsewhere=target.get("elsewhere", False))
         return redirect(url_for("naplan.page", exam_id=exam_id, q=max(target["q"], 0)))
 
     @bp.post("/naplan/<exam_id>/beat")

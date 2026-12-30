@@ -730,5 +730,34 @@ def test_a_tab_left_open_while_frozen_still_screens_and_keeps_what_is_typed():
     assert c.get(f"/naplan/{exam}").headers["Location"].endswith("/frozen"), "the freeze holds"
 
 
+def test_autosave_is_honest_and_an_old_window_cannot_overwrite_newer_writing():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+
+    def save(text, rev):
+        r = c.post(f"/naplan/{exam}/act", data={"uid": item["uid"], "q": "0", "go": "", "response": text,
+                                                 "rev": str(rev), "autosave": "1"})
+        return r.get_json()
+
+    first = save("The gate was open.", 0)
+    assert first == {"saved": True, "rev": 1, "elsewhere": False}
+    assert save("An old window writes this.", 0) == {"saved": False, "rev": 1, "elsewhere": True}
+    assert _state(app_mod, exam)[0]["responses"][item["uid"]]["response"] == "The gate was open."
+    assert save("The gate was open. I went in.", 1)["rev"] == 2
+    # a button the child presses always wins
+    _act(c, exam, uid=item["uid"], q="0", response="My final words.", go="advance", rev="0")
+    assert _state(app_mod, exam)[0]["responses"][item["uid"]]["response"] == "My final words."
+    assert save("too late", 3)["saved"] is False
+
+
+def test_an_enormous_request_is_refused():
+    _skip_if_no_flask()
+    _app, c, _s = _client(enabled=[CONV3])
+    assert c.post("/speak", data={"text": "a" * 2_000_000}).status_code == 413
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
