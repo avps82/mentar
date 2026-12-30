@@ -83,7 +83,8 @@ def _do_probe_await_answer(ctrl, inp: str | None) -> tuple[str, bool]:
     # dead-ending with a re-prompt. The probe is abandoned, but a child needing
     # help is itself useful signal, and help must never be refused. A21: "I
     # don't know" / a clarifying question route the same way.
-    if _is_help_request(stripped) or _is_dont_know_or_question(stripped):
+    answer_type = ctrl._answer_spec(ctrl._curriculum[ctx.current_node_id])[0]
+    if _is_help_request(stripped) or _is_dont_know_or_question(stripped, answer_type):
         ctx.help_n = 1
         ctx.help_modalities_used = []
         ctx.help_by_node[ctx.current_node_id] = True

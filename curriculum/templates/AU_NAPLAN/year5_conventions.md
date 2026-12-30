@@ -51,6 +51,18 @@ concepts:
       checker: mc_choice
     bkt_priors: { guess: 0.25, slip: 0.1, learns: 0.2, forgets: 0 }
 
+  - id: nap5c_spelltype
+    label: "Spelling — type the misspelt word correctly"
+    strand: "Spelling"
+    prereqs: []
+    grounding: {}
+    transfer_seeds:
+      - "One word here is spelt incorrectly. Type it correctly.\n\n“The begining of the story was exciting.”"
+    verifier:
+      answer_type: word
+      checker: word_exact
+    bkt_priors: { guess: 0.05, slip: 0.1, learns: 0.2, forgets: 0 }
+
   - id: nap5c_commas
     label: "Commas"
     strand: "Grammar and punctuation"

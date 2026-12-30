@@ -43,12 +43,22 @@ def _nudge(state: dict) -> float:
     return sum(C.PATH_NUDGE[c] for c in codes) / ((C.STAGES - 1) * len(staged)) if codes else 0.0
 
 
+def pause_summary(state: dict) -> dict:
+    pauses = state.get("pauses", [])
+    now = bool(state.get("paused"))  # a pause that has not ended yet counts, but has no length
+    return {"pauses": len(pauses) + now, "paused_now": now,
+            "paused_minutes": round(sum(p["seconds"] for p in pauses) / 60)}
+
+
 def compute_result(state: dict) -> dict:
     if state["domain"] == "writing":  # read by a person: no score and no level
         item = next((d for s in state["sections"] for t in s["testlets"] for d in t["items"]), None)
         text = state["responses"].get(item["uid"], {}).get("response", "") if item else ""
-        return {"writing": writing_counts(text), "text": text, "prompt": item["stem"] if item else "",
-                "form": item["group"] if item else ""}
+        return {
+            **pause_summary(state),
+            "writing": writing_counts(text), "text": text, "prompt": item["stem"] if item else "",
+            "form": item["group"] if item else "",
+        }
     raw_correct = raw_total = 0
     groups: dict[str, list[int]] = {}
     nodes: dict[str, list[int]] = {}
@@ -79,4 +89,5 @@ def compute_result(state: dict) -> dict:
         "practise_next": weakest,
         # for the grown-up: a closed window gets time back, and that is in the child's hands
         "minutes_given_back": round(state.get("credit_used", 0) / 60),
+        **pause_summary(state),
     }

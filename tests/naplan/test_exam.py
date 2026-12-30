@@ -198,8 +198,7 @@ def test_a_safety_freeze_stops_the_clock():
     assert exam.seconds_left(at(65)) == 45 * 60
 
 
-def test_there_is_no_way_for_a_child_to_pause():
-    assert not hasattr(ExamSession, "pause")
+# Pausing is the grown-up's, behind the parent PIN: tests/web/test_naplan_pause.py.
 
 
 # ── locking and moving ───────────────────────────────────────────────────────

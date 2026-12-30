@@ -859,6 +859,18 @@ def gen_spelling_choice(year: int) -> GenFn:
     return gen
 
 
+def gen_proofread_typed(year: int) -> GenFn:
+    """Find the misspelt word and type it correctly, as the real test asks."""
+    sentences = _PROOF[year]
+
+    def gen(rng: random.Random):
+        word = rng.choice(list(sentences))
+        sentence = sentences[word].format(w=misspelling(year, word))
+        problem = f"One word here is spelt incorrectly. Type it correctly.\n\n“{sentence}”"
+        return ("word", "word_exact", problem, word)
+    return gen
+
+
 def gen_proofread_choice(year: int) -> GenFn:
     bank, sentences = _SPELL[year], _PROOF[year]
 
@@ -1165,6 +1177,7 @@ NAPLAN_Y9_NUMERACY: dict[str, GenFn] = {
 NAPLAN_Y3_CONVENTIONS: dict[str, GenFn] = {
     "nap3c_spelling": gen_spelling_choice(3),
     "nap3c_proofread": gen_proofread_choice(3),
+    "nap3c_spelltype": gen_proofread_typed(3),
     "nap3c_homophones": _Z.gen_homophones_y3,
     "nap3c_sentence_punct": gen_sentence_punctuation(3),
     "nap3c_speech_marks": _jen.gen_speech_marks,
@@ -1176,6 +1189,7 @@ NAPLAN_Y3_CONVENTIONS: dict[str, GenFn] = {
 NAPLAN_Y5_CONVENTIONS: dict[str, GenFn] = {
     "nap5c_spelling": gen_spelling_choice(5),
     "nap5c_proofread": gen_proofread_choice(5),
+    "nap5c_spelltype": gen_proofread_typed(5),
     "nap5c_commas": _jen.gen_commas,
     "nap5c_proper_nouns": _Z.gen_common_proper_nouns_y4,
     "nap5c_word_classes": _Z.gen_word_classes_advanced_y5,
@@ -1187,6 +1201,7 @@ NAPLAN_Y5_CONVENTIONS: dict[str, GenFn] = {
 NAPLAN_Y7_CONVENTIONS: dict[str, GenFn] = {
     "nap7c_spelling": gen_spelling_choice(7),
     "nap7c_proofread": gen_proofread_choice(7),
+    "nap7c_spelltype": gen_proofread_typed(7),
     "nap7c_apostrophes": _jen.gen_apostrophes,
     "nap7c_commas": _jen.gen_commas,
     "nap7c_punctuation_marks": gen_punct_marks_y7,
@@ -1198,6 +1213,7 @@ NAPLAN_Y7_CONVENTIONS: dict[str, GenFn] = {
 NAPLAN_Y9_CONVENTIONS: dict[str, GenFn] = {
     "nap9c_spelling": gen_spelling_choice(9),
     "nap9c_proofread": gen_proofread_choice(9),
+    "nap9c_spelltype": gen_proofread_typed(9),
     "nap9c_sentence_types": _Z.gen_sentence_types_y9,
     "nap9c_clauses": _Z.gen_clauses_y8,
     "nap9c_adverbials": _Z.gen_adverbial_phrases_y8,

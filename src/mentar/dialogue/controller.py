@@ -252,10 +252,15 @@ def _is_help_request(text: str) -> bool:
 
 
 _DONT_KNOW_PHRASES = {"i don't know", "idk", "no idea", "dunno", "i dont know"}
-_QUESTION_STARTERS = ("what", "how", "why", "when", "where", "who", "can", "is", "does")
+# whole words only: "island", "canoe" and "whole" are answers, not questions
+# ... but the way children type them still counts: "whats", "hows", "cant", "isnt"
+_QUESTION_STARTERS = re.compile(
+    r"(?:(?:what|how|why|when|where|who)(?:['’]?s)?|can(?:['’]?t)?"
+    r"|(?:is|does)(?:n['’]?t)?)\b"
+)
 
 
-def _is_dont_know_or_question(text: str) -> bool:
+def _is_dont_know_or_question(text: str, answer_type: str = "") -> bool:
     """A21 — interaction-scope v0: deterministic carve-out for two common
     non-answer child inputs that were previously force-scored (corrupting BKT):
     a declared "don't know", and a question-shaped clarifying request (e.g.
@@ -267,7 +272,15 @@ def _is_dont_know_or_question(text: str) -> bool:
         return True
     if stripped.endswith("?"):
         return True
-    return stripped.startswith(_QUESTION_STARTERS)
+    if answer_type == "word" and len(stripped.split()) == 1:
+        return False  # a spelling answer: "where" is the word, not a question
+    return _QUESTION_STARTERS.match(stripped) is not None
+
+
+def _names_word(text: str, word: str) -> bool:
+    """True when *text* has *word* in it as a whole word (any case)."""
+    return bool(word) and re.search(
+        r"(?<![\w])" + re.escape(word) + r"(?![\w])", text, re.IGNORECASE) is not None
 
 
 
@@ -1335,7 +1348,8 @@ class SessionController:
         stripped = inp.strip()
         # Learner requests help (explicit, or A21: "I don't know" / a clarifying
         # question — a declared-confusion signal, not a wrong answer to score).
-        if _is_help_request(stripped) or _is_dont_know_or_question(stripped):
+        answer_type = self._answer_spec(self._curriculum[ctx.current_node_id])[0]
+        if _is_help_request(stripped) or _is_dont_know_or_question(stripped, answer_type):
             ctx.help_n = 1
             ctx.help_modalities_used = []
             ctx.help_by_node[ctx.current_node_id] = True
@@ -1385,6 +1399,8 @@ class SessionController:
             return (nudge, False)
         if answer_type == "mc4":
             return ("I didn't catch a letter there — please answer with A, B, C or D.", False)
+        if answer_type == "word":
+            return ("Type just the one word, spelt the way you think is right.", False)
         return ("Hmm, I couldn't read a number there — give it another go.", False)
 
     def _do_score(self) -> tuple[str, bool]:
@@ -1516,6 +1532,7 @@ class SessionController:
             "int": "(answer with a number)",
             "decimal": "(answer with a number)",
             "expression": "(answer like 2x + 6)",
+            "word": "(type the one word)",
         }.get(answer_type, "")
 
     @staticmethod
@@ -1799,6 +1816,12 @@ class SessionController:
                     str(c).strip().lower() for c in (getattr(ex, "choices", None) or ())
                 }
                 if live_choices and ex_choices and (live_choices & ex_choices):
+                    continue
+                # A spelling sibling's sentence can hold the live word spelt right
+                # ("The train went throgh..." while the child is asked for "train"),
+                # and the fallback hint shows the sibling as it is.
+                if getattr(live, "answer_type", "") == "word" and _names_word(
+                        f"{ex_text} {ex.answer}", str(getattr(live, "answer", ""))):
                     continue
                 if getattr(ex, "method_steps", None):
                     return "\n".join(ex.method_steps)

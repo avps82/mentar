@@ -33,8 +33,8 @@ def test_twelve_sources_with_the_planned_node_counts():
     counts = {s: len(g) for s, g in ni.NAPLAN_ITEM_SOURCES.items()}
     assert counts == {
         "naplan_y3_numeracy": 18, "naplan_y5_numeracy": 19, "naplan_y7_numeracy": 18,
-        "naplan_y9_numeracy": 22, "naplan_y3_conventions": 8, "naplan_y5_conventions": 8,
-        "naplan_y7_conventions": 8, "naplan_y9_conventions": 11,
+        "naplan_y9_numeracy": 22, "naplan_y3_conventions": 9, "naplan_y5_conventions": 9,
+        "naplan_y7_conventions": 9, "naplan_y9_conventions": 12,
         "naplan_y3_reading": 6, "naplan_y5_reading": 7, "naplan_y7_reading": 8, "naplan_y9_reading": 9,
     }
 

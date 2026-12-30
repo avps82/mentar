@@ -43,6 +43,22 @@
   }
 
   // Writing is saved as the child types, so a closed window loses at most a few seconds.
+  // Pausing sends what is on screen along with the PIN, so it is saved and checked too.
+  var pauseForm = document.getElementById("naplan-pause");
+  var answerForm = document.getElementById("naplan-form");
+  if (pauseForm && answerForm) {
+    pauseForm.addEventListener("submit", function () {
+      new FormData(answerForm).forEach(function (value, name) {
+        if (name === "go" || name === "q" || name === "at") return;
+        var copy = document.createElement("input");
+        copy.type = "hidden";
+        copy.name = name;
+        copy.value = value;
+        pauseForm.appendChild(copy);
+      });
+    });
+  }
+
   var writing = document.getElementById("naplan-writing");
   if (writing) {
     var sent = writing.value, note = document.getElementById("naplan-saved"), busy = false;
@@ -177,10 +193,28 @@
     }
   }, 1000);
 
+  // Paused in another window: send what is typed here first, so it is safety-checked. As an
+  // automatic save, it never overwrites a newer answer. (Writing sends its own on leaving.)
+  function leaveForPause() {
+    function reload() { window.location.reload(); }
+    if (!form || !form.elements.uid || document.getElementById("naplan-writing")) { reload(); return; }
+    var body = new URLSearchParams(new FormData(form));
+    body.set("autosave", "1");
+    fetch(form.action, {method: "POST", body: body})
+      .then(function (r) {
+        if (r.redirected && /\/frozen$/.test(r.url)) window.location.href = r.url;
+        else reload();
+      })
+      .catch(reload);
+  }
+
   function beat() {
     fetch(box.dataset.beat, {method: "POST"})
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && typeof d.seconds_left === "number") left = d.seconds_left; })
+      .then(function (d) {
+        if (d && d.screen === "paused") { leaveForPause(); return; }  // paused elsewhere
+        if (d && typeof d.seconds_left === "number") left = d.seconds_left;
+      })
       .catch(function () { /* offline for a moment: the next one will do */ });
   }
   beat();

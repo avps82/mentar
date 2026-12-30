@@ -142,6 +142,14 @@ def _scrub_answer_reveal(text: str, answer_type: str, truth: str) -> str:
             if _REVEAL_MC_RE.search(line):
                 cut = i
                 break
+    elif answer_type == "word":
+        # the word itself anywhere gives a spelling question away
+        # ...and so does the word spelt out: "t-h-r-o-u-g-h", "T H R O U G H"
+        needle = re.compile(
+            r"(?<![^\W\d_])" + r"[\W_]{0,3}".join(map(re.escape, truth)) + r"(?![^\W\d_])",
+            re.IGNORECASE,
+        )
+        cut = next((i for i, line in enumerate(lines) if truth and needle.search(line)), None)
     elif truth:
         needle = re.compile(
             r"\b(?:final\s+answer|the\s+answer\s+is|answer)\s*(?:[:\-–—]|\bis\b)\s*"

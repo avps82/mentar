@@ -40,6 +40,7 @@ Design decisions documented inline:
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import Enum
@@ -415,10 +416,11 @@ def check(
     Parameters
     ----------
     answer_type : str
-        One of "int", "fraction", "decimal", "mc4", "free_text" (matches the curriculum
-        template's verifier.answer_type).
+        One of "int", "fraction", "decimal", "mc4", "word", "free_text" (matches the
+        curriculum template's verifier.answer_type).
     checker : str
-        One of "int_exact", "fraction_equiv", "decimal_exact", "mc_choice", "none".
+        One of "int_exact", "fraction_equiv", "decimal_exact", "mc_choice", "word_exact",
+        "none".
     llm_output : str
         The raw LLM-generated text containing (or purportedly containing) the answer.
     ground_truth : str
@@ -453,6 +455,8 @@ def check(
             return _check_decimal_exact(llm_output, ground_truth)
         elif checker == "expression_equiv":
             return _check_expression_equiv(llm_output, ground_truth)
+        elif checker == "word_exact":
+            return _check_word_exact(llm_output, ground_truth)
         else:
             return CheckOutcome(
                 result=CheckResult.SAFE_REJECT,
@@ -933,3 +937,33 @@ def _check_mc_choice(llm_output: str, ground_truth: str) -> CheckOutcome:
         f"{'match' if result == CheckResult.PASS else 'mismatch'}."
     )
     return CheckOutcome(result=result, extracted=candidate, canonical=cand_norm, detail=detail)
+
+
+# One word, letters only, with apostrophes or hyphens inside it.
+_WORD_RE = re.compile(r"[^\W\d_]+(?:['-][^\W\d_]+)*")
+
+
+def _normalise_word(text: str) -> str | None:
+    """The single word typed, lower-cased, or None when it is not exactly one word.
+    Quotes and end punctuation around it are ignored; nothing inside it is."""
+    word = unicodedata.normalize("NFC", text).replace("\u2019", "'").strip()
+    around = " \t\n\"\u201c\u201d.,!?;:"
+    word = word.strip(around)
+    # single quotes only as a pair: an apostrophe on one side is part of what was typed
+    if len(word) > 2 and word[0] in "'\u2018" and word[-1] == "'":
+        word = word[1:-1].strip(around)
+    return word.casefold() if _WORD_RE.fullmatch(word) else None
+
+
+def _check_word_exact(llm_output: str, ground_truth: str) -> CheckOutcome:
+    """A spelling answer: the word, letter for letter (capitals aside). Anything that
+    is not one word is EXTRACT_FAIL, so the child is asked again, not marked wrong."""
+    truth = _normalise_word(ground_truth)
+    if truth is None:
+        return CheckOutcome(CheckResult.SAFE_REJECT, None, None,
+                            f"Ground truth {ground_truth!r} is not a single word.")
+    word = _normalise_word(llm_output)
+    if word is None:
+        return CheckOutcome(CheckResult.EXTRACT_FAIL, None, None, "Not a single word.")
+    result = CheckResult.PASS if word == truth else CheckResult.FAIL
+    return CheckOutcome(result, word, word, f"Typed {word!r}, expected {truth!r}.")

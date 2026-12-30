@@ -123,6 +123,7 @@ CONVENTIONS = {
     3: [
         ("nap3c_spelling", "Spelling — choose the correct spelling", "Spelling"),
         ("nap3c_proofread", "Proofreading — find the misspelt word", "Spelling"),
+        ("nap3c_spelltype", "Spelling — type the misspelt word correctly", "Spelling"),
         ("nap3c_homophones", "Homophones (their/there, to/too)", "Grammar and punctuation"),
         ("nap3c_sentence_punct", "Punctuation — capital letters, full stops and question marks", "Grammar and punctuation"),
         ("nap3c_speech_marks", "Speech marks", "Grammar and punctuation"),
@@ -133,6 +134,7 @@ CONVENTIONS = {
     5: [
         ("nap5c_spelling", "Spelling — choose the correct spelling", "Spelling"),
         ("nap5c_proofread", "Proofreading — find the misspelt word", "Spelling"),
+        ("nap5c_spelltype", "Spelling — type the misspelt word correctly", "Spelling"),
         ("nap5c_commas", "Commas", "Grammar and punctuation"),
         ("nap5c_proper_nouns", "Common and proper nouns", "Grammar and punctuation"),
         ("nap5c_word_classes", "Adverbs, pronouns and verbs", "Grammar and punctuation"),
@@ -143,6 +145,7 @@ CONVENTIONS = {
     7: [
         ("nap7c_spelling", "Spelling — choose the correct spelling", "Spelling"),
         ("nap7c_proofread", "Proofreading — find the misspelt word", "Spelling"),
+        ("nap7c_spelltype", "Spelling — type the misspelt word correctly", "Spelling"),
         ("nap7c_apostrophes", "Apostrophes", "Grammar and punctuation"),
         ("nap7c_commas", "Commas", "Grammar and punctuation"),
         ("nap7c_punctuation_marks", "Commas, colons and brackets", "Grammar and punctuation"),
@@ -153,6 +156,7 @@ CONVENTIONS = {
     9: [
         ("nap9c_spelling", "Spelling — choose the correct spelling", "Spelling"),
         ("nap9c_proofread", "Proofreading — find the misspelt word", "Spelling"),
+        ("nap9c_spelltype", "Spelling — type the misspelt word correctly", "Spelling"),
         ("nap9c_sentence_types", "Simple, compound and complex sentences", "Grammar and punctuation"),
         ("nap9c_clauses", "Main and subordinate clauses", "Grammar and punctuation"),
         ("nap9c_adverbials", "Adverbial phrases", "Grammar and punctuation"),

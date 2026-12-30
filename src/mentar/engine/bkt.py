@@ -35,7 +35,8 @@ _CLASS_DEFAULTS = {
 # answer_type -> node class. "expression" (B0, 2026-08-11): guessing a correct
 # algebraic expression cold is at least as unlikely as guessing a number —
 # numeric-class priors fit.
-_NUMERIC_TYPES = frozenset({"int", "decimal", "fraction", "expression"})
+# typed answers: a lucky guess is very unlikely
+_NUMERIC_TYPES = frozenset({"int", "decimal", "fraction", "expression", "word"})
 
 
 @dataclass(frozen=True)
