@@ -163,7 +163,7 @@ Nobody has integrated **curriculum-templated tutoring + built-in kid safety + lo
 
 **Mechanism (decision, 2026-06-11 — closes W2.6):** "Never child-alone-with-AI" is now backed by a concrete mechanism, phased:
 - **Phase 0 (pilot):** honor system + full transcript logging + parent review. Parent is physically present during pilot sessions; all turns logged and reviewable. Lowest friction so build focus stays on the engine.
-- **Phase 1:** add a **parent PIN gate** to start/resume a session (child cannot access without the parent entering a code). The same PIN gates escalation acknowledgment (16.3).
+- **Phase 1:** add a **parent PIN gate** to start/resume a session (child cannot access without the parent entering a code). *Changed 2026-12-30: lesson starts need no PIN; timed tests, freeze release and settings do.* The same PIN gates escalation acknowledgment (16.3).
 - Rationale: get the bones (pedagogy + safety engine) working under the lighter mechanism first; harden the enforcement mechanism when scaling to non-technical parents who need it. Recorded in SAFETY.md Layer 5.
 
 ---

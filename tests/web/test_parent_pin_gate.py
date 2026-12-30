@@ -145,6 +145,25 @@ def test_a_lesson_start_does_not_lift_a_freeze():
     assert c.post("/restart").headers["Location"].endswith("/frozen")
 
 
+@pytest.mark.parametrize("pin", [PIN, None])
+def test_a_private_window_does_not_get_round_a_freeze(pin):
+    app_mod, c = _client(pin=pin)
+    _freeze(app_mod, c)
+    other = make_test_client(app_mod, bypass_pin_gate=False)
+    other.get("/")
+    r = _start(app_mod, other)
+    assert r.status_code == 503 and b"ask a grown-up" in r.data
+    assert _learner(other) not in app_mod._controllers
+
+
+def test_a_child_cannot_choose_the_first_pin_while_an_alert_waits():
+    app_mod, c = _client(pin=None)
+    _freeze(app_mod, c)
+    r = c.post("/setup/pin", data={"new_pin": PIN, "new_pin_again": PIN})
+    assert r.status_code == 403 and b"set-parent-pin" in r.data
+    assert not parent_pin.has_pin()
+
+
 # ── releasing a freeze ───────────────────────────────────────────────────────
 
 def _freeze(app_mod, c):

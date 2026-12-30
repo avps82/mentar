@@ -991,6 +991,17 @@ def _freeze_status(learner_uuid: str) -> str:
     return "clear"
 
 
+def _alert_waiting() -> bool:
+    """Is any learner's safety freeze still waiting for a parent? A freeze belongs
+    to one browser's learner, and with no PIN to start a lesson, a private window
+    is a new learner. True when the database cannot be read."""
+    try:
+        return any(row["paused"] for row in _shared_store().learner_overview())
+    except Exception:  # noqa: BLE001 -- not knowing must not open a lesson
+        app.logger.warning("could not read the freeze state", exc_info=True)
+        return True
+
+
 def _ask_a_grown_up():
     return render_template("ask_grownup.html"), 503
 
@@ -1415,6 +1426,10 @@ def pin_settings():
         return page(f"Use at least {parent_pin.MIN_PIN_LENGTH} characters.")
     if new != request.form.get("new_pin_again", "").strip():
         return page("The two new PINs are not the same.")
+    if not exists and _alert_waiting():
+        # Whoever chooses the first PIN can clear the alert with it.
+        return page("A safety alert is waiting. Choose the PIN from a terminal on this "
+                    "computer: mentar set-parent-pin", 403)
     if exists:
         outcome, minutes = parent_pin.attempt(
             request.form.get("current_pin", "").strip(), _pin_source())
@@ -1671,6 +1686,8 @@ def learn():
         # Again under the lock: a turn that just finished may have frozen.
         if _freeze_status(learner_uuid) == "frozen":
             return redirect(url_for("frozen"))
+        if _alert_waiting():  # someone else's: not this child's handoff screen
+            return _ask_a_grown_up()
         ctrl = _get_or_create_controller(learner_uuid, subject)
         is_first_turn = ctrl.state == FSMState.SESSION_START.value
         result = ctrl.step(None) if is_first_turn else None

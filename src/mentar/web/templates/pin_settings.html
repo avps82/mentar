@@ -9,7 +9,7 @@
   <code>mentar reset-parent-pin</code>.</div>
 {% else %}
 <p class="hint">{% if exists %}Change the PIN.{% else %}This is for the grown-up. Mentar asks for this
-  PIN before a lesson or a test starts, before a paused lesson goes on, and before settings change.{% endif %}
+  PIN before a timed test starts, before a safety alert is cleared, and before settings change.{% endif %}
   Keep it from your child.</p>
 <form method="POST" action="/setup/pin">
   {% if exists %}<label>Current PIN<br><input type="password" name="current_pin" required autocomplete="off"></label><br><br>{% endif %}

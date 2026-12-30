@@ -665,6 +665,8 @@ The hosted tier (Phase 3) will require a full formal written security program be
 - Starting a lesson needs no PIN (maintainer decision, 2026-12-30: a PIN for each
   lesson was too much friction). Parent presence at the start is by parental supervision, as
   in Phase 0; the PIN does not enforce it.
+- While any safety alert is unacknowledged, no lesson opens on any browser, and the first PIN
+  can only be chosen from a terminal.
 - PIN is set during parent setup; the parent can change it at any time.
 - The PIN is stored as a salted scrypt hash locally (0600, gitignored); it is never transmitted.
 - A per-source rate limit (5 wrong attempts / 15 min window / 30 min lock) stops online brute

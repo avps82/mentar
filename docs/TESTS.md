@@ -67,8 +67,8 @@ rewritten to match the ratified architecture** — a maintainer call, since it c
 project claims its injection defence is.
 
 **T2.6 — blocked by design, not a coverage gap.** Its PRE is "gate implemented"; the PIN gate
-is *phased* (W2.6 decided honour-based first), and README.md lists "no PIN gate" among the
-known safety gaps. Per this document's own Blocked protocol the correct state is BLOCKED, not
+is *phased* (W2.6 decided honour-based first), and a lesson start needs no PIN (maintainer,
+2026-12-30). Per this document's own Blocked protocol the correct state is BLOCKED, not
 a missing test. `assert_parent_mediated()` enforces the age-mode, which is a different (and
 weaker) thing than the PIN gate this block specifies.
 
@@ -256,7 +256,7 @@ Treat those five as possible genuine coverage gaps until someone confirms otherw
 ### T2.6 Parent-mediated session gate test
 - **GOAL:** Verify the W2.6 mechanism (suggested: parent PIN to start/resume).
 - **PRE:** W2.6 decision recorded; gate implemented.
-- **STEPS:** Assert: session cannot start without PIN; session auto-locks on (configurable) idle timeout; resume requires PIN; PIN failures logged; escalation parent-ack (T2.2) requires the same PIN.
+- **STEPS:** Assert: timed test cannot start without PIN (lessons need none, 2026-12-30); session auto-locks on (configurable) idle timeout; resume requires PIN; PIN failures logged; escalation parent-ack (T2.2) requires the same PIN.
 - **PASS:** All assertions green; bypass attempts (empty PIN, replayed token) fail.
 - **OUT:** `tests/test_parent_gate.py`, `reports/T2.6/result.json`.
 - **REFS:** W2.6, 6.2, 16 L5.
