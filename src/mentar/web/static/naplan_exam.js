@@ -46,17 +46,38 @@
   var writing = document.getElementById("naplan-writing");
   if (writing) {
     var sent = writing.value, note = document.getElementById("naplan-saved"), busy = false;
+    // this window, and how many saves it has sent: its page-leave save may arrive before or
+    // after the one still on its way, and the newer words must win either way
+    var win = Math.random().toString(36).slice(2) + Date.now().toString(36), seq = 0;
+    function saveBody() {
+      var body = new URLSearchParams(new FormData(writing.form));
+      body.set("autosave", "1");
+      body.set("win", win);
+      body.set("seq", String(++seq));
+      return body;
+    }
     setInterval(function () {
       // one save at a time: a slow one must not land after, and over, a newer one
       if (busy || writing.value === sent) return;
       var value = writing.value;
       busy = true;
-      fetch(writing.form.action, {method: "POST", body: new URLSearchParams(new FormData(writing.form))})
+      fetch(writing.form.action, {method: "POST", body: saveBody()})
         .then(function (r) {
           // a safety freeze answers with its own page: go there
-          if (r.redirected && /\/frozen$/.test(r.url)) { window.location.href = r.url; return; }
-          if (r.ok) { sent = value; note.textContent = "Saved."; }
-          else note.textContent = "Not saved yet: will try again.";
+          if (r.redirected && /\/frozen$/.test(r.url)) { window.location.href = r.url; return null; }
+          return r.ok ? r.json() : Promise.reject(new Error("not saved"));
+        })
+        .then(function (d) {
+          if (!d) return;
+          if (d.saved) {
+            sent = value;
+            document.getElementById("naplan-rev").value = d.rev;
+            note.textContent = "Saved.";
+          } else {
+            note.textContent = d.elsewhere
+              ? "This writing is open in another window. Reload this page before you carry on."
+              : "Not saved: the time may be up.";
+          }
         })
         .catch(function () { note.textContent = "Not saved yet: will try again."; })
         .then(function () { busy = false; });
@@ -65,10 +86,60 @@
     writing.form.addEventListener("submit", function () { sent = writing.value; });
     window.addEventListener("pagehide", function () {
       if (writing.value !== sent && navigator.sendBeacon) {
-        navigator.sendBeacon(writing.form.action, new URLSearchParams(new FormData(writing.form)));
+        navigator.sendBeacon(writing.form.action, saveBody());
       }
     });
   }
+
+  // Put-in-order: drag the rows, or move them with the arrow buttons. The drop-downs stay
+  // as the answer (and as the way to do it without a script).
+  Array.prototype.forEach.call(document.querySelectorAll(".exam-order"), function (list) {
+    var rows = Array.prototype.slice.call(list.querySelectorAll("label"));
+    var dragged = null;
+    function place(row) { return parseInt(row.querySelector("select").value, 10) || 99; }
+    // the rows in the order the drop-downs say (a child may have used those first)
+    function tidy() {
+      Array.prototype.slice.call(list.querySelectorAll("label"))
+        .sort(function (a, b) { return place(a) - place(b); })
+        .forEach(function (r) { list.appendChild(r); });
+    }
+    tidy();
+    function number() {
+      Array.prototype.forEach.call(list.querySelectorAll("label"), function (row, i) {
+        row.querySelector("select").value = String(i + 1);
+      });
+    }
+    function move(row, step, button) {
+      tidy();
+      var all = Array.prototype.slice.call(list.querySelectorAll("label"));
+      var to = all.indexOf(row) + step;
+      if (to < 0 || to >= all.length) return;
+      list.insertBefore(row, step < 0 ? all[to] : all[to].nextSibling);
+      number();
+      button.focus();  // moving the row takes the focus away: give it back for the next press
+    }
+    rows.forEach(function (row) {
+      row.draggable = true;
+      row.addEventListener("dragstart", function (e) { dragged = row; e.dataTransfer.setData("text/plain", ""); });
+      row.addEventListener("dragover", function (e) { e.preventDefault(); });
+      row.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (!dragged || dragged === row) return;
+        tidy();
+        var all = Array.prototype.slice.call(list.querySelectorAll("label"));
+        list.insertBefore(dragged, all.indexOf(dragged) < all.indexOf(row) ? row.nextSibling : row);
+        number();
+      });
+      var value = row.querySelector(".exam-value").textContent;
+      [["↑", -1, "Move " + value + " up"], ["↓", 1, "Move " + value + " down"]].forEach(function (spec) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = spec[0]; b.className = "exam-btn";
+        b.setAttribute("aria-label", spec[2]);
+        b.addEventListener("click", function (e) { e.preventDefault(); move(row, spec[1], b); });
+        row.appendChild(b);
+      });
+    });
+  });
 
   var box = document.getElementById("naplan-timer");
   if (!box) return;

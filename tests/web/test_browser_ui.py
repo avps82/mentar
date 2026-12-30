@@ -1548,3 +1548,38 @@ def test_a_disclosure_in_the_writing_goes_to_the_handoff_page_by_itself():
         if browser:
             browser.close()
         server.stop()
+
+
+def test_put_in_order_rows_can_be_moved_with_arrows_and_the_answer_follows():
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "numeracy", 5)
+        browser.wait_for("!!document.querySelector('.exam-nav')")
+        total = browser.js("document.querySelectorAll('.exam-nav button').length")
+        for n in range(total):
+            url = browser.js("location.pathname")
+            browser.goto(server.url + f"{url}?q={n}")
+            browser.wait_for("!!document.querySelector('.exam-nav')")
+            if browser.js("!!document.querySelector('.exam-order')"):
+                break
+        assert browser.js("!!document.querySelector('.exam-order')"), "no put-in-order question"
+        values = "[...document.querySelectorAll('.exam-order .exam-value')].map(e => e.textContent)"
+        before = browser.js(values)
+        assert browser.js("[...document.querySelectorAll('.exam-order select')].every(s => s.value === '')"), \
+            "nothing is answered until the child moves something"
+        browser.js("document.querySelector('.exam-order label button[aria-label$=down]').click()")
+        after = browser.js(values)
+        assert after[:2] == [before[1], before[0]]
+        assert browser.js("[...document.querySelectorAll('.exam-order select')].map(s => s.value)") \
+            == [str(i + 1) for i in range(len(before))]
+        browser.js("document.querySelector('#naplan-form button').click()")  # save and move on
+        browser.wait_for(f"!!document.body && !location.search.includes('q={n}') || location.search.includes('q={n + 1}')")
+        browser.goto(server.url + f"{url}?q={n}")
+        browser.wait_for("!!document.querySelector('.exam-order')")
+        assert browser.js(values) == after, "the order is still there when the child comes back"
+    finally:
+        if browser:
+            browser.close()
+        server.stop()

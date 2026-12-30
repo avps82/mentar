@@ -569,7 +569,7 @@ def test_put_in_order_and_click_a_word_work_through_the_form():
     exam = _start(c, 5, "numeracy")
     _begin(c, exam)
     n, item = next((n, i) for n, i in enumerate(_items(app_mod, exam)) if i["kind"] == "order")
-    assert "<select name=\"pos0\">" in _page(c, exam, n)
+    assert "<select name=\"pos0\" aria-label=\"Place of " in _page(c, exam, n)
     order = item["answer"].split("|")
     places = {f"pos{k}": str(order.index(v) + 1) for k, v in enumerate(item["choices"])}
     _act(c, exam, uid=item["uid"], q=str(n), go="", **places)
@@ -728,6 +728,62 @@ def test_a_tab_left_open_while_frozen_still_screens_and_keeps_what_is_typed():
     assert state["responses"][item["uid"]]["response"] == story
     assert any("My uncle hurts me" in a[2] for a in _alerts(app_mod)[before:]), "the grown-up is told"
     assert c.get(f"/naplan/{exam}").headers["Location"].endswith("/frozen"), "the freeze holds"
+
+
+def test_autosave_is_honest_and_an_old_window_cannot_overwrite_newer_writing():
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+
+    def save(text, rev):
+        r = c.post(f"/naplan/{exam}/act", data={"uid": item["uid"], "q": "0", "go": "", "response": text,
+                                                 "rev": str(rev), "autosave": "1"})
+        return r.get_json()
+
+    first = save("The gate was open.", 0)
+    assert first == {"saved": True, "rev": 1, "elsewhere": False}
+    assert save("An old window writes this.", 0) == {"saved": False, "rev": 1, "elsewhere": True}
+    assert _state(app_mod, exam)[0]["responses"][item["uid"]]["response"] == "The gate was open."
+    assert save("The gate was open. I went in.", 1)["rev"] == 2
+    # a button the child presses always wins
+    _act(c, exam, uid=item["uid"], q="0", response="My final words.", go="advance", rev="0")
+    assert _state(app_mod, exam)[0]["responses"][item["uid"]]["response"] == "My final words."
+    assert save("too late", 3)["saved"] is False
+
+
+def test_a_page_leave_save_from_the_same_window_keeps_the_newest_words():
+    """The beacon carries the window's old rev when its last save is still on the way: it must
+    not be refused as "another window", and whichever lands last, the newer words stay."""
+    _skip_if_no_flask()
+    app_mod, c, _s = _client(enabled=[CONV3])
+    exam = _start(c, 3, "writing")
+    _begin(c, exam)
+    item = _items(app_mod, exam)[0]
+
+    def save(text, rev, seq, win="w1"):
+        return c.post(f"/naplan/{exam}/act", data={"uid": item["uid"], "q": "0", "go": "", "response": text,
+                                                    "rev": str(rev), "autosave": "1", "win": win,
+                                                    "seq": str(seq)}).get_json()
+
+    def stored():
+        return _state(app_mod, exam)[0]["responses"][item["uid"]]["response"]
+
+    assert save("One.", 0, 1)["saved"] is True                 # rev is now 1
+    assert save("One. Two.", 1, 2)["saved"] is True            # the save in flight lands: rev 2
+    assert save("One. Two. Three.", 1, 3)["saved"] is True     # the beacon, sent before it was told
+    assert stored() == "One. Two. Three."
+    assert save("One. Two.", 2, 2)["saved"] is False           # an older save landing last
+    assert stored() == "One. Two. Three."
+    assert save("Another window.", 1, 9, win="w2")["elsewhere"] is True
+    assert stored() == "One. Two. Three."
+
+
+def test_an_enormous_request_is_refused():
+    _skip_if_no_flask()
+    _app, c, _s = _client(enabled=[CONV3])
+    assert c.post("/speak", data={"text": "a" * 2_000_000}).status_code == 413
 
 
 if __name__ == "__main__":
