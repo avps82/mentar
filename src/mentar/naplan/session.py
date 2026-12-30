@@ -257,6 +257,15 @@ class ExamSession:
         self.state["paused"] = None
         self.state["heartbeat"] = None
 
+    def stop(self, now: datetime) -> None:
+        """A grown-up ends the test early. What was answered is marked; the rest counts
+        as not answered, as when the time runs out."""
+        if self.screen == "finished":
+            return
+        self.unpause(now)
+        self.state["stopped"] = _iso(now)
+        self._end("completed", now)
+
     def interrupt(self, now: datetime) -> None:
         """A safety freeze: stop the clock until the child is back."""
         self.unpause(now)  # one stopped clock at a time, or the overlap is given back twice

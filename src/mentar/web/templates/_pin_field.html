@@ -1,4 +1,4 @@
-{% if pin_needed() %}
+{% if pin_needed(pin_action|default('')) %}
 <label>Parent PIN<br>
   <input type="password" name="parent_pin" autocomplete="off">
 </label><br><br>

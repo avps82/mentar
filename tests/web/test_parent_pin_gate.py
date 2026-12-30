@@ -28,11 +28,13 @@ def _scratch_pin_files(monkeypatch, tmp_path):
     monkeypatch.setattr(parent_pin, "pin_path", lambda: tmp_path / "parent_pin.yaml")
 
 
-def _client(*, pin: str | None = PIN):
+def _client(*, pin: str | None = PIN, lesson: bool = True):
     pytest.importorskip("flask")
     os.environ["MENTAR_DB_PATH"] = os.path.join(tempfile.mkdtemp(), "pin.db")
     if pin:
         parent_pin.set_pin(pin)
+    if lesson:  # most tests here are about a family that switched the lesson PIN on
+        parent_pin.set_asks({**parent_pin.DEFAULT_ASKS, "lesson": True})
     import importlib
 
     import mentar.web.app as app_mod
@@ -158,6 +160,88 @@ def test_start_again_and_a_new_test_need_the_pin():
     form = {"year": "3", "domain": "numeracy"}
     assert b'name="parent_pin"' in c.post("/naplan/new", data=form).data
     assert c.post("/naplan/new", data={**form, "parent_pin": PIN}).status_code == 404
+
+
+# ── the switches ─────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("pin", [PIN, None])
+def test_by_default_a_lesson_starts_and_restarts_without_a_pin(pin):
+    app_mod, c = _client(pin=pin, lesson=False)
+    c.get("/")
+    c.post("/choose", data={"subject": _subject(app_mod)})
+    assert c.get("/learn").status_code == 200
+    _restart(app_mod)
+    assert c.get("/learn").status_code == 200
+    assert b'name="parent_pin"' not in c.post("/restart").data
+
+
+def test_only_the_pin_changes_a_switch():
+    _app, c = _client(lesson=False)
+    for current in ("", "0000"):
+        r = c.post("/setup/pin", data={"form": "asks", "lesson": "1", "current_pin": current})
+        assert r.status_code == 403
+    assert not parent_pin.asks_for("lesson") and parent_pin.asks_for("test")
+    r = c.post("/setup/pin", data={"form": "asks", "lesson": "1", "current_pin": PIN})
+    assert b"Saved" in r.data
+    assert parent_pin.asks_for("lesson")
+    assert not parent_pin.asks_for("test") and not parent_pin.asks_for("pause")
+
+
+def test_the_test_switch_off_means_no_pin_to_start_one():
+    _app, c = _client()
+    parent_pin.set_asks({"lesson": False, "test": False, "pause": True})
+    # no exam pack is on here, so past the gate is a plain "no such test"
+    assert c.post("/naplan/new", data={"year": "3", "domain": "numeracy"}).status_code == 404
+
+
+def test_a_damaged_switch_file_asks():
+    parent_pin.asks_path().write_text("{{{")
+    assert all(parent_pin.asks_for(a) for a in parent_pin.DEFAULT_ASKS)
+
+
+@pytest.mark.parametrize("pin", [PIN, None])
+def test_a_private_window_does_not_get_round_a_freeze(pin):
+    app_mod, c = _client(pin=pin, lesson=False)
+    _freeze(app_mod, c)
+    other = make_test_client(app_mod, bypass_pin_gate=False)
+    other.get("/")
+    r = _start(app_mod, other)
+    assert r.status_code == 503 and b"ask a grown-up" in r.data
+    assert _learner(other) not in app_mod._controllers
+
+
+def test_a_lesson_already_open_elsewhere_stops_at_an_alert():
+    app_mod, c = _client(lesson=False)
+    other = make_test_client(app_mod, bypass_pin_gate=False)
+    other.get("/")
+    _start(app_mod, other)
+    _freeze(app_mod, c)
+    ctrl = app_mod._controllers[_learner(other)]
+    before = len(app_mod._turn_logs[_learner(other)])
+    r = other.post("/answer", data={"answer": "5"}, headers={"HX-Request": "true"})
+    assert r.headers["HX-Redirect"] == "/learn"
+    assert app_mod._controllers[_learner(other)] is ctrl
+    said = app_mod._turn_logs[_learner(other)][before:]
+    assert [t["role"] for t in said] == ["Child"]  # kept for the parent, no tutor turn
+    form = {"year": "3", "domain": "numeracy"}
+    parent_pin.set_asks({**parent_pin.DEFAULT_ASKS, "test": False})
+    assert other.post("/naplan/new", data=form).status_code == 503
+
+
+def test_a_freeze_the_database_never_got_still_counts():
+    app_mod, c = _client(lesson=False)
+    _freeze(app_mod, c)
+    store = app_mod._shared_store()
+    store.learner_overview = lambda: []  # as if neither write had landed
+    assert app_mod._alert_waiting()
+
+
+def test_a_child_cannot_choose_the_first_pin_while_an_alert_waits():
+    app_mod, c = _client(pin=None, lesson=False)
+    _freeze(app_mod, c)
+    r = c.post("/setup/pin", data={"new_pin": PIN, "new_pin_again": PIN})
+    assert r.status_code == 403 and b"set-parent-pin" in r.data
+    assert not parent_pin.has_pin()
 
 
 # ── releasing a freeze ───────────────────────────────────────────────────────

@@ -814,9 +814,9 @@ def set_lan_mode(enabled: bool, expose_admin: bool = False) -> None:
 
 # ── Parent PIN gate (docs/design/PARENT_PIN_GATE.md) ──────────────────────────
 #
-# Starting a lesson or a test, releasing a freeze and changing grown-up settings
-# need the parent's PIN. The child's lesson pages do not. A missing or wrong PIN
-# changes nothing. Every pilot learner is parent-mediated (A19), so there is no
+# Releasing a freeze and changing grown-up settings always need the parent's PIN.
+# Starting a lesson, starting a test and pausing or stopping one are switches the
+# parent sets (parent_pin.DEFAULT_ASKS). A missing or wrong PIN changes nothing. Every pilot learner is parent-mediated (A19), so there is no
 # per-learner switch.
 
 _PIN_GATE_BYPASS = False  # tests set this True, like _SETUP_GATE_BYPASS
@@ -836,6 +836,8 @@ _PIN_PAGE_ENDPOINTS = frozenset({
     "choose", "restart", "naplan.new", "parent_ack", "parent_alert_seen",
     "setup_curriculum", "setup_save", "setup_chatgpt_login",
 })
+# The gated endpoints the parent can switch off, and which switch does it.
+_PIN_SWITCHED = {"choose": "lesson", "restart": "lesson", "naplan.new": "test"}
 # Part of a first run, before there is a PIN to ask for.
 _PIN_FIRST_RUN_ENDPOINTS = frozenset({"setup_save", "setup_chatgpt_login"})
 
@@ -846,12 +848,12 @@ def _pin_on() -> bool:
 
 def _parent_started_lesson(learner_uuid: str) -> bool:
     """May this browser's lesson run? Only once a parent started (or resumed) it."""
-    return not _pin_on() or learner_uuid in _parent_started
+    return not _pin_on() or not parent_pin.asks_for("lesson") or learner_uuid in _parent_started
 
 
-def _pin_needed() -> bool:
+def _pin_needed(action: str = "") -> bool:
     """For templates: should a form carry a PIN field?"""
-    return _pin_on() and parent_pin.has_pin()
+    return _pin_on() and parent_pin.has_pin() and (not action or parent_pin.asks_for(action))
 
 
 app.jinja_env.globals["pin_needed"] = _pin_needed
@@ -997,6 +999,19 @@ def _freeze_status(learner_uuid: str) -> str:
         app.logger.warning("could not read the freeze state", exc_info=True)
         return "unknown"
     return "clear"
+
+
+def _alert_waiting() -> bool:
+    """Is any learner's safety freeze still waiting for a parent? A freeze belongs
+    to one browser's learner, and with no PIN to start a lesson, a private window
+    is a new learner. True when the database cannot be read."""
+    if any(c.state == FSMState.ESCALATION_FREEZE.value for c in list(_controllers.values())):
+        return True  # it may be nowhere else, if the database could not be written
+    try:
+        return any(row["paused"] for row in _shared_store().learner_overview())
+    except Exception:  # noqa: BLE001 -- not knowing must not open a lesson
+        app.logger.warning("could not read the freeze state", exc_info=True)
+        return True
 
 
 def _ask_a_grown_up():
@@ -1281,6 +1296,11 @@ def _require_parent_pin():
         return None
     if not _pin_on():
         return None
+    if endpoint == "naplan.new" and _alert_waiting():  # switch off or not
+        return _ask_a_grown_up()
+    action = _PIN_SWITCHED.get(endpoint)
+    if action and not parent_pin.asks_for(action):
+        return None
 
     if not parent_pin.has_pin():
         if endpoint in _PIN_FIRST_RUN_ENDPOINTS and not _setup_is_complete():
@@ -1328,6 +1348,8 @@ def _require_parent_for_an_open_test():
     Only the page is held back: /naplan/<id>/act still takes (and screens) what the
     child typed, and a finished test's result stays open to see."""
     if request.method != "GET" or request.endpoint != "naplan.page" or not _pin_on():
+        return None
+    if not parent_pin.asks_for("test"):
         return None
     exam_id = (request.view_args or {}).get("exam_id", "")
     if exam_id in _parent_started_exams:
@@ -1411,18 +1433,30 @@ def pin_settings():
     on the network cannot reach it."""
     exists = parent_pin.record_exists()
 
-    def page(error="", status=200, done=False):
+    def page(error="", status=200, done=False, saved=False):
         return render_template("pin_settings.html", exists=exists, error=error, done=done,
+                               saved=saved, asks={a: parent_pin.asks_for(a) for a in parent_pin.DEFAULT_ASKS},
                                damaged=exists and not parent_pin.has_pin(),
                                min_length=parent_pin.MIN_PIN_LENGTH), status
 
     if request.method == "GET":
         return page()
+    if request.form.get("form") == "asks":
+        outcome, minutes = parent_pin.attempt(
+            request.form.get("current_pin", "").strip(), _pin_source())
+        if outcome != "ok":
+            return page(_pin_error_text(outcome, minutes), 423 if outcome == "locked" else 403)
+        parent_pin.set_asks({a: a in request.form for a in parent_pin.DEFAULT_ASKS})
+        return page(saved=True)
     new = request.form.get("new_pin", "").strip()
     if len(new) < parent_pin.MIN_PIN_LENGTH:
         return page(f"Use at least {parent_pin.MIN_PIN_LENGTH} characters.")
     if new != request.form.get("new_pin_again", "").strip():
         return page("The two new PINs are not the same.")
+    if not exists and _alert_waiting():
+        # Whoever chooses the first PIN can clear the alert with it.
+        return page("A safety alert is waiting. Choose the PIN from a terminal on this "
+                    "computer: mentar set-parent-pin", 403)
     if exists:
         outcome, minutes = parent_pin.attempt(
             request.form.get("current_pin", "").strip(), _pin_source())
@@ -1683,6 +1717,8 @@ def learn():
         # safety check of text from an old page builds one too (_screen_unscored).
         if not _parent_started_lesson(learner_uuid):
             return redirect(url_for("index"))  # a parent starts it from the picker
+        if _alert_waiting():  # someone else's: not this child's handoff screen
+            return _ask_a_grown_up()
         ctrl = _get_or_create_controller(learner_uuid, subject)
         is_first_turn = ctrl.state == FSMState.SESSION_START.value
         result = ctrl.step(None) if is_first_turn else None
@@ -1817,7 +1853,7 @@ def answer():
         return redirect(url_for("index"))
     if (_freeze_status(learner_uuid) != "clear"
             or learner_uuid not in _controllers or not _setup_is_complete()
-            or not _parent_started_lesson(learner_uuid)):
+            or not _parent_started_lesson(learner_uuid) or _alert_waiting()):
         return _answer_unscored(learner_uuid, hx)
 
     ctrl = _controllers.get(learner_uuid)
@@ -2033,7 +2069,7 @@ def _exam_learner_id(learner_uuid: str) -> int:
 
 def _exam_parent_pin_error() -> str:
     """For pausing and resuming a test: "" when the posted PIN is right."""
-    if not _pin_on():
+    if not _pin_on() or not parent_pin.asks_for("pause"):
         return ""
     if not parent_pin.has_pin():
         return "A grown-up needs to choose a parent PIN first (Settings, Parent PIN)."

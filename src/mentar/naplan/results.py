@@ -47,6 +47,7 @@ def pause_summary(state: dict) -> dict:
     pauses = state.get("pauses", [])
     now = bool(state.get("paused"))  # a pause that has not ended yet counts, but has no length
     return {"pauses": len(pauses) + now, "paused_now": now,
+            "stopped": bool(state.get("stopped")),
             "paused_minutes": round(sum(p["seconds"] for p in pauses) / 60)}
 
 

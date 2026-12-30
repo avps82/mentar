@@ -57,6 +57,28 @@ def pin_path() -> Path:
     return config_path().parent / "parent_pin.yaml"
 
 
+# What the parent can switch: True = that action asks for the PIN. Releasing a freeze
+# and changing settings are not here: they always ask.
+DEFAULT_ASKS = {"lesson": False, "test": True, "pause": True}
+
+
+def asks_path() -> Path:
+    return pin_path().parent / "parent_pin_asks.yaml"
+
+
+def asks_for(action: str) -> bool:
+    """Does ``action`` ask for the PIN? A damaged file asks (fails closed)."""
+    path = asks_path()
+    if not path.exists():
+        return DEFAULT_ASKS[action]
+    value = _read_record(path).get(action)
+    return value if isinstance(value, bool) else True
+
+
+def set_asks(asks: dict[str, bool]) -> None:
+    _atomic_write(asks_path(), yaml.safe_dump({a: bool(asks[a]) for a in DEFAULT_ASKS}))
+
+
 def limit_path() -> Path:
     """The per-source failed-guess counter. A sidecar of the PIN record (same
     data dir): a child must not be able to reset it by restarting the server.

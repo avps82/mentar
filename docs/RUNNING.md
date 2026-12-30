@@ -356,11 +356,20 @@ missing, `--lan` refuses to start instead of quietly falling back.
 
 ### The parent PIN
 
-Mentar asks a grown-up for a PIN before a lesson or a timed test starts, before a
-paused lesson goes on, and before settings change. It also pauses a timed test
-(“Grown-up: pause the test”, under the question); paused time does not count. You choose it in the browser the
-first time, and change it from **Settings → Parent PIN**. After the computer
-restarts Mentar, starting a lesson asks for it again.
+Mentar always asks a grown-up for a PIN before a safety alert is cleared or a frozen
+lesson goes on, and before settings change. **Settings → Parent PIN** has a switch for
+each of the rest:
+
+| Ask for the PIN to | Default |
+|---|---|
+| Start a lesson | Off |
+| Start a practice test | On |
+| Pause or stop a practice test | On |
+
+A grown-up can pause or stop a timed test (“Grown-up: pause or stop the test”, under the
+question). Paused time does not count. Stopping ends the test and marks what was answered.
+You choose the PIN in the browser the first time (from a terminal if a safety alert is
+waiting), and change it on the same page. While an alert waits, no lesson or new test opens.
 
 From a terminal on the computer running Mentar:
 

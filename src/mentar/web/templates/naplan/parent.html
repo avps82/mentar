@@ -9,6 +9,7 @@
 {% for r in rows %}
 <section class="settings-section">
   <h3>{{ r.title }} <span class="hint">{{ r.started }} · {{ r.status.replace("_", " ") }}</span></h3>
+  {% if r.result and r.result.stopped %}<p class="hint">A grown-up stopped this test early. Questions not reached count as not answered.</p>{% endif %}
   {% if r.result and r.result.pauses %}<p class="hint">Paused {{ r.result.pauses }} time{{ "s" if r.result.pauses != 1 }} by a grown-up, about {{ r.result.paused_minutes }} minutes in all. That time did not count.{{ " It is paused now." if r.result.paused_now }}</p>{% endif %}
   {% if r.open_pauses and r.open_pauses.pauses %}<p class="hint">Paused {{ r.open_pauses.pauses }} time{{ "s" if r.open_pauses.pauses != 1 }} by a grown-up so far.{{ " It is paused now." if r.open_pauses.paused_now }}</p>{% endif %}
   {% if r.result and r.result.writing is defined %}

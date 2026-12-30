@@ -9,7 +9,8 @@
   <code>mentar reset-parent-pin</code>.</div>
 {% else %}
 <p class="hint">{% if exists %}Change the PIN.{% else %}This is for the grown-up. Mentar asks for this
-  PIN before a lesson or a test starts, before a paused lesson goes on, and before settings change.{% endif %}
+  PIN before a safety alert is cleared, before settings change, and before a practice test is started,
+  paused or stopped. Once it is chosen you can switch what else asks.{% endif %}
   Keep it from your child.</p>
 <form method="POST" action="/setup/pin">
   {% if exists %}<label>Current PIN<br><input type="password" name="current_pin" required autocomplete="off"></label><br><br>{% endif %}
@@ -19,6 +20,20 @@
     <input type="password" name="new_pin_again" required minlength="{{ min_length }}" autocomplete="off"></label><br><br>
   <button class="btn" type="submit">Save</button>
 </form>
+{% if exists %}
+<h2>Also ask for the PIN to</h2>
+<form method="POST" action="/setup/pin">
+  <input type="hidden" name="form" value="asks">
+  {% for key, label in [("lesson", "Start a lesson"), ("test", "Start a practice test"),
+                        ("pause", "Pause or stop a practice test")] %}
+  <label><input type="checkbox" name="{{ key }}" value="1" {% if asks[key] %}checked{% endif %}> {{ label }}</label><br>
+  {% endfor %}
+  <p class="hint">Clearing a safety alert and changing settings always ask.</p>
+  <label>Current PIN<br><input type="password" name="current_pin" required autocomplete="off"></label><br><br>
+  <button class="btn" type="submit">Save choices</button>
+  {% if saved %}<b>Saved.</b>{% endif %}
+</form>
+{% endif %}
 <p class="hint">Forgotten it later? Run <code>mentar reset-parent-pin</code> in a terminal on this computer.</p>
 {% endif %}
 <p><a href="/">Back</a></p>

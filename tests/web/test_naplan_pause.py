@@ -170,3 +170,38 @@ def test_the_parent_page_counts_a_pause_that_is_still_going_on(test_app):
     client.post(f"{url}/act", data={"go": "unpause", "parent_pin": PIN})
     page = client.get("/parent/naplan").get_data(as_text=True)
     assert "Paused 1 time by a grown-up so far." in page and "paused now" not in page
+
+
+# ── stopping, and the switch ─────────────────────────────────────────────────
+
+def test_stopping_needs_the_pin_and_marks_what_was_answered(test_app):
+    client, url, state = test_app
+    uid = _uid(client, url)
+    client.post(f"{url}/act", data={"go": "stop", "uid": uid, "response": "A", "parent_pin": "0000"})
+    assert state()["screen"] == "testlet"
+    client.post(f"{url}/act", data={"go": "stop", "uid": uid, "response": "B", "parent_pin": PIN})
+    assert state()["screen"] == "finished" and state()["stopped"]
+    assert state()["responses"][uid]["response"] == "B"
+    assert client.get(url).status_code == 200
+    assert "stopped this test early" in client.get("/parent/naplan").get_data(as_text=True)
+
+
+def test_a_paused_test_can_be_stopped(test_app):
+    client, url, state = test_app
+    client.post(f"{url}/act", data={"go": "pause", "parent_pin": PIN})
+    client.post(f"{url}/act", data={"go": "stop"})
+    assert state()["paused"]
+    client.post(f"{url}/act", data={"go": "stop", "parent_pin": PIN})
+    assert state()["screen"] == "finished" and not state()["paused"]
+
+
+def test_with_the_switch_off_pause_and_stop_need_no_pin(test_app):
+    client, url, state = test_app
+    parent_pin.set_asks({**parent_pin.DEFAULT_ASKS, "pause": False})
+    page = client.get(url).get_data(as_text=True)
+    assert 'id="naplan-pause"' in page and 'name="parent_pin"' not in page
+    client.post(f"{url}/act", data={"go": "pause"})
+    assert state()["paused"]
+    client.post(f"{url}/act", data={"go": "unpause"})
+    client.post(f"{url}/act", data={"go": "stop"})
+    assert state()["screen"] == "finished"

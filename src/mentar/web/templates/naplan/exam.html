@@ -16,7 +16,7 @@
     <li>You have {{ sections[0] }} minutes.</li>
     {% endif %}
     <li>No hints, and you will not see whether an answer is right.</li>
-    <li>The clock keeps going once you start. Only a grown-up can pause it.</li>
+    <li>The clock keeps going once you start. A grown-up can pause it.</li>
     <li>You can move between questions and change answers until you leave a part.</li>
     {% if domain == "writing" %}<li>You will be given one task. Some are stories, some persuade. A grown-up reads it afterwards.</li>{% endif %}
     {% if domain == "conventions" %}<li>Spelling comes first, then grammar and punctuation, on one clock. You need sound.</li>{% endif %}
@@ -35,8 +35,10 @@
   <p>The clock is stopped with {{ seconds_left // 60 }}:{{ "%02d" % (seconds_left % 60) }} left. A grown-up can start it again.</p>
   <form method="POST" action="{{ action }}">
     <input type="hidden" name="q" value="{{ resume_q }}">
-    {% include "_pin_field.html" %}
+    {% with pin_action="pause" %}{% include "_pin_field.html" %}{% endwith %}
     <button type="submit" class="exam-btn" name="go" value="unpause">Carry on with the test</button>
+    {# no script here to ask "are you sure": without a PIN, stop from the question page #}
+    {% if pin_needed("pause") %}<button type="submit" class="exam-link" name="go" value="stop">Stop the test</button>{% endif %}
   </form>
 
 {% elif screen in ("testlet", "section_end") %}
@@ -142,12 +144,13 @@
     </form>
   {% endif %}
   {# A separate form: what is on screen goes with it (naplan_exam.js), so nothing typed is lost. #}
-  <details class="exam-pause"><summary>Grown-up: pause the test</summary>
+  <details class="exam-pause"><summary>Grown-up: pause or stop the test</summary>
     <form method="POST" action="{{ action }}" id="naplan-pause">
-      <input type="hidden" name="go" value="pause">
       <input type="hidden" name="q" value="{{ index|default(0) }}">
-      {% include "_pin_field.html" %}
-      <button type="submit" class="exam-btn">Pause</button>
+      {% with pin_action="pause" %}{% include "_pin_field.html" %}{% endwith %}
+      <button type="submit" class="exam-btn" name="go" value="pause">Pause</button>
+      <button type="submit" class="exam-link" name="go" value="stop">Stop the test</button>
+      <p class="hint">Stopping ends the test and marks what has been answered.</p>
     </form>
   </details>
   <script src="/static/naplan_exam.js"></script>
