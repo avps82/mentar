@@ -289,7 +289,7 @@ def test_dry_run_ready_releases_notes(tmp_path):
     text = notes.read_text()
     assert "## Features" in text and "901-mentar-feature-a" in text
     assert "## Fixes and other changes" in text and "902-mentar-fix-a" in text
-    assert "untracked fix" in text
+    assert text.count("untracked fix") == 1
     # Dry run pushes nothing: remotes unchanged.
     for remote in (r.forgejo, r.public):
         out = subprocess.run(["git", "ls-remote", str(remote)], check=True, capture_output=True, text=True).stdout
@@ -328,6 +328,7 @@ def test_card_named_in_pr_title_counts_as_merged(tmp_path, mention):
     notes = (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text()
     assert "901-mentar-feature-a" in notes
     assert "- 999" not in notes
+    assert f"- Feature A {mention}" in notes and "Merge pull request '" not in notes
 
 def test_card_named_in_pr_title_for_other_version_refused(tmp_path):
     r = make_repo(tmp_path)

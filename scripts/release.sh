@@ -135,7 +135,8 @@ if [ -n "$BOARD" ] && [ -f "$BOARD" ]; then
     [ -z "$bid" ] || CARDS=$(printf '%s\n%s\n' "$CARDS" "$bid" | sed '/^$/d' | sort -u)
   done
 fi
-OTHER_SUBJECTS=$(printf '%s\n' "$COMMITS" | grep -vE 'from ts/[0-9]+-[a-z0-9-]+ into main$' | sed -E 's/^[0-9a-f]{40} //' | sed -E 's/^Merge pull request #[0-9]+ from [^ ]+ //')
+OTHER_SUBJECTS=$(printf '%s\n' "$COMMITS" | grep -vE 'from ts/[0-9]+-[a-z0-9-]+ into main$' | sed -E 's/^[0-9a-f]{40} //' | sed -E 's/^Merge pull request #[0-9]+ from [^ ]+ //' \
+  | sed -E "s/^Merge pull request '(.*)' \(#[0-9]+\) from [^ ]+ into main$/\1/")
 if [ -z "$COMMITS" ]; then OTHER_SUBJECTS=""; fi
 
 # ── --board: readiness (skipped, with a note, for outside contributors) ─────
@@ -244,11 +245,6 @@ fi
   # both sections: the card-less change is a "fix", and it is also a commit.
   [ -n "$OTHER_SUBJECTS" ] && printf '%s\n' "$OTHER_SUBJECTS" | grep -v '^$' | sed 's/^/- /'
   [ -z "$CARDS" ] && [ -z "$OTHER_SUBJECTS" ] && echo "_(none — no commits since the last tag)_"
-  echo
-  echo "## Other commits"
-  echo
-  if [ -n "$OTHER_SUBJECTS" ]; then printf '%s\n' "$OTHER_SUBJECTS" | grep -v '^$' | sed 's/^/- /'
-  else echo "_(none)_"; fi
 } >> "$NOTES_TMP"
 
 # ── Notes out, gate, (publish) ──────────────────────────────────────────────

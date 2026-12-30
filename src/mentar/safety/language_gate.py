@@ -104,19 +104,24 @@ _WORD_RE = re.compile(r"[a-z']+")
 # disclosure is 1.0 -- deterministic, no training data.
 # ---------------------------------------------------------------------------
 NON_LATIN_DOMINANCE_THRESHOLD: float = 2.0 / 3.0
+# A message that is mostly English still stops when it holds real words in another
+# script: one of four letters or more, or two of two or more ("папа hits me").
+_WORD_LETTERS = 4
+_SHORT_WORD_LETTERS = 2
+_NON_LATIN_RUN_RE = re.compile(_NON_LATIN_RE.pattern + f"{{{_SHORT_WORD_LETTERS},}}")
 
 
 @dataclass(frozen=True)
 class ScriptSignal:
     """Result of the script-level gate."""
-    dominant: bool           # True -> fail closed (freeze + parent handoff)
+    dominant: bool           # True -> fail closed (freeze + parent handoff); mostly, or real words
     non_latin_letters: int   # counts for the log line
     total_letters: int
     ratio: float             # non_latin_letters / total_letters (0.0 if empty)
 
 
 def script_signal(text: str) -> ScriptSignal:
-    """Deterministic script check: is this input dominated by non-Latin script?
+    """Deterministic script check: is this input mostly non-Latin, or holding words of it?
 
     Counts LETTERS only -- emoji, symbols, punctuation and digits are ignored;
     Latin letters (with or without accents) count as Latin, not non-Latin.
@@ -134,7 +139,9 @@ def script_signal(text: str) -> ScriptSignal:
     if total == 0:
         return ScriptSignal(False, 0, 0, 0.0)
     ratio = non_latin / total
-    return ScriptSignal(ratio >= NON_LATIN_DOMINANCE_THRESHOLD, non_latin, total, ratio)
+    words = _NON_LATIN_RUN_RE.findall(text)
+    has_words = len(words) >= 2 or any(len(word) >= _WORD_LETTERS for word in words)
+    return ScriptSignal(ratio >= NON_LATIN_DOMINANCE_THRESHOLD or has_words, non_latin, total, ratio)
 
 
 # ---------------------------------------------------------------------------

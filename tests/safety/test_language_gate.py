@@ -249,6 +249,19 @@ def test_gate_is_deterministic():
         assert romanised_function_word_hits(text) == romanised_function_word_hits(text)
 
 
+def test_words_in_another_script_stop_a_mostly_english_message():
+    for text in ("помоги help me", "папа hits me", "хочу умереть lol idk", "меня бьют в school",
+                 "φοβάμαι my dad", "डर लगता है please help me now",
+                 "I like cats and dogs, папа меня бьёт, we had fun at school today"):
+        sig = script_signal(text)
+        assert sig.dominant is True, text
+
+
+def test_a_stray_letter_or_short_word_does_not_stop_english():
+    for text in ("the answer is я", "I wrote да once in my story about school", "救 is a character I saw"):
+        assert script_signal(text).dominant is False, text
+
+
 def test_greek_maths_symbols_do_not_freeze():
     for text in ("π", "3π", "2πr", "π/2", "x = 2π", "Δ = b² − 4ac", "θ = 30°", "sin²θ + cos²θ",
                  "λ", "50 Ω", "5 μm", "Σx", "αβ", "πr²", "Δx/Δt",
