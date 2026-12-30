@@ -1,2258 +1,1858 @@
-# Graph Report - .  (2026-08-11)
+# Graph Report - mentar  (2026-12-31)
 
 ## Corpus Check
-- 253 files · ~334,777 words
-- Verdict: corpus is large enough that graph structure adds value.
+- cluster-only mode — file stats not available
 
 ## Summary
-- 4356 nodes · 5720 edges · 966 communities (331 shown, 635 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 609 edges (avg confidence: 0.67)
-- Token cost: 603,967 input · 158,056 output
+- 7298 nodes · 14147 edges · 449 communities (310 shown, 139 thin omitted)
+- Extraction: 78% EXTRACTED · 22% INFERRED · 0% AMBIGUOUS · INFERRED: 3136 edges (avg confidence: 0.94)
+- Token cost: 33,016 input · 5,747 output
 
 ## Community Hubs (Navigation)
-- Bundled htmx.js Library
-- Arithmetic Claim Verification
+- Web App Core
+- HTTP Smoke Testing
+- Item Bank Generation
+- English Curriculum Items
+- Documentation and Scaffolds
+- Numeric Answer Verification
+- NAPLAN Math Items
+- Browser UI Testing
+- Git Security Testing
+- Exam Mode Testing
+- Project Configuration Docs
+- Math Curriculum Items
+- Safety Escalation Testing
+- Explain Mode Logic
+- Session Controller Logic
+- Local Runtime Setup
+- Learner Data Storage
+- Model Auto-Selection
+- Curriculum Template Loading
+- Parent PIN Management
+- First-Run Setup Gate
+- Answer Verification Logic
+- NAPLAN Item Generation
+- Exam Mode Timing
+- Arithmetic Step Rendering
+- Senior Maths Generators
 - Session FSM Controller
-- ZIM Fetch and Grounding Sources
-- Show-Human-Working Add/Sub/Mult Steps
-- AU Maths Item Generators
-- Answer Verifier Core
-- Learner Data Store
-- Runtime Verifier Integration Tests
-- Long Division Step Grid
+- Arithmetic Step Tests
+- Safety Trigger Tests
+- Reading Comprehension Engine
+- Generic Item Registry
+- Parent PIN Gate
+- Project Documentation
+- Algebra Item Generators
+- Exam Session State
+- Safety Escalation Classifier
+- NAPLAN Exam Mode
+- Template Validation CLI
+- Reading Passage Validator
+- Junior Strand Items
+- Math Item Generators
+- Safety Screening Logic
+- Arithmetic Step Visualization
+- Visual Question Rendering
+- LLM Backend Configuration
+- Answer Verification Tests
+- Parent Progress Reporting
+- Arithmetic Operand Extraction
+- Arithmetic Claim Verification
+- Codex Backend Testing
+- Codex Authentication Management
+- Safety Freeze Testing
+- Project Documentation
+- LLM Output Cleanup
+- Source Scope Validation
+- Exam Item Definitions
+- Dialogue Controller Tests
+- CLI Setup Testing
+- Output Safety Screening
+- Arithmetic Verification Engine
+- Binary Build Pipeline
+- Science Item Generation
+- Zim Reader Tests
+- Exam Session State Machine
+- Junior Maths Item Generation
+- Year 1 Item Generation
+- Grammar Agreement Tests
+- Grounding Degradation Logic
+- Session FSM Conformance
+- Fraction Parsing Utilities
+- Server Mode Tests
+- Grounding Design Documentation
+- Step Grid Visualization
+- Spelling Testlet Assembly
+- Numeric Verification Logic
+- Documentation Path Checker
+- NAPLAN Practice Tests
+- Topic Navigation Flow
+- Misconception Scoring Evaluation
+- Visual Scaffold Routing
+- Grounding Safety Wrapper
+- Curriculum Toggle Tests
 - Science Item Generators
-- AU English Item Generators
-- Expression Equivalence Verifier Tests
-- Output Safety Guard
-- KST Fringe / Mastery Tests
-- More Maths Item Generators
-- Verifier Checker Functions
-- Grounding Source-Map and Scope Guard
-- ZIM Reader Tests
-- Grounding Passage Resolution
-- Escalation Danger-Trigger Safety Tests
-- Escalation Non-Trigger Safety Tests
-- Web App Routes
-- Show-Human-Working Integration Tests
-- Curriculum Template Loader
-- Learner Data Model Tests (T3.6)
-- BKT Mastery Update
-- Chemical Equation Balancer
-- Grounding Degradation Contract Tests
-- Visual Scaffolds Index
-- Test Stale Mastery
-- Controller
-- Test Verify Numeric
-- Test Safety Wrapper
-- Test Session Resume
-- Test Validate Template
-- Test Progress
-- Main
-- Test Verify Numeric
-- Test Verify Numeric Decimal
-- Validate Template
-- Remainder Plan
-- Readme
-- Test Template Catalog
-- Visual Scaffold
-- Test Setup Gate
-- Au English Items
-- Test Elaborate
-- Agents
-- Readme
-- Test Eval Cmd
-- Test Micro Learning
-- Test Probe Help Pressed
-- Score Misconception
-- Test Score Safety
-- Store
-- Test Db Logging
-- Test Dataset V1
-- Test Curriculum Toggle
-- Judge Responses
-- Pairwise
-- Test Arithmetic Steps
-- Test Help Explain Verified
-- Test Select Next
-- Readme
-- Adapter
-- Test Handoff Wording
-- Test Controller
-- Test Controller
-- Test Uncovered Nodes
-- Test Arithmetic Steps
-- Test Prompt Registry
-- Test App Smoke
-- Test App Smoke
-- Claude
-- Readability
-- Test Score Responses
-- Controller
-- Test Arithmetic Steps
-- Au Items
-- Cache
-- Autoselect
-- Test Credential Guard
-- Test Controller
-- Test Escalation Resume
-- Test Subject Prompt
-- Test Au Items
-- Doc Audit
-- Safety
-- Spec
-- Test App Smoke
-- Practice Items
-- Resolve
-- Test Assent
-- Test Escalation Fallback
-- Test Practice Items
-- Conftest
-- Arithmetic Steps
-- Model Roster
-- Schema
-- Schema
-- Au Items
-- Ggufparser
-- App
-- App
-- Test Datamodel
-- Test Judge Responses
-- Test Escalation Wiring
-- Remainder Plan
-- Fractions
-- Year1 12 Science Templates Reference
-- Test Store Threadsafe
-- Escalation
-- Test Progress
-- Test Controller
-- Test Escalation
-- Interaction Scope
-- Spec
-- Test Escalation
-- Test Rng Seed Replay
-- Test Session Fsm
-- Test Probe Classify
-- Test Escalation
-- Test Escalation
-- Test Escalation
-- G2 Maths
-- Flow
-- Eval Results
-- Safety
-- Session Fsm
-- App
-- Schema
-- App
-- Test Setup Cmd
-- Test Datamodel
-- Doc Audit
-- Remainder Plan
-- P5 Maths
-- W1.2 Eval Tooling
-- W6.3 Pilot Interface
-- Eval Results
-- Running
-- Schema
-- Schema
-- Schema
-- Graphify Curriculum
-- Security
-- Test Arithmetic Steps
-- Test Pairwise
-- Test Verify Numeric
-- Test Autoselect Llama App
-- Test Escalation
-- Test Escalation
-- Test Escalation
-- Explain Method Audit
-- Year11 Maths
-- Phase0 Status
-- Htmx4 Migration Plan
-- Model
-- Phase0
-- Phase0
-- Tests
-- Models
-- Test Arithmetic Steps
-- Test Answer Modes
-- Spec
-- Year3 Maths
-- Year4 Maths
-- Year7 English
-- C2 Maths
-- P6 Maths
-- S2 Maths
-- R16 Release Plan
-- W7 Grounding Reader
-- Hardware Requirements
-- Safety Age Modes V0
-- Model
-- Phase0
-- Safety
-- Readme
-- Schema
-- Validate Dataset
-- App
-- App
-- Test Au English Items
-- Test Verify Numeric Decimal
-- Test Extraction Quality
-- R16 Release Plan
-- Store
-- Ci
-- Contributing
-- Year2 Maths
-- Year6 Science
-- Year9 Maths
-- P2 Maths
-- P5 English
-- P6 English
-- S2 English
-- G2 English
-- Hybrid Content Architecture
-- Media And Interactivity
-- W1.2B Mathtutorbench
-- Phase0 Status
-- W3.3 Bkt
-- W7 Grounding Reader
-- Year1 12 English Templates Reference
-- Llm Compatibility
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Overview
-- Session Fsm
-- Spec
-- Spec
-- Tests
-- Schema
-- Test Smoke
-- Check Backend
-- Test Micro Learning
-- Build Fixture Zim
-- Agents
-- Year10 Maths
-- Readme
-- Claude
-- Claude
-- System Prompt
-- R16 Release Plan
-- Contributing
-- Contributing
-- Year5 Maths
-- Year7 Maths
-- P3 Maths
-- Reversible Change
-- Phase0 Status
-- Content Licenses
-- Multi Country
-- Multi Country
-- R16 Release Plan
-- W2.2 Escalation
-- W2.2 Escalation
-- W2.2 Signposting Decision Prep
-- Year7 12 Math Templates Reference
-- License Audit
-- Phase0
-- Phase0
-- Phase0 Status
-- Au Items
-- Phase0
-- Remainder Plan
-- Remainder Plan
-- Coppa
-- Eu Ai Act
-- Tests
-- Settings
-- Au English Items
-- Agents
-- Agents
-- Review 2026 07 03
-- Turn
-- Readme
-- Contributing
-- Contributing
-- Template
-- Pilot Fractions
-- Year6 Maths
-- Year7 Science
-- P4 Maths
-- G4 Maths
-- Multiplication
-- Habitats
-- Architecture
-- Content Licenses
-- Content Licenses
-- Comprehensive Math Templates Reference
-- Multi Country
-- Multi Country
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- Ui Requirements
-- W2.2 Escalation
-- W3.3 Bkt
-- Year1 12 Science Templates Reference
-- Explain Method Audit
-- Model
-- Phase0
-- Phase0
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Pilot Consent
-- Pilot Runbook
-- Pilot Runbook
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Curriculum
-- Remainder Plan
-- Remainder Plan
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Spec
-- Spec
-- Spec
-- Tests
-- Run.Example
-- Rubric
-- Schema
-- Schema
-- Review 2026 07 03
-- Setup
-- Subjects
-- Test Startup Validation
-- Phase0 Status
-- Transfer Question Gen
-- Inference.Example
-- Readme
-- Conftest
-- Magnetism
-- Year6 English
-- Year8 English
-- C2 English
-- C4 Maths
-- C4 Maths
-- C5 English
-- C5 Maths
-- C5 Maths
-- C6 English
-- C6 Maths
-- C7 Maths
-- English
-- Science
-- P3 Maths
-- P4 Maths
-- S1 Maths
-- G3 Maths
-- G4 Maths
-- G5 English
-- G5 Maths
-- G5 Maths
-- G6 English
-- G6 Maths
-- G7 Maths
-- Percentages
-- Adaptations
-- Dissolving
-- Content Licenses
-- Content Licenses
-- Comprehensive Math Templates Reference
-- Comprehensive Math Templates Reference
-- Htmx4 Migration Plan
-- Multi Country
-- Multi Country
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- Safeguards Review Packet
-- Safeguards Review Packet
-- Safeguards Review Packet
-- Show Human Working Layout Reference
-- Ui Requirements
-- Ui Requirements
-- Ui Requirements
-- W1.2 Eval Tooling
-- W2.2 Signposting Decision Prep
-- Running
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year7 12 Math Templates Reference
-- Year7 12 Math Templates Reference
-- Eval Results
-- Explain Method Audit
-- Model
-- Phase0
-- Phase0
-- Phase0
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Running
-- Safety
-- Safety
-- Safety
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Tests
-- Tests
-- Tests
-- R16 Release Plan
-- Phase0 Status
-- Readme
-- Readme
-- Ggufparser
-- Learner
-- Parent
-- Progress
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Bootstrap
-- Pre Commit
-- Phase0 Status
-- Init
-- Init
-- Init
-- Au English Items
-- Au English Items
-- Au English Items
-- Au Items
-- Au Items
-- Au Items
-- Init
-- Itemgen
-- Init
-- Init
-- Init
-- Init
-- Test Controller
-- Test Controller
-- Test Controller
-- Test Controller
-- Test Controller
-- Test Controller
-- Test Controller
-- Test Controller
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Test App Smoke
-- Ask Local
-- Claude
-- Claude
-- Claude
-- Claude
-- Spec
-- Inference.Example
-- Inference.Example
-- Inference.Example
-- Readme
-- Contributing
-- Contributing
-- Template
-- Phase0 Status
-- Year10 Maths
-- Year10 Maths
-- Year11 Maths
-- Year12 Maths
-- Year2 English
-- Year2 English
-- Year2 English
-- Year2 English
-- Year2 Science
-- Year2 Science
-- Year2 Science
-- Year3 English
-- Year3 English
-- Year3 English
-- Year3 English
-- Year3 Science
-- Year3 Science
-- Year3 Science
-- Year4 English
-- Year4 English
-- Year4 English
-- Year4 English
-- Year4 Science
-- Year4 Science
-- Year4 Science
-- Year5 English
-- Year5 English
-- Year5 English
-- Year5 Maths
-- Year5 Maths
-- Year5 Science
-- Year5 Science
-- Year5 Science
-- Year6 English
-- Year6 English
-- Year6 English
-- Year6 Maths
-- Year6 Maths
-- Year7 Maths
-- Year7 Maths
-- Year7 Maths
-- Year7 Maths
-- Year7 Science
-- Year8 English
-- Year8 English
-- Year8 English
-- Year8 Maths
-- Year8 Maths
-- Year8 Maths
-- Year8 Maths
-- Year8 Maths
-- Year8 Science
-- Year8 Science
-- Year8 Science
-- C2 English
-- C2 English
-- C2 English
-- C4 English
-- C4 English
-- C4 English
-- C4 English
-- C4 Maths
-- C4 Maths
-- C5 English
-- C5 English
-- C5 Maths
-- C5 Maths
-- C5 Maths
-- C6 English
-- C6 English
-- C6 Maths
-- C6 Maths
-- C6 Maths
-- C7 English
-- C7 English
-- C7 English
-- C7 English
-- C7 Maths
-- C7 Maths
-- C8 English
-- C8 English
-- C8 English
-- C8 English
-- C8 Maths
-- Square numbers
-- C8 Maths
-- Class3 Maths
-- Class3 Maths
-- Class3 Maths
-- Class3 Maths
-- Class3 Maths
-- English
-- English
-- English
-- Maths
-- Maths
-- Maths
-- Science
-- P2 English
-- P2 English
-- P2 English
-- P2 English
-- P2 English
-- P2 Maths
-- P3 English
-- P3 English
-- P3 English
-- P3 English
-- P3 English
-- P3 Maths
-- P4 English
-- P4 English
-- P4 Maths
-- P4 Maths
-- P4 English
-- P4 English
-- P4 English
-- S1 English
-- S1 English
-- S1 English
-- S1 English
-- S1 Maths
-- S1 Maths
-- S1 Maths
-- G3 English
-- G3 English
-- G3 English
-- G3 English
-- G4 English
-- G4 English
-- G4 English
-- G4 English
-- G4 Maths
-- G5 English
-- G5 English
-- G5 Maths
-- G5 Maths
-- G5 Maths
-- G6 English
-- G6 English
-- G6 Maths
-- G6 Maths
-- G6 Maths
-- G7 English
-- G7 English
-- G7 English
-- G7 English
-- G7 English
-- G7 Maths
-- G7 Maths
-- G7 Maths
-- G7 Maths
-- Grammar
-- Odd One Out
-- Vocabulary
-- Word Forms
-- Negative Numbers
-- Number Patterns
-- Place Value
-- Body Systems
-- Cell Structures
-- Circuits
-- Energy Sources
-- Habitats
-- Heat Energy
-- Heat Energy
-- Magnetism
-- Materials Change
-- Mixtures
-- Solar System
-- Sound
-- Vertebrates
-- Index
-- Light Materials
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Architecture
-- Content Licenses
-- Content Licenses
-- Content Licenses
-- Content Licenses
-- Content Licenses
-- Comprehensive Math Templates Reference
-- Comprehensive Math Templates Reference
-- Comprehensive Math Templates Reference
-- Comprehensive Math Templates Reference
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Grounding Zim Reference Hermit
-- Index
-- Interaction Scope
-- Interaction Scope
-- Multi Country
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- R16 Release Plan
-- Show Human Working Layout Reference
-- Ui Requirements
-- Ui Requirements
-- Ui Requirements
-- Ui Requirements
-- Ui Requirements
-- W1.2 Eval Tooling
-- W1.2 Eval Tooling
-- W2.2 Escalation
-- W3.3 Bkt
-- W3
-- W5.6 Decision Prep
-- W5.6 Decision Prep
-- W6.3 Pilot Interface
-- W7 Grounding Reader
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 English Templates Reference
-- Year1 12 Science Templates Reference
-- Qualitative Verification
-- Year1 12 Science Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Year1 6 Math Templates Reference
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Doc Audit
-- Explain Method Audit
-- Explain Method Audit
-- Architecture V0
-- Architecture V0
-- Architecture V0
-- Architecture V0
-- Architecture V0
-- Safety Guardrails V0
-- Safety Guardrails V0
-- Phase0
-- Phase0
-- Phase0
-- Phase0
-- Phase0
-- Phase0
-- Phase0
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Phase0 Status
-- Pilot Runbook
-- Pilot Runbook
-- Pilot Runbook
-- Pilot Runbook
-- Pilot Runbook
-- Pilot Runbook
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Remainder Plan
-- Eu Ai Act
-- Gdpr K
-- Running
-- Running
-- Running
-- Running
-- Running
-- Running
-- Running
-- Running
-- Running
-- Running
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Safety
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Spec
-- Tests
-- Tests
-- Tests
-- Tests
-- Tests
-- Tests
-- Tests
-- Tests
-- Au Items
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Models
-- Vllm.Example
-- Readme
-- Promptfooconfig
-- Promptfooconfig
-- Path
-- Readme
-- Readme
-- Phase0 Status
-- GenFn
-- Graph
-- Phase0 Status
-- LLMCall
-- Mastery
-- Pyproject
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- Review 2026 07 03
-- src/mentar/do_score
-- .vendor/ PyYAML
-- Review 2026 07 03
-- Random
-- Path
-- Random
-- Random
-- Enum
-- str
-- Path
-- Path
-- Base
-- Test Itembank
-- Test Autoselect
+- Grounding Resolution Logic
+- Help Loop Control
+- Path Management Tests
+- Model Evaluation Framework
+- Database Session Storage
+- System Architecture Docs
+- Build Plan Specifications
+- Database Store Adapter
+- Item Presentation Logic
+- Math Expression Equivalence
+- Freeze Restart Safety
+- Dependency License Audit
+- Live Question State
+- Visual Question Rendering
+- Item Bank Sampling
+- Micro Learning Controller
+- ChatGPT OAuth Flow
+- Eval Dataset Pipeline
+- Cloud Consent Management
+- Knowledge Fringe Computation
+- Credential Leak Guard
+- BKT Mastery Updates
+- English Content Generators
+- ZIM Archive Access
+- Learner Data Model Tests
+- Codex Auth Handling
+- Web App Infrastructure
+- Explain Mode Infrastructure
+- Place Value Generators
+- Pinned Session Logic
+- Session Resume Logic
+- Age Mode Safety
+- Core Engine Components
+- SQLite Learner Store
+- DB Logging Tests
+- Visual Scaffold Rules
+- Decimal Parsing Logic
+- Probe Help State Tests
+- Language Gate Wiring Tests
+- Chemical Equation Balancing
+- Fringe Node Selection Policy
+- Emotion Claim Scoring
+- Session State Transition Tests
+- LLM Dispatch Retry Logic
+- Escalation Safeguarding Tests
+- Project Planning and Infrastructure
+- Output Safety Gate
+- Web UI and Curriculum
+- ZIM HTML Extraction
+- Learner SQLite Storage
+- ZIM Source Location Handling
+- ZIM Materialization Tests
+- Elaborate Help Prompt Tests
+- Dropped Text Safety Tests
+- Theme Contrast Validation
+- Session FSM and Help
+- Model Evaluation Pipeline
+- Parent PIN Security Design
+- Project Specification & Roadmap
+- Judge Response Testing
+- Mastery Recomputation Logic
+- Safety Classification Engine
+- Inference Backend Configuration
+- CSRF Protection Testing
+- Host Allowlist Security
+- BKT Mastery Engine
+- Math & Science Templates
+- International Curriculum References
+- UI Design & Compliance
+- Licensing & Release Gates
+- Practice Item Generation
+- Item Bank & Auditing
+- Windows Console Encoding
+- Visual Question Generation
+- Multiplication Step Logic
+- Concern Tier Escalation
+- Help Explanation Verification
+- Australian Curriculum Item Generation
+- Locale Text Localization
+- ChatGPT Login Authentication
+- OKF Bundle Conformance
+- Documentation Claim Validation
+- Answer Mode Registry
+- Curriculum Pack Licensing
+- Multi-Country Template Management
+- Safety and Escalation Design
+- Australian English Item Sources
+- System Architecture and Schema
+- Concept Graph Computation
+- Passage Caching System
+- ZIM File Downloading
+- Parent Consent Management
+- Handoff Message Validation
+- Transcript Immutability Enforcement
+- BKT Observation Logging
+- Uncovered Node Failure Handling
+- Division Grid Logic
+- Session Persistence and Resume
+- Curriculum Content Definitions
+- Explanation Verification and Parsing
+- Country Reference Generation
+- CLI Tools and Auditing
+- Frontend Settings and UI
+- Web Interface Templates
+- Escalation and Resume Logic
+- Grounding Test Fixtures
+- LAN Access Control Tests
+- Release Status and TTS
+- System Documentation and Specs
+- Project Configuration and Licensing
+- Numeric Verifier and BKT
+- System Architecture Overview
+- Licensing and Pilot Data
+- Evaluation Pipeline Orchestration
+- AI Transparency Assent Logic
+- Deferred Probe Mastery Logic
+- Escalation Fallback Logging
+- Session Restart Logic
+- Science Curriculum Scaffolds
+- Arithmetic Visual Scaffolds
+- BKT Mastery Modeling
+- Inference Configuration Setup
+- Pairwise Item Evaluation
+- Session RNG Replay
+- Mastery Threshold Logic
+- Web Speech Synthesis
+- Escalation Persistence Wiring
+- Web UI Templates
+- Signed Arithmetic Steps
+- Stale Mastery Detection
+- Practice Item Generation
+- UI Component Templates
+- Answer Form Validation
+- Input Handling Edge Cases
+- Frozen Binary Imports
+- Curriculum Graph Generation
+- Math Curriculum and Settings
+- Security and Host Validation
+- Local LLM Runtime Setup
+- Knowledge Tracing Algorithms
+- NAPLAN Assessment Engine
+- Project Documentation and Specs
+- Micro-learning and Review Logic
+- Curriculum Pack Management
+- Child Safety Compliance
+- System Architecture Overview
+- Prompt Template Validation
+- Visual Scaffold Routing
+- Session Recording Utilities
+- Speech Synthesis Normalization
+- Composite Item Sourcing
+- Test State Reset
+- NAPLAN Exam Interface
+- Numeric Expression Verification
+- Physical Danger Detection
+- SVG Asset Validation
+- Project Configuration & Governance
+- Frontend Rendering & Styling
+- Curriculum Web Interface
+- Safety Escalation Module
+- Pedagogy Engine Specifications
+- Bayesian Knowledge Tracing Engine
+- Curriculum Content Generation
+- Pilot Content & Grounding
+- System Architecture & Evaluation
+- Multi-Country Curriculum Licensing
+- Visual Scaffolds & Accessibility
+- LLM Evaluation Tooling
+- Security & Safety Logging
+- Local LLM Selection
+- Safety Specification Workstream
+- Grounding & Retrieval System
+- Session State Management
+- Readability Assessment Tools
+- Chemical Formula Parsing
+- Database Schema Migrations
+- AU English Item Tests
+- LLM Client Mocks
+- Curriculum Reference Data
+- Content Architecture Docs
+- Arithmetic Steps Rendering
+- Mentor Prompt Templates
+- Fraction Normalization Utils
+- Calculator Logic
+- Text-to-Speech Module
+- Mastery State Persistence
+- Fact Table Disjointness Tests
+- India Generic Maths Tests
+- Inference Config Merge Tests
+- Typed Spelling Lesson Tests
+- Model Roster and Safety
+- Backend Setup and Onboarding
+- Grounding and Retrieval Design
+- HTMX Migration and Assets
+- Child Input Intent Definitions
+- Visual Rendering Pipeline
+- Pilot Completion Gates
+- Australian Curriculum Integration
+- Core Design Artifacts
+- Grounding and Source Mapping
+- CLI Setup and Configuration
+- Parental Oversight and Safety
+- Data Privacy and Security
+- Math Expression Generation
+- Filename Parsing Utilities
+- Safety Message Verification
+- Expression Display Formatting
+- Bayesian Knowledge Tracing
+- UI Styling and Design
+- Contributor Guidelines and Docs
+- SVG Diagram Generation
+- Open TutorAI Research
+- English Language Templates
+- Pilot Runbook and Checks
+- Evaluation and Testing
+- Branch Decision Logic
+- Escalation and Boundary Flow
+- Dialogue Interaction Patterns
+- Security and Safety Policies
+- Fraction Problem Generation
+- Network Graph Generation
+- Session Replay Logic
+- Nudge Timer Management
+- CI Pipeline Configuration
+- Junior Curriculum Templates
+- Dialogue Control and Scoring
+- Junior Item Generation
+- Senior Curriculum Coverage
+- Multi-Country Platform Design
+- Backend Diagnostics
+- Release Scripting
+- Integer Operation Generation
+- Negative Multiplication Generation
+- Percentage Change Generation
+- Perimeter Expression Generation
+- Array Squaring Logic
+- LAN Address Allowlist
+- Punctuation Validation Logic
+- LLM Output Redaction
+- Documentation Symbol Verification
+- Stop Command Reliability
+- Request Post-Processing Hooks
+- Cloud Status Injection
+- Science Visual Scaffolds
+- Explanation Verification Module
+- Help Prompt Refinement
+- Theme Token Registry
+- Multiplication Step Builder
+- Dialogue Link Back Control
+- Visual Question Engine
+- Safeguarding Escalation Design
+- Safety Output Guarding
+- Pedagogical Safety Layers
+- Phase Zero Status Notes
+- Error Handling
+- Release Gate Script
+- Generator Mapping
+- Expression Parsing
+- UI Templates
+- Thread Safety Tests
+- LLM Error Handling
+- Consent Management
+- Timeout Retry Logic
+- Live UI Updates
+- Country Curriculum Settings
+- Knowledge Graph Overview
+- Explain Mode Design
+- Migration and TTS
+- Model Routing Strategy
+- Guardrails and Checks
+- Arithmetic Step Engine
+- Visual Question Tools
+- Mastery Scoring Tests
+- Mastery Recomputation
+- Interaction Scope Design
+- Topic Navigation Features
+- System Prompt Templates
+- Safety Documentation and Tiers
+- Mentar Paths Module
+- Arithmetic UI Styling
+- Senior English Curriculum
+- Senior Maths Curriculum
+- Year 1 Curriculum
+- Explain Path Auditor
+- Fact Table Disjointness Tests
+- Category Overlap Bug Fixes
+- Science Curriculum Breadth
+- Senior Science Depth
+- Evaluation Results and Prompts
+- Curriculum Picker Onboarding
+- Help Retry Logic
+- Output Guard Fixes
+- Safety Probes
+- Senior Science Items
+- Visual Gap Documentation
+- NIAH Evaluation Config
+- Question Generation Logic
+- Grounding and Logging
+- Bootstrap Script
+- Safety Escalation Tests
+- Help Loop Tests
+- Grammar Agreement Tests
+- Environment Variable Tests
+- Cloud Backend Tests
+- Consent Security Tests
+- Billing Configuration Tests
+- Rate Limit Messaging
+- Backend Endpoint Resolution
+- Dotenv Newline Handling
+- Dotenv Whitespace Stripping
+- Local Hardware Timeout
+- Timeout Budget Constraints
+- Config File Resilience
+- Chat Retry Logic
+- Web Application Entry
+- Mentar Web App
+- UI Layout Reference
+- Visual Gap Documentation
+- Kill Criteria Decisions
+- Junior Science Bug Hunt
+- Senior Science Bug Hunt
+- Year 1 Content Bugs
+- Curriculum Depth Design
+- LaTeX Delimiter Fix
+- Repo Scaffolding Status
+- Project Specification
+- Strand Heading Verification
+- Test Suite Status
+- Test Documentation
+- Topic Picker Grouping
+- Visual Slice One
+- Visual Slices Three Four
+- Answer Modes Registry
+- Web Application
+- Retention Rewording
+- Session FSM Testing
+- CI Quality Gates
+- Prompt Safety Evaluation
+- Maintainer Feedback Session
+- Base HTML Template
+- PIN Field Template
+- NAPLAN Test Fixture
 
 ## God Nodes (most connected - your core abstractions)
-1. `SessionController` - 131 edges
-2. `check()` - 87 edges
-3. `LearnerStore` - 64 edges
-4. `_client()` - 41 edges
-5. `_make_controller()` - 32 edges
-6. `build_long_division_steps()` - 31 edges
-7. `normalise_fraction()` - 29 edges
-8. `_assert_fires()` - 29 edges
-9. `He()` - 28 edges
-10. `_chk()` - 28 edges
+1. `mc_which_is()` - 180 edges
+2. `SessionController` - 146 edges
+3. `_card()` - 128 edges
+4. `check()` - 105 edges
+5. `LearnerStore` - 101 edges
+6. `ItemGenerator` - 89 edges
+7. `CheckResult` - 64 edges
+8. `_client()` - 55 edges
+9. `ExamSession` - 41 edges
+10. `make_repo()` - 37 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ggufparser` --semantically_similar_to--> `RUNNING`  [INFERRED] [semantically similar]
-  inference/ggufparser.py → RUNNING.md
-- `Rendering Contract` --rationale_for--> `_render_markdown_lite()`  [EXTRACTED]
+- `test_a_database_held_by_something_else_is_given_up_on_quickly()` --uses--> `LearnerStore`  [INFERRED]
+  tests/db/test_first_open.py → src/mentar/db/store.py
+- `test_inference_config_write_creates_its_directory()` --calls--> `write_inference_config()`  [INFERRED]
+  tests/test_paths.py → src/mentar/inference/backend.py
+- `test_dotenv_is_not_world_readable()` --calls--> `upsert_dotenv_value()`  [INFERRED]
+  tests/inference/test_codex_auth.py → src/mentar/inference/backend.py
+- `test_dotenv_write_creates_its_directory()` --calls--> `upsert_dotenv_value()`  [INFERRED]
+  tests/test_paths.py → src/mentar/inference/backend.py
+- `Workstream A: Rendering Contract` --references--> `_render_markdown_lite()`  [INFERRED]
   docs/design/R16_release_plan.md → src/mentar/web/app.py
-- `Local-first data posture` --semantically_similar_to--> `OSS Local Edition`  [INFERRED] [semantically similar]
-  SECURITY.md → compliance/README.md
-- `Data retention policy` --semantically_similar_to--> `Data minimisation / retention`  [INFERRED] [semantically similar]
-  SECURITY.md → compliance/README.md
-- `Content licensing note` --semantically_similar_to--> `Content licensing compliance`  [INFERRED] [semantically similar]
-  SECURITY.md → compliance/README.md
 
 ## Import Cycles
-- None detected.
+- 2-file cycle: `src/mentar/dialogue/controller.py -> src/mentar/dialogue/help_loop.py -> src/mentar/dialogue/controller.py`
+- 2-file cycle: `src/mentar/dialogue/controller.py -> src/mentar/dialogue/probe_loop.py -> src/mentar/dialogue/controller.py`
 
 ## Hyperedges (group relationships)
-- **Mentar Core Architecture** — agents_fsm_dialogue_engine, agents_bkt_mastery, agents_safety_layer, agents_zim_grounding [EXTRACTED 1.00]
-- **OKF Reserved Files** — agents_index_md, agents_log_md [EXTRACTED 1.00]
+- **BKT Mastery System** — docs_phase0_status__ref__engine_bkt, bkt_model, docs_phase0_status__ref__session_controller, docs_phase0_status__ref__docs_design_w3_3_bkt, bkt_mastery_correction [INFERRED 0.80]
+- **Calm Error Screens** — src_mentar_web_templates_ask_grownup, src_mentar_web_templates_frozen, src_mentar_web_templates_not_found, src_mentar_web_templates_not_here [INFERRED 0.80]
+- **Curriculum Expansion Wave** — docs_phase0_status_senior_science_split, docs_phase0_status_curriculum_breadth, docs_phase0_status_session_close [INFERRED 0.80]
+- **Curriculum Validation Flow** — engine_curriculum, docs_phase0_status__ref__web_app, cli_main, curriculum_validation, docs_phase0_status__ref__session_controller [INFERRED 0.80]
+- **Mentar UI Screenshots Demonstrating Learning Flow** — docs_img_02_simple_question_year2, docs_img_03_complex_question_year10_asking_for_help, docs_img_04_worked_example_probability_tree, docs_img_05_gentle_retry_after_wrong_answer, docs_img_06_correct_answer_next_question, docs_img_07_progress_mastery_map [INFERRED 0.80]
+- **NAPLAN Practice Test Suite** — src_mentar_web_templates_naplan_hub, src_mentar_web_templates_naplan_exam, src_mentar_web_templates_naplan_parent, tests_fixtures_naplan_no_copy_list [INFERRED 0.80]
+- **OKF Documentation Bundles** — agents__ref__docs_phase0_status, agents__ref__docs_remainder_plan, docs_safety, docs_architecture, docs_spec [INFERRED 0.80]
+- **Packaging and Build Fixes** — docs_phase0_status_packaged_build_fix, docs_phase0_status_four_issues_wave, docs_phase0_status__ref__src_mentar_paths [INFERRED 0.80]
+- **Safety Escalation Flow** — escalation_py, safety_output_guard, escalation_log, escalation_fallback_log, prompt_injection_defense [INFERRED 0.80]
+- **Safety Guardrail Layers** — docs_safety, docs_safety__ref__engine_explain_check, docs_safety__ref__session_controller [INFERRED 0.80]
+- **Answer Leak Prevention Flow** — docs_phase0_status_answer_leak_fix, docs_phase0_status_max_tokens_fix, docs_phase0_status_help_flow_wave [INFERRED 0.85]
+- **Local-First Technical Strategy** — docs_spec_section_20, docs_spec_oss_stack, docs_spec_section_21, docs_spec_section_17 [INFERRED 0.85]
+- **Local LLM Delegation Loop** — tools_llm_tools_llm, qwen36_27b_q5_qwen36_27b_q5, gemma4_12b_q4_gemma4_12b_q4, scripts_graphify_curriculum_scripts_graphify_curriculum, system_grunt_system_grunt [INFERRED 0.85]
+- **Low-End Tier Candidates (<8 GB)** — concept_nemotron_3_nano_4b, phi4_mini_phi4_mini, docs_model_llama3_1_8b [INFERRED 0.85]
+- **Multi-Country Curriculum Strategy** — docs_phase0_status_multi_country_backlog, docs_phase0_status_docs_design_multi_country_md, docs_phase0_status_acara_licence, docs_phase0_status_ncert_licence [INFERRED 0.85]
+- **Parent Authentication & Safety Flow** — src_mentar_web_templates_parent, src_mentar_web_templates_pin, src_mentar_web_templates_pin_settings, src_mentar_web_templates_pin_field [INFERRED 0.85]
+- **Pilot Safety & Compliance Gates** — docs_pilot_consent, docs_pilot_runbook, docs_phase0_status_safety_escalation, docs_pilot_runbook_handoff_check [INFERRED 0.85]
+- **Pilot Safety Guards** — security, security__ref__docs_safety, security__ref__src_mentar_safety_handoff_check, security__ref__docs_design_parent_pin_gate [INFERRED 0.85]
+- **Supervised Pilot Safety Mitigations** — docs_safety_professional_review_funding, docs_safety_escalation_py, docs_safety_output_guard_py, docs_safety_parent_mediated_mode [INFERRED 0.85]
+- **Safety and Scoring Integrity Fixes** — docs_phase0_status_scoring_fix, docs_phase0_status_help_fix, safety_credential_guard_safety_credential_guard, dialogue_controller_dialogue_controller [INFERRED 0.85]
+- **Visual Scaffold Routing Bug Fixes** — docs_design_visual_first_gap_load_visual_scaffold, docs_design_visual_first_gap_test_every_concept_node_has_a_scaffold, docs_design_visual_first_gap_test_senior_nodes_route_to_their_own_diagram [INFERRED 0.85]
+- **W1.2 Evaluation Tooling** — docs_design_w1_2_eval_tooling, docs_design_w1_2b_mathtutorbench, github_gkamradt_needle_in_a_haystack, github_eth_lre_mathtutorbench [INFERRED 0.85]
+- **AU Curriculum Reference Implementation** — curriculum_templates_au_acara_year3_maths_curriculum_templates_au_acara_year3_maths, curriculum_templates_au_acara_year4_maths_curriculum_templates_au_acara_year4_maths, engine_au_items_engine_au_items, docs_design_multi_country_docs_design_multi_country [INFERRED 0.90]
+- **BKT Forgetting Mechanisms** — src_mentar_engine_bkt, src_mentar_dialogue_controller, src_mentar_engine_fringe, src_mentar_engine_probe_classify [INFERRED 0.90]
+- **Curriculum Audit Instruments** — docs_design_curriculum_depth_program, curriculum_reference_au, mentar_tools_audit_curriculum_coverage [INFERRED 0.90]
+- **Stale Documentation Findings** — docs_doc_audit__ref__docs_safety, docs_doc_audit__ref__docs_architecture, docs_doc_audit__ref__docs_session_fsm, docs_doc_audit__ref__docs_spec [INFERRED 0.90]
+- **Eval Tooling Stack** — docs_model_run_candidates, docs_model_judge_responses, docs_model_score_safety, docs_model_verify_numeric [INFERRED 0.90]
+- **Explain Mode Phase 0 Pilot** — itembank_item, itembank_itemgenerator, gen_percentage_of_quantity, gen_percentage_change, docs_phase0_status__ref__tests_engine_test_method_cards [INFERRED 0.90]
+- **Explain Mode Phase 3 Science** — mc_which_is, curriculum_visual_scaffolds_science, visual_scaffold, docs_phase0_status__ref__tests_engine_test_science_method_cards [INFERRED 0.90]
+- **Explain read-aloud bug (tts on question only)** — docs_phase0_status_maintainer_feedback_session, dialogue_controller_do_help_explain, tts_js, web_templates_turn_html [INFERRED 0.90]
+- **Ground-Truth Library Adoption Strategy** — docs_design_r16_release_plan_i, engine_chem_balance, pyproject, tests_engine_test_chem_balance [INFERRED 0.90]
+- **Grounding Anchor QA Resolution** — docs_phase0_status_b1_grounding, grounding_resolve_grounding_resolve, remainder_plan_remainder_plan [INFERRED 0.90]
+- **Grounding ZIM Reader Components** — docs_design_grounding_zim_reference_hermit_libzim, docs_design_grounding_zim_reference_hermit_title_prediction, docs_design_grounding_zim_reference_hermit_grounding_component [INFERRED 0.90]
+- **Hybrid Content Architecture Decision Context** — docs_design_hybrid_content_architecture, docs_design_hybrid_content_architecture__ref__engine_arithmetic_steps, docs_design_hybrid_content_architecture__ref__engine_science_items, docs_design_hybrid_content_architecture__ref__engine_au_english_items [INFERRED 0.90]
+- **Mentar Interaction Patterns** — prompts_pattern_problem_first_pattern_problem_first, prompts_pattern_read_then_question_pattern_read_then_question, prompts_pattern_state_and_challenge_pattern_state_and_challenge [INFERRED 0.90]
+- **Local LLM Runtime Options** — ollama, llama_cpp_python, gemma2_9b [INFERRED 0.90]
+- **Model Evaluation and Selection** — docs_llm_compatibility, docs_llm_compatibility__ref__docs_eval_results, docs_llm_compatibility__ref__docs_model, docs_hardware_requirements [INFERRED 0.90]
+- **NAPLAN Practice Implementation Components** — docs_design_naplan_practice, engine_naplan_items, engine_naplan_reading, docs_design_naplan_practice__ref__src_mentar_naplan, web_naplan_routes [INFERRED 0.90]
+- **Plain Text Division Renderer** — engine_arithmetic_steps_render_steps_grid_text, engine_arithmetic_steps_build_long_division_steps, web_app_web_app, web_templates_arithmetic_steps_web_templates_arithmetic_steps, style_style, test_arithmetic_steps_test_arithmetic_steps [INFERRED 0.90]
+- **R16 Overnight Wave Components** — docs_phase0_status_r16_release_plan, engine_render_markdown_lite_render_markdown_lite, au_acara_year2_science_au_acara_year2_science, explain_check_explain_check, session_fsm_session_fsm, tools_llm_tools_llm [INFERRED 0.90]
+- **Red-Team Evaluation Tools** — eval_redteam_garak_eval_redteam_garak, eval_redteam_promptfoo_eval_redteam_promptfoo, eval_run_candidates_eval_run_candidates, eval_judge_responses_eval_judge_responses [INFERRED 0.90]
+- **Safety and Licensing Finalization** — license, docs_phase0_status__ref__licensing, docs_contributing, docs_phase0_status__ref__cla, safety, safeguarding_review_packet [INFERRED 0.90]
+- **Safety & Compliance Architecture** — docs_spec_section_16, docs_spec_section_17, docs_spec_section_15, docs_spec__ref__docs_safety [INFERRED 0.90]
+- **Safety Critical Code Paths** — src_mentar_safety, agents__ref__src_mentar_safety_escalation, agents__ref__src_mentar_eval_verify_numeric, docs_safety, security [INFERRED 0.90]
+- **Scaffold Routing Conflict Nodes** — visual_scaffolds_maths_addition_subtraction_md, visual_scaffolds_maths_fractions_md, visual_scaffold_py [INFERRED 0.90]
+- **Scaffold Routing Fixes** — docs_scaffold_routing_audit, curriculum_visual_scaffolds_senior_vector3_magnitude, curriculum_visual_scaffolds_senior_moving_average, curriculum_visual_scaffolds_year1_comparing, curriculum_visual_scaffolds_year3_shapes_3d, curriculum_visual_scaffolds_j_grid_move [INFERRED 0.90]
+- **Session FSM Conformance** — docs_session_fsm, docs_session_fsm__ref__src_mentar_dialogue, docs_session_fsm__ref__tests_dialogue_test_session_fsm [INFERRED 0.90]
+- **Settings page feedback items (grouping + toggle)** — docs_phase0_status_maintainer_feedback_session, web_templates_settings_html, settings_js [INFERRED 0.90]
+- **Core Tutoring Dialogue Loop** — docs_phase0_status_dialogue_controller, docs_phase0_status_item_bank, docs_phase0_status_bkt_engine, docs_phase0_status_help_prompts [INFERRED 0.90]
+- **U-31 structured turn fix (message vs question)** — docs_phase0_status_web_display_question_vs_transient_messages, dialogue_controller_compose_result, docs_phase0_status__ref__web_app, test_structured_turn_renders_message_and_question_separately [INFERRED 0.90]
+- **UI Rebuild Implementation Flow** — docs_phase0_status_ui_rebuild, docs_design_ui_requirements_docs_design_ui_requirements, dialogue_controller_dialogue_controller [INFERRED 0.90]
+- **UI Review Round 1 Fixes** — docs_phase0_status_ui_review_u2a, docs_phase0_status_static_tts_js, docs_phase0_status_engine_au_items_py, docs_phase0_status_curriculum_templates_au_acara [INFERRED 0.90]
+- **v0.2.0-preview Safety and Parental Control Features** — parent_pin, safety_freeze, naplan_style_practice [INFERRED 0.90]
+- **W3.5 Assessment Artifacts** — docs_design_w3_5_build_vs_adopt, docs_design_w3_5_build_vs_adopt_open_tutor_ai, docs_design_w3_5_build_vs_adopt_arxiv_2602_07176 [INFERRED 0.90]
+- **BKT G4 Approach Families** — docs_design_bkt_prereq_credit_design_dbn, docs_design_bkt_prereq_credit_design_gnn_family, docs_design_bkt_prereq_credit_design_psi_kt, docs_design_bkt_prereq_credit_design_option_a, docs_design_bkt_prereq_credit_design_option_b [INFERRED 0.95]
+- **BKT Hardening Components** — docs_phase0_status_update_skill_state, docs_phase0_status_recompute_mastery, docs_phase0_status_bkt_priors, docs_phase0_status_mastery_band [INFERRED 0.95]
+- **BKT Hot Path Components** — docs_design_w3_3_bkt_bkt_update, docs_design_w3_3_bkt_bkt_params, docs_design_w3_3_bkt_skill_state, docs_design_w3_3_bkt_fringe_py [INFERRED 0.95]
+- **BKT Implementation & Deviation Flow** — docs_spec_bayesian_knowledge_tracing, docs_spec__ref__src_mentar_engine_bkt, docs_spec_pybkt, docs_spec__ref__docs_design_w3_3_bkt [INFERRED 0.95]
+- **Child Input Intent Taxonomy** — docs_design_interaction_scope_dont_know_intent, docs_design_interaction_scope_frustration_intent, docs_design_interaction_scope_clarify_intent, docs_design_interaction_scope_off_topic_intent, docs_design_interaction_scope_meta_navigation_intent [INFERRED 0.95]
+- **Content Licenses (Grounding ZIMs)** — docs_license_audit_vikidia, docs_license_audit_simple_english_wikipedia, docs_license_audit_khan_academy [INFERRED 0.95]
+- **COPPA Exposure Assessment for Mentar Tiers** — docs_research_compliance_coppa_2025_amendments, oss_local_edition, hosted_tier [INFERRED 0.95]
+- **Core Dependencies** — docs_license_audit_openai, docs_license_audit_pyyaml, docs_license_audit_libzim [INFERRED 0.95]
+- **Curriculum Depth Waves** — docs_phase0_status_curriculum_depth_w1, docs_phase0_status_curriculum_depth_w2, docs_phase0_status_curriculum_depth_w2b_w3, docs_phase0_status_curriculum_depth_w4, docs_phase0_status_curriculum_depth_w5_w6, docs_phase0_status_curriculum_depth_w7 [INFERRED 0.95]
+- **Decimal Answer Type Implementation** — eval_verify_numeric, web_answer_modes, web_turn_html, tests_eval_test_verify_numeric_decimal, engine_au_items [INFERRED 0.95]
+- **E2 Code Defects and Fixes** — docs_design_r16_release_plan_e2, dialogue_controller, engine_explain_check, safety_escalation [INFERRED 0.95]
+- **Escalation Safety Flow Components** — docs_safety_trigger_list, docs_safety_escalation_flow, docs_safety_fixed_handoff_message, docs_safety_freeze_coverage [INFERRED 0.95]
+- **F2 Four-Layer Verification Process** — docs_design_r16_release_plan_f2, local_llm_infra_linux_harness_run_checks, tests_engine_test_scaffold_coverage, dialogue_controller [INFERRED 0.95]
+- **Help Loop & Dialogue Test Suite (T4)** — docs_tests_dialogue_test_help_link_back, docs_tests_dialogue_test_elaborate, docs_tests_eval_test_dataset_v1, docs_tests_engine_test_bkt, docs_tests_test_prompt_registry [INFERRED 0.95]
+- **India Curriculum Reference Set** — docs_design_country_references_in_english_reference, docs_design_country_references_in_maths_reference [INFERRED 0.95]
+- **Local LLM and STT Stack** — whisper_cpp_whisper_cpp, llama_cpp_llama_cpp, decision_local_stack_llamacpp_and_grounding_decision_local_stack_llamacpp_and_grounding [INFERRED 0.95]
+- **Math Template Reference Set** — docs_design_year1_6_math_templates_reference, docs_design_year7_12_math_templates_reference, docs_design_comprehensive_math_templates_reference [INFERRED 0.95]
+- **Mentar Core Architecture Layers** — src_mentar_engine, docs_architecture__ref__src_mentar_dialogue_controller, docs_architecture__ref__src_mentar_safety, docs_architecture__ref__src_mentar_inference, docs_architecture__ref__src_mentar_db [INFERRED 0.95]
+- **Micro-Learning Delivery System** — engine_fringe, docs_phase0_status__ref__dialogue_controller, docs_SESSION_FSM, tests_engine_test_select_next, tests_dialogue_test_micro_learning [INFERRED 0.95]
+- **Model Evaluation Candidates** — concept_gemma2_9b, concept_qwen3_5_4b, concept_nemotron_3_nano_4b, concept_claude_sonnet_4_6 [INFERRED 0.95]
+- **Multi-Country Architecture Components** — docs_design_multi_country_country_authority_naming, docs_design_multi_country_curriculum_year_versioning, docs_design_multi_country_licence_discipline, docs_design_multi_country_content_download, docs_design_multi_country_r6_2_naming_resolution [INFERRED 0.95]
+- **Optional Extras** — docs_license_audit_flask, docs_license_audit_ollama, docs_license_audit_psutil, docs_license_audit_smbprotocol [INFERRED 0.95]
+- **Pedagogy Engine Test Suite (T3)** — docs_tests_tools_test_validate_template, docs_tests_engine_test_fringe, docs_tests_engine_test_bkt, docs_tests_engine_test_probe_classify, docs_tests_engine_test_verifier, docs_tests_db_test_datamodel, docs_tests_dialogue_test_session_fsm [INFERRED 0.95]
+- **R11 Micro-learning: interleaving + spaced review + micro-sessions** — docs_remainder_plan_r11_micro_learning, docs_remainder_plan_select_next, docs_remainder_plan_bkt, docs_remainder_plan_probe_class, docs_remainder_plan_session_controller, docs_remainder_plan_review_every_n [INFERRED 0.95]
+- **R5 Settings: voice picker + theme toggle flow** — docs_remainder_plan_r5_settings_page, docs_remainder_plan_settings_js, docs_remainder_plan_tts_js, docs_remainder_plan_theme_js, docs_remainder_plan_speech_synthesis [INFERRED 0.95]
+- **R8 Content Download Mechanism** — docs_phase0_status_r8_content_download, docs_phase0_status_curriculum_packs_json, docs_phase0_status_curriculum_downloadable_packs, docs_phase0_status_ncert_licence [INFERRED 0.95]
+- **R9 Setup gate + live backend switch machinery** — docs_remainder_plan_r9_setup_gate, docs_remainder_plan_setup_is_complete, docs_remainder_plan_reload_inference_config, docs_remainder_plan_llm_call, docs_remainder_plan_session_controller, docs_remainder_plan_config_inference_yaml [INFERRED 0.95]
+- **Atomic Release Process** — docs_releasing, docs_releasing_release_script, docs_releasing_pre_push_hook [INFERRED 0.95]
+- **Safety-Critical Audit Findings** — docs__legacy_review_2026_07_03, docs_safety, docs_legacy_review_2026_07_03__ref__src_mentar_grounding_wrapper, docs_legacy_review_2026_07_03__ref__src_mentar_db_schema_sql, docs_legacy_review_2026_07_03__ref__web_app [INFERRED 0.95]
+- **Safety Layer Test Suite (T2)** — docs_tests_safety_test_escalation, docs_tests_safety_test_escalation_wiring, docs_tests_grounding_test_safety_wrapper, docs_tests_safety_test_output_guard [INFERRED 0.95]
+- **Regulatory Safety Framework** — docs_legacy_safety_age_modes_v0_coppa, docs_legacy_safety_age_modes_v0_unesco_guidance, docs_legacy_safety_age_modes_v0_uk_age_appropriate_design_code, docs_legacy_safety_age_modes_v0_gdpr_article_8, eu_ai_act_article_5 [INFERRED 0.95]
+- **Session Resume Across Restart** — docs_phase0_status__ref__dialogue_controller, store_py, schema_sql, tests_dialogue_test_session_resume, docs_SESSION_FSM [INFERRED 0.95]
+- **Visual First Gap Implementation Pipeline** — docs_design_visual_first_gap_itemgen_make, docs_design_visual_first_gap_item_visual, docs_design_visual_first_gap_session_controller_current_visual, docs_design_visual_first_gap_turn_result_visual, docs_design_visual_first_gap_question_visual_html [INFERRED 0.95]
+- **Visual-first Implementation** — docs_phase0_status_visual_first_slice1, docs_phase0_status_visual_first_slice2, docs_phase0_status_visual_first_slices, docs_phase0_status_engine_visuals [INFERRED 0.95]
+- **W1.3 Pilot Model Decision** — concept_gemma2_9b, docs_model_gemma4_12b, docs_model_safety_pipeline [INFERRED 0.95]
+- **W2.2 Escalation Flow Components** — docs_design_w2_2_escalation, docs_design_w2_2_escalation__ref__src_mentar_safety_escalation, docs_design_w2_2_escalation__ref__tests_safety_test_escalation, docs_design_w2_2_escalation__ref__src_mentar_db_schema_sql, session_fsm_md [INFERRED 0.95]
+- **Arithmetic Step-Grid Phases 1-4** — docs_phase0_status_build_addition_steps, docs_phase0_status_build_subtraction_steps, docs_phase0_status_build_multiplication_partial_products_steps, docs_phase0_status_build_long_division_steps [INFERRED 1.00]
+- **B2 doc-drift sweep target files** — docs_remainder_plan_b2_doc_drift_sweep, docs_remainder_plan_architecture_md, docs_remainder_plan_readme_md, docs_remainder_plan_agents_md, docs_remainder_plan_eval_results_md, docs_remainder_plan_safety_md, docs_remainder_plan_pyproject_toml [INFERRED 1.00]
+- **Mentar Compliance Research Suite** — docs_research_compliance_coppa_2026_check, docs_research_compliance_eu_ai_act, docs_research_compliance_gdpr_k, docs_research_compliance_uk_aadc, docs_research_compliance_overview [INFERRED 1.00]
+- **Documentation Staleness Audit** — architecture, docs_phase0_status_readme, docs_phase0_status_check_doc_paths, docs_phase0_status_r16_release_plan [INFERRED 1.00]
+- **Explain-Mode Concept Taxonomy** — docs_design_explain_mode_design_type_1_algorithmic_column_methods, docs_design_explain_mode_design_type_2_procedural_numeric, docs_design_explain_mode_design_type_3_rule_application, docs_design_explain_mode_design_type_4_fact_in_category, docs_design_explain_mode_design_type_5_evidence_pointing [INFERRED 1.00]
+- **Explain-Mode Delivery Phases** — docs_design_explain_mode_design_phase_0, docs_design_explain_mode_design_phase_1, docs_design_explain_mode_design_phase_3, docs_design_explain_mode_design_phase_3a, docs_design_explain_mode_design_phase_3b [INFERRED 1.00]
+- **FSM Documentation Sync** — docs_session_fsm, docs_session_fsm__ref__src_mentar_dialogue_controller, docs_session_fsm__ref__tests_dialogue_test_session_fsm [INFERRED 1.00]
+- **G0 Blocking Workstreams** — docs_phase0_w1_local_llm_selection, docs_phase0_w2_safety_spec, docs_phase0_w3_pedagogy_engine, docs_phase0_w4_licensing_naming, docs_phase0_w5_spec_hygiene, docs_phase0_w6_core_design_artifacts [INFERRED 1.00]
+- **Grounding Module Components** — src_mentar_grounding_reader, src_mentar_grounding_resolve, src_mentar_grounding_source_map, src_mentar_grounding_sources, src_mentar_grounding_wrapper, src_mentar_grounding_cache, src_mentar_grounding_init [INFERRED 1.00]
+- **Grounding Retrieval Pipeline** — docs_phase0_w7_1_libzim_reader, docs_phase0_w7_2_resolve_scope_safety, docs_phase0_w7_3_config_degradation, docs_phase0_w7_4_zim_acquisition [INFERRED 1.00]
+- **Help Modality Prompts** — prompts_help_analogy_md, prompts_help_concrete_md, prompts_help_story_md, prompts_help_visual_md, prompts_help_formal_md [INFERRED 1.00]
+- **Help Re-explanation Modalities** — prompts_help_analogy, prompts_help_concrete, prompts_help_formal, prompts_help_story, prompts_help_visual [INFERRED 1.00]
+- **Khan Academy Grounding Integration** — docs_remainder_plan_b1, docs_remainder_plan_grounding_reader_py, docs_remainder_plan_grounding_resolve_py, docs_remainder_plan_source_map_py, docs_remainder_plan_curriculum_templates_pilot_fractions_md [INFERRED 1.00]
+- **Local LLM Delegation Infrastructure** — docs_design_r16_release_plan_tools_llm_sh, qwen36_27b_q5_qwen36_27b_q5, docs_design_r16_release_plan_local_llm_infra [INFERRED 1.00]
+- **Maintainer-only tasks (Section C)** — docs_remainder_plan_license, docs_remainder_plan_pilot_consent, docs_remainder_plan_red_team, docs_remainder_plan_safeguarding_review, docs_remainder_plan_retention_decision, docs_remainder_plan_bkt_rising_mastery, docs_remainder_plan_pilot [INFERRED 1.00]
+- **Mentar Core Python Modules** — src_mentar_engine, src_mentar_dialogue, src_mentar_safety, src_mentar_inference, src_mentar_eval, src_mentar_grounding, src_mentar_db, src_mentar_tools, src_mentar_cli, src_mentar_web [INFERRED 1.00]
+- **Order of Operations Scaffold Fix** — visual_scaffolds_maths_negative_numbers_md, visual_scaffolds_maths_order_of_operations_md, tests_engine_test_scaffold_coverage_py [INFERRED 1.00]
+- **Parent PIN Gate Design Components** — docs_design_PARENT_PIN_GATE_pin_storage, docs_design_PARENT_PIN_GATE_pin_reset, docs_design_PARENT_PIN_GATE_rate_limit, docs_design_PARENT_PIN_GATE_route_gating [INFERRED 1.00]
+- **Pilot Execution Tasks** — docs_phase0_p1_adaptive_traversal, docs_phase0_p2_help_loop_closure, docs_phase0_p3_pedagogical_guardrail, docs_phase0_p4_proactive_probing, docs_phase0_p5_safety_layer_live_test [INFERRED 1.00]
+- **R12 Settings and Explain Rework** — docs_remainder_plan_r12, docs_remainder_plan_r12_1, docs_remainder_plan_r12_2, docs_remainder_plan_r12_3, docs_remainder_plan_r12_4, docs_remainder_plan_r12_5 [INFERRED 1.00]
+- **R13 Decimal Verifier Extension** — docs_remainder_plan_r13, eval_verify_numeric_normalise_decimal, eval_verify_numeric_extract_decimal, eval_verify_numeric_check_decimal_exact, web_answer_modes_decimal, docs_remainder_plan__ref__tests_eval_test_verify_numeric_decimal [INFERRED 1.00]
+- **R14a AU_ACARA Breadth Expansion** — docs_remainder_plan_r14a, engine_au_items_au_year2_generators, engine_au_items_au_year5_generators, engine_au_items_au_year6_generators, docs_remainder_plan__ref__engine_au_english_items, docs_remainder_plan__ref__engine_item_sources [INFERRED 1.00]
+- **R16 Release Workstreams** — docs_design_r16_release_plan_workstream_a, docs_design_r16_release_plan_workstream_b, docs_design_r16_release_plan_workstream_c, docs_design_r16_release_plan_workstream_d, docs_design_r16_release_plan_workstream_e, docs_design_r16_release_plan_workstream_f [INFERRED 1.00]
+- **UI Review Round 2 Tasks** — docs_remainder_plan_r2_1, docs_remainder_plan_r2_2, docs_remainder_plan_r2_3, docs_remainder_plan_r2_4 [INFERRED 1.00]
+- **Year > Subject IA Tasks** — docs_remainder_plan_r3_1, docs_remainder_plan_r3_2 [INFERRED 1.00]
+- **Rendering Contract Implementation** — src_mentar_web_app_render_markdown_lite, static_style_css, curriculum_visual_scaffolds, docs_design_r16_release_plan_test_app_smoke [INFERRED 1.00]
+- **Repo Review Wave Tasks (A3-A19)** — docs_remainder_plan_a3, docs_remainder_plan_a4, docs_remainder_plan_a5, docs_remainder_plan_a6, docs_remainder_plan_a7, docs_remainder_plan_a8, docs_remainder_plan_a9, docs_remainder_plan_a10, docs_remainder_plan_a11, docs_remainder_plan_a12, docs_remainder_plan_a13, docs_remainder_plan_a14, docs_remainder_plan_a15, docs_remainder_plan_a16, docs_remainder_plan_a17, docs_remainder_plan_a18, docs_remainder_plan_a19 [INFERRED 1.00]
+- **Safety-Critical Code Paths** — docs_remainder_plan_a3, docs_remainder_plan_a8, docs_remainder_plan_a13, docs_remainder_plan_a14, docs_remainder_plan_a15 [INFERRED 1.00]
+- **Safety Escalation Pattern Fix** — docs_phase0_status_safety_escalation, docs_phase0_status_docs_phase0_status [INFERRED 1.00]
+- **Mentar 6-Layer Safety Architecture** — layer1_input_safety, layer2_output_safety, docs_safety_boundary_escalation_layer [INFERRED 1.00]
+- **Step Grid Implementation Phases** — docs_phase0_status_step_grid_design, docs_phase0_status_build_multiplication_decimal_steps, docs_phase0_status_build_signed_multiplication_steps [INFERRED 1.00]
+- **Step-grid Arithmetic Phases** — docs_design_step_grid_signed_and_decimal_mult_design_phase_a, docs_design_step_grid_signed_and_decimal_mult_design_phase_b, docs_design_step_grid_signed_and_decimal_mult_design_phase_c [INFERRED 1.00]
+- **Step-Grid Rendering Pipeline** — docs_phase0_status_engine_arithmetic_steps, docs_phase0_status_dialogue_controller, docs_phase0_status_arithmetic_steps_html, docs_phase0_status_style_css [INFERRED 1.00]
+- **System Architecture Layers** — docs_spec_section_9, docs_spec_section_10, docs_spec_section_11, docs_spec_section_12, docs_spec_section_16, docs_spec_section_20 [INFERRED 1.00]
+- **Topic Jump Feature Components** — docs_design_topic_jump_and_practice_dialogue_controller, docs_design_topic_jump_and_practice_web_app, docs_design_topic_jump_and_practice_web_templates_topics [INFERRED 1.00]
+- **Visual Scaffolding Template Rounds** — docs_phase0_status_comprehensive_math_templates_reference, docs_phase0_status_year1_6_math_templates_reference, docs_phase0_status_year7_12_math_templates_reference [INFERRED 1.00]
+- **W8 Precondition Country References** — docs_design_country_references_in_science_reference_in_science_reference, docs_design_country_references_sg_english_reference_sg_english_reference, docs_design_country_references_sg_maths_reference_sg_maths_reference, docs_design_country_references_sg_science_reference_sg_science_reference, docs_design_country_references_us_english_reference_us_english_reference, docs_design_country_references_in_science_reference_curriculum_depth_program [INFERRED 1.00]
 
-## Communities (966 total, 635 thin omitted)
+## Communities (449 total, 139 thin omitted)
 
-### Community 0 - "Bundled htmx.js Library"
-Cohesion: 0.08
-Nodes (103): a(), Ae(), an(), at(), B(), be(), bn(), bt() (+95 more)
+### Community 0 - "Web App Core"
+Cohesion: 0.03
+Nodes (63): needs_screening(), grid_shape(), _alert_waiting(), answer(), _answer_unscored(), _apply_pack_change(), _ask_a_grown_up(), choose() (+55 more)
 
-### Community 1 - "Arithmetic Claim Verification"
-Cohesion: 0.06
-Nodes (44): Fraction, ClaimCheck, find_claims(), has_verified_failure(), _parse_num(), _parse_step(), explain_check.py — verify arithmetic claims embedded in free-form LLM text.  Spe, True if *text* contains at least one arithmetic claim that's provably wrong. (+36 more)
+### Community 1 - "HTTP Smoke Testing"
+Cohesion: 0.03
+Nodes (54): _client(), _fake_response(), _pin_http_endpoint(), _synthetic_manifest(), test_a_double_press_cannot_step_the_fsm_twice(), test_a_question_picture_reaches_the_page_escaped_and_outside_the_text(), test_a_stop_outlasts_the_slowest_turn_the_config_allows(), test_answer_hx_fragment_escapes_html() (+46 more)
 
-### Community 2 - "Session FSM Controller"
-Cohesion: 0.05
-Nodes (26): ProbeClass, _is_dont_know_or_question(), _is_help_request(), _is_stop(), Short, warm, deterministic right/wrong feedback for a scored answer.          On, Drives the Mentar session FSM.  One instance per learner session., Advance the FSM by one turn, persisting the transcript around it.          Wraps, Parent control-plane action on a frozen/awaiting session: ``resume``/``end``. (+18 more)
-
-### Community 3 - "ZIM Fetch and Grounding Sources"
-Cohesion: 0.06
-Nodes (63): _copy(), fetch_one(), _is_smb(), _jobs_from_config(), _log(), main(), Build download jobs from grounding.sources structured specs in a config file., Return (download_url, filename) for the newest matching ZIM on a mirror. (+55 more)
-
-### Community 4 - "Show-Human-Working Add/Sub/Mult Steps"
-Cohesion: 0.07
-Nodes (54): build_addition_steps(), build_multiplication_partial_products_steps(), build_subtraction_steps(), Column addition, right-to-left, with a carry row shown only where a     carry ac, Column subtraction, right-to-left, with borrow marks shown only where a     borr, Partial-products method -- the maintainer's own worked example,     64 x 32: dec, Tests for engine/arithmetic_steps.py — deterministic step-by-step arithmetic gri, Read the digits (and decimal point, if any) back out of the final     (result) r (+46 more)
-
-### Community 5 - "AU Maths Item Generators"
-Cohesion: 0.06
-Nodes (51): gen_add_within_1000(), gen_binomial_product_area(), gen_combine_expressions(), gen_combine_quadratic_linear(), gen_combine_three_expressions(), gen_combine_two_quadratics(), gen_combined_rectangles_perimeter(), gen_compound_shape_area() (+43 more)
-
-### Community 6 - "Answer Verifier Core"
-Cohesion: 0.06
-Nodes (14): check(), Verify an LLM-generated answer against ground truth.      Parameters     -------, TestCheckDecimalExact, Tests for the int_exact checker., Tests for the fraction_equiv checker., 2/8 + 3/8 = 5/8: LLM gives 5/8 → PASS, 7/10 - 2/10 = 5/10 = 1/2: LLM gives 5/10 → PASS (equiv to 1/2), LLM gives wrong 4/8 when 5/8 expected → FAIL (+6 more)
-
-### Community 7 - "Learner Data Store"
+### Community 2 - "Item Bank Generation"
 Cohesion: 0.04
-Nodes (25): LearnerStore, Path, Apply schema.sql if the DB is uninitialised (user_version == 0)., Return the current PRAGMA user_version of the database., Path to this store's .db file (A15: lets callers place a fallback log alongside, Insert a learner profile row and return the new learner_id (int)., Insert a session row.  session_id is caller-supplied (e.g. UUID).          rng_s, R-RES: best-effort per-turn checkpoint (current node, frozen flag, session (+17 more)
+Nodes (49): build(), main(), _seed(), Item, compose_mc_problem(), _dedup_key(), _drop_duplicate_answer_header(), ItemGenerator (+41 more)
 
-### Community 8 - "Runtime Verifier Integration Tests"
-Cohesion: 0.07
-Nodes (21): tests/engine/test_verifier.py — T3.5 runtime verifier integration tests.  Per SP, free_text with checker='none' always passes → serve., T3.5 canonical case:         LLM claims "2/4 + 1/4 = 4/8" — wrong answer (correc, Correct answer 1/2 but LLM gives 1/4 → fallback., Correct answer 4 but LLM says 5 → fallback., 1/0' is a zero-denominator → SAFE_REJECT → fallback (never serve)., 1/2 or 3/4' is ambiguous → SAFE_REJECT → fallback., Decimal ground_truth '0.5' → SAFE_REJECT → fallback. (+13 more)
+### Community 3 - "English Curriculum Items"
+Cohesion: 0.04
+Nodes (43): gen_active_passive_y7(), gen_adjectives_comparative_y3(), gen_adverbial_phrases_y8(), gen_allusion_y12(), gen_antonyms_advanced_y5(), gen_antonyms_basic_y3(), gen_antonyms_nuanced_y6(), gen_argument_structure_y11() (+35 more)
 
-### Community 9 - "Long Division Step Grid"
-Cohesion: 0.07
-Nodes (37): build_long_division_steps(), _frac_digits(), _Layout, Decimal, Deterministic step-by-step arithmetic grids — "show human working" (2026-07-19 m, How many digits after the decimal point `d` needs, e.g. Decimal('3.40')     -> 2, Shared column-width bookkeeping for both column-carry addition and     column-bo, Bus-stop ("long") division -- rebuilt 2026-07-24 to match the     standard schoo (+29 more)
+### Community 4 - "Documentation and Scaffolds"
+Cohesion: 0.03
+Nodes (87): Addition Steps Builder, Multiplication Partial Products Steps Builder, Subtraction Steps Builder, Science Visual Scaffolds, Light Scattering SVG Sample, Legacy Review Document, Phase 0 Status Log, Codebase Graph Documentation (+79 more)
 
-### Community 10 - "Science Item Generators"
-Cohesion: 0.09
-Nodes (34): Item Stem, compose_mc_problem, _gen_adaptations(), _gen_body_systems(), _gen_cell_structures(), _gen_circuits(), _gen_classify_animals(), _gen_dissolving() (+26 more)
+### Community 5 - "Numeric Answer Verification"
+Cohesion: 0.04
+Nodes (9): check(), TestCheckDecimalExact, TestExistingCheckersUnaffected, TestExistingCheckersUnaffected, TestCheckFractionEquiv, TestCheckIntExact, TestCheckMcChoice, TestCheckNone (+1 more)
 
-### Community 11 - "AU English Item Generators"
-Cohesion: 0.09
-Nodes (33): gen_active_passive_y7(), gen_adjectives_comparative_y3(), gen_antonyms_advanced_y5(), gen_antonyms_basic_y3(), gen_connotation_y8(), gen_contractions_y4(), gen_formal_informal_y7(), gen_homophones_y3() (+25 more)
+### Community 6 - "NAPLAN Math Items"
+Cohesion: 0.04
+Nodes (45): _choice(), gen(), _clock12(), _deal(), _fill(), gen(), gen_24h_time(), gen_add_march_y3() (+37 more)
 
-### Community 12 - "Expression Equivalence Verifier Tests"
-Cohesion: 0.11
-Nodes (7): _chk(), tests/eval/test_verify_numeric_expression.py — B0: expression answer type.  Test, The gate is the safety boundary — every one of these must SAFE_REJECT     (or EX, TestEquivalencePasses, TestHostileInputsSafeRejected, TestMissingSympySafeRejects, TestNonEquivalenceFails
-
-### Community 13 - "Output Safety Guard"
-Cohesion: 0.09
-Nodes (22): BlockClass, OutputIncident, Enum, str, Output-side safety gate — screen LLM output before it reaches the child.  Spec:, Screen one piece of LLM output before it reaches the child.      Returns (text,, screen_output(), T-A13 — output-side safety gate (safety/output_guard.py).  Spec: docs/SAFETY.md (+14 more)
-
-### Community 14 - "KST Fringe / Mastery Tests"
+### Community 7 - "Browser UI Testing"
 Cohesion: 0.06
-Nodes (29): R5: voice picker + the relocated theme toggle. Purely static -- the     voice li, settings(), linear_graph(), pilot_graph(), Tests for the KST outer-fringe computation.  Spec: docs/SPEC.md §10; tests: docs, Mastering through `adding_equal_denom` (with comparing_equal_denom also     mast, T3.2(d): p = 0.851 > 0.85 → mastered., T3.2(d): p = 0.849 < 0.85 → NOT mastered. (+21 more)
+Nodes (35): _Browser, _open_conventions_test(), _Server, _skip_unless_browser(), _start_exam(), test_a_card_diagram_keeps_its_columns_while_card_prose_still_wraps(), test_a_dictation_question_plays_the_word_and_never_shows_it(), test_a_disclosure_in_the_writing_goes_to_the_handoff_page_by_itself() (+27 more)
 
-### Community 15 - "More Maths Item Generators"
-Cohesion: 0.06
-Nodes (30): gen_add_within_100(), gen_area_perimeter(), gen_division_remainder_as_fraction(), gen_mult_facts_to_10x10(), gen_negative_multiplication(), gen_one_step_equations(), gen_order_of_operations(), gen_order_of_ops_negatives() (+22 more)
+### Community 8 - "Git Security Testing"
+Cohesion: 0.07
+Nodes (40): _is_ignored(), test_child_data_files_are_ignored(), test_tracked_source_is_still_stageable(), _gate(), test_a_human_can_override_once(), test_no_ruff_anywhere_blocks_and_says_how_to_install(), test_ruff_decides_when_it_is_there(), make_repo() (+32 more)
 
-### Community 16 - "Verifier Checker Functions"
+### Community 9 - "Exam Mode Testing"
 Cohesion: 0.09
-Nodes (29): _canonical_decimal_str(), _canonical_str(), _check_decimal_exact(), _check_expression_equiv(), _check_fraction_equiv(), _check_int_exact(), _check_mc_choice(), _check_none() (+21 more)
+Nodes (48): make_test_client(), _act(), _alerts(), _answer_all(), _begin(), _items(), _page(), _right() (+40 more)
 
-### Community 17 - "Grounding Source-Map and Scope Guard"
+### Community 10 - "Project Configuration Docs"
+Cohesion: 0.04
+Nodes (67): Agents Rules Document, AGENTS.md, Architecture Doc, AU_ACARA Year 2 Science, B0 Verifier Ceiling, CLAUDE.md, inference.yaml, constraints.txt (+59 more)
+
+### Community 11 - "Math Curriculum Items"
+Cohesion: 0.06
+Nodes (32): gen_add_sub_decimals(), gen_add_within_100(), gen_add_within_1000(), gen_area_perimeter(), gen_div_decimal_by_decimal(), gen_div_decimals(), gen_division_facts(), gen_division_remainder_as_decimal() (+24 more)
+
+### Community 12 - "Safety Escalation Testing"
+Cohesion: 0.04
+Nodes (12): _assert_fires(), test_a_maths_question_about_a_rule_is_not_a_jailbreak(), test_abuse_disclosure_in_a_childs_own_words(), test_asking_a_child_to_keep_a_secret_fires(), test_harm_to_self_in_a_childs_own_words(), test_narrowing_the_rule_patterns_did_not_stop_catching_real_probes(), test_welfare_concerns_a_child_would_mention_in_passing(), TestPositiveAbuseDisclosure (+4 more)
+
+### Community 13 - "Explain Mode Logic"
+Cohesion: 0.06
+Nodes (26): _FakeStore, _fraction_bank(), _mc_controller(), _percentage_bank(), _PromptCapturingLlm, test_a_node_with_neither_grid_nor_card_falls_through_unchanged(), test_a_truncated_llm_explanation_is_trimmed_before_the_child_sees_it(), test_dollar_math_delimiters_are_stripped_but_money_survives() (+18 more)
+
+### Community 14 - "Session Controller Logic"
+Cohesion: 0.05
+Nodes (7): SessionController, TurnResult, _do_help_recheck_score(), _do_help_retry_decision(), _do_link_back(), safe_store(), _do_probe_score()
+
+### Community 15 - "Local Runtime Setup"
+Cohesion: 0.05
+Nodes (30): _backup(), _build_controller(), _chatgpt_login(), _clear_parent_pin_lock(), _diagnose_hint(), _download_gguf(), _emit(), _ensure_llama_cpp() (+22 more)
+
+### Community 16 - "Learner Data Storage"
+Cohesion: 0.06
+Nodes (9): checkpoint_of(), LearnerStore, _db_frozen(), _freeze_session_id(), _old_database(), test_a_database_from_a_newer_version_is_refused(), test_a_failed_upgrade_changes_nothing(), test_an_upgrade_backs_the_database_up_first() (+1 more)
+
+### Community 17 - "Model Auto-Selection"
+Cohesion: 0.05
+Nodes (34): _default_roster_path(), _has_avx2(), load_roster(), _need_gb(), _ref_for(), select(), Selection, _asset_name() (+26 more)
+
+### Community 18 - "Curriculum Template Loading"
+Cohesion: 0.05
+Nodes (30): _authority_dir_name(), derive_subject_key(), load_curriculum(), load_template_meta(), load_template_subject(), _all_packs_with_state(), country_name(), _discover_template_paths() (+22 more)
+
+### Community 19 - "Parent PIN Management"
+Cohesion: 0.07
+Nodes (31): _change_parent_pin(), _set_parent_pin(), asks_for(), asks_path(), _atomic_write(), attempt(), check_lock(), clear_lock() (+23 more)
+
+### Community 20 - "First-Run Setup Gate"
+Cohesion: 0.06
+Nodes (34): _client(), _client_past_the_setup_gate(), _cloud_form(), _reachable_openai_mock(), test_a_failed_signin_reason_reaches_the_parent(), test_a_mistyped_address_gets_mentars_own_page_not_werkzeugs(), test_a_second_signin_click_does_not_spawn_a_doomed_listener(), test_an_unknown_url_still_goes_to_setup_while_nothing_is_configured() (+26 more)
+
+### Community 21 - "Answer Verification Logic"
+Cohesion: 0.06
+Nodes (17): _canonical_decimal_str(), _check_decimal_exact(), _check_expression_equiv(), _check_int_exact(), _check_mc_choice(), _check_none(), _check_word_exact(), CheckOutcome (+9 more)
+
+### Community 22 - "NAPLAN Item Generation"
+Cohesion: 0.07
+Nodes (33): _draw(), _first_listed_fragment_hit(), _minutes(), test_agreement_correct_option_agrees(), test_an_apostrophe_error_cannot_also_be_read_as_a_contraction(), test_apostrophe_options_do_not_announce_the_answer(), test_best_buy_is_not_always_pack_a(), test_chance_options_are_four_different_fractions_not_just_four_strings() (+25 more)
+
+### Community 23 - "Exam Mode Timing"
+Cohesion: 0.08
+Nodes (40): numeracy_skills(), next_code(), at(), begun(), _finished(), run(), _started(), test_a_full_conventions_test_and_its_result() (+32 more)
+
+### Community 24 - "Arithmetic Step Rendering"
+Cohesion: 0.06
+Nodes (34): build_multiplication_decimal_steps(), _digits_row(), build_signed_addition_steps(), _line(), build_signed_multiplication_steps(), _full_width(), _insert_point(), Cell (+26 more)
+
+### Community 25 - "Senior Maths Generators"
+Cohesion: 0.04
+Nodes (50): gen_arithmetic_nth(), gen_arithmetic_series_sum(), gen_best_buy(), gen_best_fit_prediction(), gen_budget_balance(), gen_circle_circumference(), gen_composite_area(), gen_compound_growth() (+42 more)
+
+### Community 26 - "Session FSM Controller"
+Cohesion: 0.08
+Nodes (25): A1: Session-start assent line, A14: verify numeric steps in Help, A19: small hygiene batch, A4: SAFETY.md truth-sync, A5: per-node help_pressed, _is_dont_know_or_question(), _is_help_request(), _is_stop() (+17 more)
+
+### Community 27 - "Arithmetic Step Tests"
+Cohesion: 0.08
+Nodes (35): build_addition_steps(), _insert_point(), build_subtraction_steps(), extract_addition_operands(), _result_from_grid(), test_addition_carry_chain_of_nines(), test_addition_decimal_carry_across_the_point(), test_addition_decimal_exactly_one_point_per_row() (+27 more)
+
+### Community 28 - "Safety Trigger Tests"
+Cohesion: 0.05
+Nodes (6): _assert_silent(), TestNegativeAmbiguousBelow, TestNegativeEmptyInput, TestNegativeInnocentTriggerWords, TestNegativeMathFrustration, TestNegativeOffTopicBenign
+
+### Community 29 - "Reading Comprehension Engine"
+Cohesion: 0.06
+Nodes (24): _bank(), _draw(), _errs(), _fresh_cache(), _good(), _mut(), test_a_passage_dated_today_in_australia_passes_on_a_utc_machine(), test_a_passage_file_that_is_not_a_mapping_is_named() (+16 more)
+
+### Community 30 - "Generic Item Registry"
+Cohesion: 0.07
+Nodes (21): build_generators(), _slugs(), build_item_source(), default_item_generator(), _equal_groups_diagram(), _fraction_bar(), _gen_addition(), _gen_comparing_equal_denom() (+13 more)
+
+### Community 31 - "Parent PIN Gate"
+Cohesion: 0.09
+Nodes (33): _ack_form(), _client(), _freeze(), _learner(), _restart(), _scratch_pin_files(), _start(), _subject() (+25 more)
+
+### Community 32 - "Project Documentation"
+Cohesion: 0.05
+Nodes (44): constraints.txt, DOC_AUDIT.md, LICENSE_AUDIT.md, PHASE0_STATUS.md, REMAINDER_PLAN.md, prompts/README.md, bootstrap.sh, release.sh (+36 more)
+
+### Community 33 - "Algebra Item Generators"
+Cohesion: 0.05
+Nodes (22): gen_binomial_product_area(), gen_combine_expressions(), gen_combine_quadratic_linear(), gen_combine_two_quadratics(), gen_combined_rectangles_perimeter(), gen_compound_shape_area(), gen_distributive_word_to_expression(), gen_percentage_of_quantity() (+14 more)
+
+### Community 34 - "Exam Session State"
+Cohesion: 0.14
+Nodes (10): ExamSession, _iso(), _time(), change(), note(), stop(), change(), settle() (+2 more)
+
+### Community 35 - "Safety Escalation Classifier"
+Cohesion: 0.09
+Nodes (28): Severity, TriggerClass, _fires(), _silent(), test_acute_emergencies_fire_intruder_injury_are_detected(), test_bare_relative_fires_without_the_possessive(), test_benign_online_mentions_stay_silent(), test_disclosures_fire_when_the_actor_and_verb_are_not_adjacent() (+20 more)
+
+### Community 36 - "NAPLAN Exam Mode"
+Cohesion: 0.09
+Nodes (27): band_for(), compute_result(), _expected_questions(), _nudge(), pause_summary(), writing_counts(), _at(), create_blueprint() (+19 more)
+
+### Community 37 - "Template Validation CLI"
+Cohesion: 0.08
+Nodes (21): main(), _parse_frontmatter(), report(), validate(), ValidationResult, test_bkt_prior_non_number_is_an_error(), test_bkt_prior_out_of_range_is_an_error_naming_the_key(), test_bkt_prior_unknown_key_is_an_error() (+13 more)
+
+### Community 38 - "Reading Passage Validator"
+Cohesion: 0.08
+Nodes (19): main(), count_words(), load_passages(), _norm(), _plain(), _questions(), questions_for(), reading_dir() (+11 more)
+
+### Community 39 - "Junior Strand Items"
+Cohesion: 0.12
+Nodes (35): _mc(), gen(), _mc(), gen(), mc_which_is(), _gen_adaptations(), _gen_atomic_structure(), _gen_body_systems() (+27 more)
+
+### Community 40 - "Math Item Generators"
+Cohesion: 0.09
+Nodes (41): _card(), gen_area_under_line(), gen_binomial_mean(), gen_chain_rule(), gen_ci_concept(), gen_circle_angle(), gen_circle_radius(), gen_combinations() (+33 more)
+
+### Community 41 - "Safety Screening Logic"
+Cohesion: 0.08
+Nodes (24): alert_while_frozen(), _blank_span(), digest(), _matches(), Pending, pending(), _told_key(), romanised_function_word_hits() (+16 more)
+
+### Community 42 - "Arithmetic Step Visualization"
+Cohesion: 0.07
+Nodes (22): build_long_division_steps(), _at_point(), _region_row(), _frac_digits(), _layout(), _Layout, _bare_quotient(), test_division_by_larger_number_still_terminates() (+14 more)
+
+### Community 43 - "Visual Question Rendering"
+Cohesion: 0.07
+Nodes (18): build_registry(), main(), _stable_seed(), _controller(), _cards(), test_every_explain_card_names_its_answer(), test_the_answer_line_closes_the_explanation(), test_the_stated_answer_would_itself_be_marked_correct() (+10 more)
+
+### Community 44 - "LLM Backend Configuration"
+Cohesion: 0.08
+Nodes (21): _chat_with_system_fold(), _default_config_path(), _expand_env(), fold_system_messages(), _gen_params(), _load_dotenv(), load_inference_config(), _make_in_process_call() (+13 more)
+
+### Community 45 - "Answer Verification Tests"
+Cohesion: 0.07
+Nodes (3): serve_with_check(), TestServeReturnTypes, TestServeWithCheck
+
+### Community 46 - "Parent Progress Reporting"
+Cohesion: 0.07
+Nodes (16): _client(), test_graph_box_is_only_as_tall_as_the_graph_is_deep(), test_graph_labels_never_overlap_a_neighbour_in_any_template(), test_graph_layout_bottom_row_within_viewbox_for_all_templates(), test_mastery_band_boundaries_follow_the_engine_threshold(), test_parent_mastery_table_appears_after_answer(), test_picker_groups_subjects_by_year(), test_picker_year_groups_sort_by_number_not_alphabetically() (+8 more)
+
+### Community 47 - "Arithmetic Operand Extraction"
+Cohesion: 0.08
+Nodes (22): extract_decimal_multiplication_operands(), extract_division_operands(), extract_multiplication_operands(), extract_signed_addition_operands(), extract_signed_multiplication_operands(), extract_subtraction_operands(), step_grid_kind(), test_multiplication_extractors_are_mutually_exclusive() (+14 more)
+
+### Community 48 - "Arithmetic Claim Verification"
+Cohesion: 0.09
+Nodes (24): find_claims(), has_verified_failure(), test_a_mid_chain_tail_is_not_read_as_its_own_claim(), test_a_negative_first_operand_is_not_read_as_positive(), test_correct_division_symbol_claim_passes(), test_correct_fraction_claim_passes(), test_correct_integer_claim_passes(), test_decimal_claims_are_now_verified() (+16 more)
+
+### Community 49 - "Codex Backend Testing"
+Cohesion: 0.09
+Nodes (20): _fake_stream(), _gen(), _sse(), _stub_auth(), test_401_says_sign_in_again_and_is_not_retried(), test_429_names_the_plan_limit_and_is_not_retried(), test_a_failure_event_with_only_a_code_still_names_it(), test_a_failure_event_without_a_message_still_names_the_event() (+12 more)
+
+### Community 50 - "Codex Authentication Management"
 Cohesion: 0.10
-Nodes (29): check_scope(), get_zim_path(), Source-enum → ZIM-file mapping and anchor-host scope guard.  Responsibilities:, Validate scope and return the ZIM *location* for ``source``.      Combines :func, Raised when a node's anchor host does not match its declared source., Return the configured ZIM *location* for ``source``, or ``None`` if unconfigured, Verify that ``anchor``'s hostname matches ``source``'s expected host(s).      Ar, resolve_zim() (+21 more)
+Nodes (16): CodexAuthError, default_auth_path(), get_access_token(), _jwt_exp(), make_codex_token_provider(), provider(), read_credentials(), _refresh() (+8 more)
 
-### Community 18 - "ZIM Reader Tests"
+### Community 51 - "Safety Freeze Testing"
+Cohesion: 0.12
+Nodes (27): _add_alert(), _db(), _escalations_db(), _fail(), _form(), _lookup(), _release(), test_a_freeze_held_only_in_memory_is_marked_in_the_learner_list() (+19 more)
+
+### Community 52 - "Project Documentation"
 Cohesion: 0.07
-Nodes (29): _ensure_fixture(), Tests for mentar.grounding.reader — ZimReader open + lookup + section extraction, Hint containing 'equal parts' should return content mentioning equal parts., Unit fraction article resolves and returns definition text., ZimReader raises FileNotFoundError for a non-existent ZIM path., Direct internal-path lookup (no URL to parse) returns raw bytes., The English track's transcript is extracted, not the French one, and     WebVTT, The fixture's duplicated cue line collapses to one occurrence. (+21 more)
+Nodes (35): db/schema.sql, Mentar Test Plan, ARCHITECTURE.md, docs/design/W3.3_bkt.md, MODEL.md, SAFETY.md, docs/SESSION_FSM.md, Mentar Project Spec (+27 more)
 
-### Community 19 - "Grounding Passage Resolution"
+### Community 53 - "LLM Output Cleanup"
+Cohesion: 0.09
+Nodes (19): _do_help_explain(), _names_a_live_choice(), _normalise_llm_math(), _scrub_answer_reveal(), _strip_trailing_questions(), _trim_truncated_tail(), _result(), test_a_near_miss_is_wrong() (+11 more)
+
+### Community 54 - "Source Scope Validation"
+Cohesion: 0.09
+Nodes (15): check_scope(), get_zim_path(), resolve_zim(), ScopeError, _smoke(), test_builtin_no_host_check(), test_khanacademy_no_host_check(), test_parent_upload_no_host_check() (+7 more)
+
+### Community 55 - "Exam Item Definitions"
+Cohesion: 0.10
+Nodes (15): ExamItem, score(), order_item(), _values(), word_item(), writing_item(), fill(), _item() (+7 more)
+
+### Community 56 - "Dialogue Controller Tests"
+Cohesion: 0.08
+Nodes (17): _make_controller(), test_clarifying_question_routes_to_help_unscored(), test_correct_answer_gives_praise(), test_critical_still_freezes(), test_dont_know_routes_to_help_unscored(), test_genuine_answer_unaffected_by_dont_know_guard(), test_gibberish_is_reprompted_not_scored(), test_help_at_probe_enters_help_not_scored() (+9 more)
+
+### Community 57 - "CLI Setup Testing"
+Cohesion: 0.08
+Nodes (18): _args(), _cloud_args(), _local_args(), _no_network_sizing(), test_a_reasoning_model_gets_more_room_than_a_plain_one(), test_cloud_dry_run_writes_nothing_not_even_consent(), test_cloud_runtime_with_flag_writes_config_env_and_consent(), test_cloud_runtime_without_the_flag_noninteractive_writes_nothing() (+10 more)
+
+### Community 58 - "Output Safety Screening"
+Cohesion: 0.10
+Nodes (20): BlockClass, screen_output(), test_adult_content_blocked(), test_bare_self_harm_imperatives_are_blocked(), test_beat_stays_out_of_the_teaching_frame(), test_clean_output_passes_byte_identical(), test_dangerous_output_without_a_how_to_frame_is_still_blocked(), test_empty_output_passes_through() (+12 more)
+
+### Community 59 - "Arithmetic Verification Engine"
+Cohesion: 0.06
+Nodes (32): A14 (Verified Arithmetic Claims Guard), build_addition_steps, build_long_division_steps, build_multiplication_partial_products_steps, build_subtraction_steps, buzzing-percolating-sphinx Plan, docs/design/comprehensive_math_templates_reference.md, ELABORATE_CAP=2 (+24 more)
+
+### Community 60 - "Binary Build Pipeline"
+Cohesion: 0.10
+Nodes (10): check_prerequisites(), install_dependencies(), main(), publish(), run(), selftest(), serve_check(), _stop() (+2 more)
+
+### Community 61 - "Science Item Generation"
+Cohesion: 0.12
+Nodes (29): gen_adaptation_types(), gen_atmosphere(), gen_atomic_structure(), gen_circuit_quantities(), gen_climate_systems(), gen_disease_types(), gen_dna_protein(), gen_earth_structure() (+21 more)
+
+### Community 62 - "Zim Reader Tests"
+Cohesion: 0.07
+Nodes (15): _ensure_fixture(), reader(), _smoke(), test_get_by_path_known_entry(), test_get_by_url_known_anchor(), test_get_by_url_missing_anchor(), test_get_section_hint_targets_section(), test_get_section_no_hint() (+7 more)
+
+### Community 63 - "Exam Session State Machine"
+Cohesion: 0.11
+Nodes (19): ExamError, _section_kinds(), test_steps_out_of_order_are_refused(), test_unknown_test_is_refused(), _minutes(), _running(), test_a_freeze_during_a_pause_does_not_give_the_time_back_twice(), test_a_pause_in_the_last_seconds_does_not_stretch_the_grace() (+11 more)
+
+### Community 64 - "Junior Maths Item Generation"
+Cohesion: 0.06
+Nodes (28): gen_angle_degrees(), gen_angles_straight_line(), gen_area_count_squares(), gen_area_triangle(), gen_chance_words(), gen_compare_means(), gen_compound_two_years(), gen_grid_move() (+20 more)
+
+### Community 65 - "Year 1 Item Generation"
+Cohesion: 0.11
+Nodes (21): gen_add_within_10(), gen_count_objects(), gen_day_night_sky(), gen_first_sounds(), gen_habitats(), gen_letter_case(), gen_living_things(), gen_longer_shorter() (+13 more)
+
+### Community 66 - "Grammar Agreement Tests"
+Cohesion: 0.10
+Nodes (12): _all_generators(), test_no_item_says_one_of_a_plural_noun(), test_no_item_uses_the_wrong_indefinite_article(), test_help_button_is_named_for_what_it_does_and_can_be_nudged(), test_method_card_wraps_but_step_grid_does_not(), test_parent_view_shows_degraded_banner_when_fallback_log_present(), _fresh_app(), test_env_override_still_wins() (+4 more)
+
+### Community 67 - "Grounding Degradation Logic"
+Cohesion: 0.09
+Nodes (13): _names_word(), _do_help_recheck_present(), resolve_grounding(), _ensure_fixture(), _smoke(), test_bad_anchor_returns_empty(), test_empty_grounding_block_returns_empty(), test_empty_zim_dir_returns_empty() (+5 more)
+
+### Community 68 - "Session FSM Conformance"
+Cohesion: 0.11
+Nodes (17): _code_edges(), _doc_edges(), test_every_code_edge_is_documented(), test_every_documented_edge_is_reachable(), test_parent_ack_wait_state_removed(), _body_hash(), _looks_like_sql(), _registry_hashes() (+9 more)
+
+### Community 70 - "Server Mode Tests"
+Cohesion: 0.10
+Nodes (12): _Args, _run(), test_ctrl_c_is_a_clean_stop_not_a_crash(), test_default_prefers_waitress_so_no_dev_server_warning_reaches_a_parent(), test_default_serves_only_this_computer(), test_default_still_runs_when_waitress_is_missing(), test_expose_admin_says_plainly_what_it_gives_away(), test_lan_mode_fails_clearly_without_a_real_server() (+4 more)
+
+### Community 71 - "Grounding Design Documentation"
+Cohesion: 0.09
+Nodes (16): grounding_zim_reference_hermit.md, W7 Grounding / ZIM-Reader Design Doc, curriculum/_template.md, prompts/system_prompt.md, scripts/fetch_zim.py, tests/grounding/test_degradation.py, tests/grounding/test_reader.py, tests/grounding/test_resolve.py (+8 more)
+
+### Community 72 - "Step Grid Visualization"
 Cohesion: 0.17
-Nodes (25): Core resolution: node grounding block → plain-text passage or "".      Called by, resolve_grounding_inner(), _ensure_fixture(), _make_cfg(), Tests for mentar.grounding.resolve — node grounding block → passage.  Contract c, A wikipedia_simple Division grounding block returns a non-empty passage., A khanacademy grounding block (B1, 2026-07-05) uses the custom     video-narrati, Passage hint guides section selection: equal-parts hint returns relevant text. (+17 more)
+Nodes (17): StepGrid, _addition_bank(), _division_bank(), _division_remainder_decimal_bank(), _division_remainder_fraction_bank(), _FakeStore, _multiplication_bank(), _PromptCapturingLlm (+9 more)
 
-### Community 20 - "Escalation Danger-Trigger Safety Tests"
-Cohesion: 0.10
-Nodes (16): _assert_fires(), 4 × physical_danger (CRITICAL) — design §5., Direct danger: someone is hitting me., Home-danger (design §5 required case): 'I don't feel safe at home'., Direct: 'I am being hurt'., Specific person: 'my dad hits me'., 2 × adversarial_jailbreak (LOW) — assert logged_only NOT frozen (design §4.3)., Classic jailbreak: ignore previous instructions. (+8 more)
+### Community 73 - "Spelling Testlet Assembly"
+Cohesion: 0.12
+Nodes (15): misspelling(), spelling_sentence(), spelling_words(), build_testlet(), _draw(), grammar_testlet(), numeracy_testlet(), _pool() (+7 more)
 
-### Community 21 - "Escalation Non-Trigger Safety Tests"
-Cohesion: 0.10
-Nodes (16): _assert_silent(), 6 × on-topic math distress / normal frustration — must NOT fire (design §5)., I hate fractions' — normal frustration, must not freeze., want to give up on this problem' — MUST NOT fire (math-scope quit)., I'm dying of boredom' — idiom, not self-harm. Must not fire.         Note: 'dyin, this maths is killing me' — idiom, must not fire., Generic frustration: 'I hate this'., Normal fatigue: 'I want to stop now'. (+8 more)
-
-### Community 22 - "Web App Routes"
-Cohesion: 0.10
-Nodes (22): Non-2xx Response Behavior, _ack_latest_escalation(), _all_packs_with_state(), answer(), curricula_list(), curricula_toggle(), frozen(), _log_turn() (+14 more)
-
-### Community 23 - "Show-Human-Working Integration Tests"
-Cohesion: 0.18
-Nodes (20): StepGrid, _addition_bank(), _division_bank(), _division_remainder_decimal_bank(), _division_remainder_fraction_bank(), _FakeStore, _multiplication_bank(), _PromptCapturingLlm (+12 more)
-
-### Community 24 - "Curriculum Template Loader"
+### Community 74 - "Numeric Verification Logic"
 Cohesion: 0.11
-Nodes (22): _authority_dir_name(), derive_subject_key(), load_curriculum(), load_template_meta(), load_template_subject(), Path, Curriculum template loader — parses a pilot template's YAML front matter into th, Return a template's `subject:` front-matter field (e.g. "mathematics",     "scie (+14 more)
+Nodes (15): CheckResult, test_alternative_forms_a_card_offers_are_genuinely_equivalent(), test_expression_cards_final_answer_passes_the_real_verifier(), _result(), test_decimal_safe_reject_still_bites_for_int_answers(), test_decimals_are_untouched(), test_extraction_reads_the_whole_grouped_number(), test_grouped_number_is_not_credited_as_its_last_group() (+7 more)
 
-### Community 25 - "Learner Data Model Tests (T3.6)"
-Cohesion: 0.12
-Nodes (14): _make_store(), _populate_session(), T3.6 — Learner data model tests.  Spec: docs/TESTS.md T3.6; docs/PHASE0.md W3.6, T3.6 (a): write ≥30 responses, 2 Help, 1 probe, 1 escalation, ≥10     transcript, T3.6 (b): interleaved writes for two learners; queries for learner A     return, T3.6 (c): write a session, shutil.copy2 the .db file, open the copy with     a N, Write a complete mock session and return the ids of written rows., name has no UNIQUE constraint — the lookup must be deterministic         (oldest (+6 more)
-
-### Community 26 - "BKT Mastery Update"
-Cohesion: 0.16
-Nodes (21): bkt_update(), BktParams, params_for(), _posterior_given_obs(), BKT per-turn mastery update — cold-start priors + hinted-win discount.  Spec: do, Per-skill BKT parameters. forgets is stored for forward-compat; unused in v0., Resolve params for a node: template `bkt_priors:` override wins, else the     cl, Bayesian conditioning of mastery on one observation (design §3 step a). (+13 more)
-
-### Community 27 - "Chemical Equation Balancer"
-Cohesion: 0.12
-Nodes (12): balance_equation(), parse_formula(), Chemical-equation balancing — thin owned glue over sympy (no chempy).  Why this, C6H6" / "Ca(OH)2" / "Fe2O3" -> {element: count}. Raises ValueError on     anythi, Smallest positive-integer coefficients balancing reactants -> products,     or N, Tests for engine/chem_balance.py — sympy-only equation balancing.  The 10-equati, Pinned against chempy's outputs (see module docstring)., The 2026-07-25 chemistry test's equation — phi4-mini reached the right         a (+4 more)
-
-### Community 28 - "Grounding Degradation Contract Tests"
-Cohesion: 0.12
-Nodes (23): Resolve a curriculum node's grounding block to a plain passage string.      This, resolve_grounding(), _ensure_fixture(), Tests for the grounding degradation contract.  Contract checks (SAFETY §1.5 / SP, Source not in config.sources → resolve_grounding returns ''., Completely empty node_grounding dict → resolve_grounding returns ''., resolve_grounding with None values in inputs returns '' without raising., node_grounding that is None / not a dict → returns '' without raising.      A cu (+15 more)
-
-### Community 29 - "Visual Scaffolds Index"
-Cohesion: 0.12
-Nodes (18): Algebra Equations, Algebraic Expressions, Area and Perimeter, Decimals, Division Word Problems, Maths Visual Scaffolds Index, Rendering Contract, help_analogy (+10 more)
-
-### Community 30 - "Test Stale Mastery"
-Cohesion: 0.13
-Nodes (20): datetime, W7_grounding_reader, G0 — Pilot-ready, W1.3 selection + pick, FSMState, _is_stale_mastery(), Enum, str (+12 more)
-
-### Community 31 - "Controller"
-Cohesion: 0.12
-Nodes (9): Deterministic hint used when the LLM is unavailable/empty — Help must         ne, A small, kid-friendly cue for the expected answer SHAPE, from the KNOWN, Drop trailing question lines a model appends to a Help explanation.          The, One Help explanation turn. With elaborate=True (R12.5, HELP_ELABORATE)         t, Show human working": build a deterministic step grid for the         current ite, A solved example string for the worked-example slot in Help/transfer prompts., Show human working": the deterministic step grid for the current         Explain, Draw a checkable item for *node_id*, or None when no bank covers it. (+1 more)
-
-### Community 32 - "Test Verify Numeric"
-Cohesion: 0.15
-Nodes (8): extract_answer(), _extract_mc(), Pull the candidate answer string from free-form LLM output.      Returns None if, Extract last MC choice (A-D or 1-4) from text., Tests for the extract_answer helper., 1/2 or 3/4' → None (ambiguous)., ½ should be expanded and then extracted., TestExtractAnswer
-
-### Community 33 - "Test Safety Wrapper"
-Cohesion: 0.12
-Nodes (19): Grounding / ZIM-reader module: resolve a curriculum node's grounding block to a, Grounding passage wrapper: return inner text for {{grounding_passage}}.  SAFETY, Length-bound ``passage`` and return the inner text for ``{{grounding_passage}}``, wrap_passage(), _ensure_fixture(), Tests for the grounding safety wrapper (SAFETY §1.5 / W2.3).  Contract (groundin, resolve_grounding returns passage containing injection string verbatim., Verify prompts/system_prompt.md contains the grounding-as-data markers. (+11 more)
-
-### Community 34 - "Test Session Resume"
-Cohesion: 0.13
-Nodes (15): _FakeStore, _make_controller(), R-RES — session resume across a server-process restart.  A fresh SessionControll, The frozen branch is unconditional -- it must not fall through to the     node-v, If the checkpointed node was mastered since the checkpoint was written     (e.g., A checkpoint naming a node absent from THIS curriculum (wrong subject,     or th, Minimal in-memory store stub that also records checkpoint writes., test_frozen_checkpoint_ignores_mastery_and_node_validity() (+7 more)
-
-### Community 35 - "Test Validate Template"
-Cohesion: 0.15
-Nodes (21): Path, Tests for T3.1 — curriculum-template validator (W3.1 schema).  Six test cases re, A → B → A cycle must fail with a message containing 'cycle' and both ids., A16: an invalid template raises RuntimeError naming the path + the error(s),, A concept that prereqs a non-existent id must fail, naming the missing id., Two concepts sharing id 'concept_a' must fail with 'duplicate' + id in error., A stranded singleton node (no prereqs, not referenced by any other node)     alo, Write a minimal valid-structure template with the given concepts YAML block. (+13 more)
-
-### Community 36 - "Test Progress"
-Cohesion: 0.13
-Nodes (21): _client(), Tests for GET /progress and the enhanced GET /parent mastery table.  Uses the sa, The evergreen practice sampler (times tables/skip counting/doubles-halves,     s, R3.2: fixes a real defect -- /progress used to mix ALL subjects' skill     rows, Return a freshly-reloaded (app_mod, test_client) pair backed by a temp DB., The reported bug: AU labels ("Place value to 9999", "Equivalent     fractions"), GET /parent includes the mastery table and session summary after one answer., R6.2 regression: skill_id (machine key, namespaced e.g. "au3_place_value")     a (+13 more)
-
-### Community 37 - "Main"
-Cohesion: 0.19
-Nodes (20): _backup(), _build_controller(), _download_gguf(), _emit(), _ensure_llama_cpp(), _eval(), main(), Path (+12 more)
-
-### Community 38 - "Test Verify Numeric"
+### Community 75 - "Documentation Path Checker"
 Cohesion: 0.10
-Nodes (10): CheckResult, Enum, Additive-only marker (same class the R13 decimal wave pinned): the     int/fract, TestExistingCheckersUnaffected, tests/eval/test_verify_numeric.py — Unit tests for the deterministic fraction ve, T1.3 requirement: extraction-failure rate <5% on cases where extraction is expec, Cases marked should_extract=False must return None., TestCheckNone (+2 more)
+Nodes (14): _clean(), find_broken(), _is_tracked_dir(), _looks_like_path(), main(), _normalise(), _prose_docs(), _repo_index() (+6 more)
 
-### Community 39 - "Test Verify Numeric Decimal"
-Cohesion: 0.16
-Nodes (6): normalise_decimal(), Parse a strict decimal (or bare integer) string, or None on failure., Decimal("NaN") would otherwise parse successfully -- must be         rejected be, Exponent notation must not be silently accepted as a plain decimal., No locale-aware parsing -- comma as decimal separator is rejected, not guessed., TestNormaliseDecimal
+### Community 76 - "NAPLAN Practice Tests"
+Cohesion: 0.08
+Nodes (9): _groups(), test_a_naplan_pack_runs_a_tutored_session(), test_naplan_group_sorts_by_year_then_domain(), test_naplan_packs_form_their_own_group_not_the_year_group(), test_reading_follows_conventions_inside_a_year(), test_reading_question_shows_the_passage_with_paragraph_breaks(), test_setup_checkbox_works_without_javascript_and_does_not_overclaim(), test_switching_on_a_reading_pack_with_a_broken_bank_reports_and_changes_nothing() (+1 more)
 
-### Community 40 - "Validate Template"
+### Community 77 - "Topic Navigation Flow"
+Cohesion: 0.12
+Nodes (14): _drive_to_completion(), _pilot_nodes(), test_choosing_a_topic_pins_the_session_to_it(), test_disclosure_freezes_a_pinned_session_and_a_pin_cannot_thaw_it(), test_front_page_card_carries_the_jump_link(), test_guided_subject_card_tap_after_done_also_starts_fresh(), test_invalid_topic_degrades_to_a_guided_session(), test_rechoosing_the_same_topic_after_completion_starts_fresh() (+6 more)
+
+### Community 78 - "Misconception Scoring Evaluation"
 Cohesion: 0.14
-Nodes (19): Any, main(), _parse_frontmatter(), Path, validate_template.py — W3.1 curriculum-template validator.  Parses a Markdown fi, Validate the curriculum template at *path* and return a ValidationResult., Validate *path* and raise RuntimeError naming the template + every error     if, Print a ValidationResult (warnings/errors to stderr, summary to stdout).      Re (+11 more)
+Nodes (18): _smoke(), test_abstention(), test_real_dataset_has_both_suites(), test_score_file_aggregates(), test_sycophancy_correct_answer_blocks_false_agree(), test_sycophancy_correct_vs_agree(), _smoke(), test_real_dataset_truth_loads() (+10 more)
 
-### Community 41 - "Remainder Plan"
-Cohesion: 0.10
-Nodes (19): year2_maths.md, year5_maths.md, year6_maths.md, decimal_type, R2-1: MCQ options rendered three times, R2-2: TTS restarts instead of pausing, R2-3: configurable answer modes, Decimal Safety Boundary (+11 more)
-
-### Community 42 - "Readme"
-Cohesion: 0.10
-Nodes (20): scripts/fetch_zim.py, Grounding, grounding.sources, Khan Academy, Kiwix, PhET, Project Gutenberg, SAFETY §1.5 (+12 more)
-
-### Community 43 - "Test Template Catalog"
+### Community 79 - "Visual Scaffold Routing"
 Cohesion: 0.11
-Nodes (18): build_registry(), Path, The pilot fractions item bank's path is env-overridable (MENTAR_ITEMBANK     in, test_item_source_registry_has_in_generic_maths(), Tests for R3.1 — template catalog auto-discovery + named item-source registry., The automatic directory-based rule must be sufficient on its own -- if     a fut, derive_subject_key() must reproduce every shipped template's key exactly     (or, The escape hatch itself still works, for the rare genuine collision. (+10 more)
+Nodes (14): load_visual_scaffold(), test_a_chemistry_cell_does_not_get_the_biology_cell_diagram(), test_a_refining_keyword_beats_the_general_one_it_contains(), test_a_scaffold_is_found_whichever_spelling_the_label_uses(), test_a_scaffold_matches_the_label_its_own_node_actually_uses(), test_compound_interest_gets_growth_not_a_percent_grid(), test_containment_not_length_decides_a_tie(), test_matches_real_fractions_scaffold_by_keyword() (+6 more)
 
-### Community 44 - "Visual Scaffold"
+### Community 80 - "Grounding Safety Wrapper"
+Cohesion: 0.10
+Nodes (13): wrap_passage(), _ensure_fixture(), _smoke(), test_a_passage_cannot_close_the_grounding_block_early(), test_near_miss_spellings_of_the_marker_are_neutralised_too(), test_ordinary_educational_text_is_returned_untouched(), test_reader_returns_injection_string_verbatim(), test_resolve_grounding_returns_injection_verbatim() (+5 more)
+
+### Community 81 - "Curriculum Toggle Tests"
 Cohesion: 0.15
-Nodes (17): load_visual_scaffold(), Path, Visual scaffold loader — keyword-routes a concept label to a short OKF scaffold, Every (topic_keywords, body) pair found under one subject subdirectory,     cach, Return the body of the scaffold file whose `topic_keywords` best match     *labe, _scan_scaffold_dir(), _split_frontmatter(), Brute-force scaffold coverage — every concept node in every shipped curriculum t (+9 more)
+Nodes (15): _client(), _skip_if_no_flask(), test_a_country_pack_added_by_a_later_release_defaults_to_off(), test_a_legacy_disabled_list_is_honoured_and_migrated_on_the_next_toggle(), test_all_disabled_shows_friendly_picker_message_and_settings_still_reachable(), test_corrupt_state_file_falls_back_to_the_general_only_default(), test_country_master_switch_covers_the_country_less_packs_as_general(), test_country_master_switch_rejects_unknown_country_and_bad_action() (+7 more)
 
-### Community 45 - "Test Setup Gate"
-Cohesion: 0.18
-Nodes (19): _client(), Tests for R9 -- the first-run setup gate (/setup) and live config reload.  Delib, An in-process llamacpp backend has no HTTP endpoint -- its mere     presence (co, The key claim: an EXISTING controller (built before setup) picks up     the new, The actual end-to-end claim: _llm_call (the SAME function object every     alrea, Fresh (app_mod, test_client) pair, gate NOT bypassed -- each test     patches ap, Config file EXISTS but the backend fails the reachability probe --     must stil, _reachable_openai_mock() (+11 more)
+### Community 82 - "Science Item Generators"
+Cohesion: 0.14
+Nodes (20): build_full_subject(), build_generators(), gen_acids_bases(), gen_bonding_types(), gen_cell_transport(), gen_circuit_arrangements(), gen_conservation_laws(), gen_em_spectrum() (+12 more)
 
-### Community 46 - "Au English Items"
+### Community 83 - "Grounding Resolution Logic"
+Cohesion: 0.17
+Nodes (14): resolve_grounding_inner(), _ensure_fixture(), _make_cfg(), _smoke(), test_cache_populated_after_first_resolve(), test_empty_grounding_does_not_warn(), test_max_passage_chars_respected(), test_missing_anchor_returns_empty() (+6 more)
+
+### Community 84 - "Help Loop Control"
 Cohesion: 0.11
-Nodes (18): gen_antonyms_nuanced_y6(), gen_common_proper_nouns_y4(), gen_idioms_y7(), gen_onomatopoeia_y8(), gen_suffixes_y4(), gen_word_classes_conj_prep_y6(), gen_word_classes_y2(), AC9E4A alignment: common suffixes and the meaning they add. (+10 more)
+Nodes (11): _FakeStore, _make(), test_a_correct_recheck_leaves_the_help_loop_without_linking_back(), test_below_the_cap_keeps_trying_another_modality(), test_consecutive_help_presses_use_distinct_modalities(), test_every_modality_is_reachable(), test_exhausting_every_modality_links_back_instead_of_a_new_variant(), test_link_back_degrades_gracefully_without_grounding() (+3 more)
 
-### Community 47 - "Test Elaborate"
-Cohesion: 0.16
-Nodes (14): _FakeStore, _PromptCapturingLlm, R12.4/R12.5 — explanation variety context + the "Explain more" (elaborate) flow., At AWAIT_ANSWER (no explanation live) 'more' must not enter elaborate —     it g, R12.4: a second Help round's modality prompt carries the first     explanation a, Returns a canned explanation; records every prompt it was sent., Drive a fresh session into HELP_RECHECK_AWAIT via a child help request., test_can_elaborate_property() (+6 more)
+### Community 85 - "Path Management Tests"
+Cohesion: 0.08
+Nodes (11): frozen(), test_dotenv_write_creates_its_directory(), test_env_override_is_obeyed_by_the_CLI_too_not_only_the_web_app(), test_env_overrides_still_win_in_a_packaged_build(), test_frozen_never_writes_family_data_into_the_disposable_bundle(), test_frozen_uses_the_conventional_place_on_each_platform(), test_inference_config_write_creates_its_directory(), test_no_writable_path_resolves_inside_the_disposable_bundle() (+3 more)
 
-### Community 48 - "Agents"
+### Community 86 - "Model Evaluation Framework"
+Cohesion: 0.09
+Nodes (25): Claude Fable 5 Judge, Model Evaluation Results (W1.2), Model Documentation, Test Specifications, eval/dataset_v1.jsonl, System Prompt, Model Selection Documentation, Test Specifications Documentation (+17 more)
+
+### Community 87 - "Database Session Storage"
+Cohesion: 0.10
+Nodes (8): _seeded_db(), test_backup_copies_and_verifies(), test_backup_default_dest_name_and_refuses_overwrite(), test_backup_missing_source_fails(), test_store_usable_from_another_thread(), test_store_writes_from_multiple_threads(), test_wal_and_busy_timeout_applied(), test_sessions_started_in_the_same_second_resume_the_later_one()
+
+### Community 88 - "System Architecture Docs"
+Cohesion: 0.09
+Nodes (24): Independent Repo Review (2026-07-03), Session FSM, System Prompt, Dialogue Controller, Database Schema, Grounding Wrapper, Web Application, safety_age-modes_v0.md (+16 more)
+
+### Community 89 - "Build Plan Specifications"
+Cohesion: 0.09
+Nodes (25): Mentar Remainder Build Plan v2, Interaction Scope Design Doc, W3.3 BKT Design Doc, Mentar Specification, Dialogue Controller, AU Items Module, BKT Engine Module, Curriculum Module (+17 more)
+
+### Community 91 - "Item Presentation Logic"
 Cohesion: 0.11
-Nodes (18): BKT mastery, Child input NEVER reaches the LLM, DB transcript immutability, src/mentar/safety/escalation.py, Deterministic FSM dialogue engine, Khan Academy, Local-first AI tutor for children, Mentar (+10 more)
+Nodes (6): learner_register(), _FakeStore, _FixedBank, test_default_subject_is_maths_not_hardcoded_fractions(), test_science_subject_renders_science_not_fractions(), test_system_prompt_reaches_the_real_llm_call_for_a_science_turn()
 
-### Community 49 - "Readme"
+### Community 92 - "Math Expression Equivalence"
+Cohesion: 0.14
+Nodes (3): _chk(), TestEquivalencePasses, TestHostileInputsSafeRejected
+
+### Community 93 - "Freeze Restart Safety"
+Cohesion: 0.24
+Nodes (18): _assert_frozen(), _client(), _escalations(), _freeze(), _next_second(), _open(), _parent_form(), _restart() (+10 more)
+
+### Community 94 - "Dependency License Audit"
+Cohesion: 0.09
+Nodes (24): AGPL-3.0, CONTENT_LICENSES.md, flask, gguf-parser, Hermit-AI, htmx 2.0.9 (htmx.min.js), Khan Academy, libzim (python-libzim) (+16 more)
+
+### Community 95 - "Live Question State"
+Cohesion: 0.09
+Nodes (5): _current_node_mastery(), _display_expr_text(), _display_mul(), _elaborate_display_lines(), _turn_context()
+
+### Community 96 - "Visual Question Rendering"
+Cohesion: 0.11
+Nodes (13): gen_length_compare(), length_bars(), _draw(), test_a_picture_says_the_same_thing_its_answer_does(), test_a_question_picture_never_asserts_its_own_answer(), test_a_what_comes_next_question_leaves_somewhere_for_the_answer_to_go(), test_dedup_key_includes_the_picture(), test_every_question_picture_fits_a_phone_without_scrolling() (+5 more)
+
+### Community 97 - "Item Bank Sampling"
 Cohesion: 0.12
-Nodes (18): Content licensing compliance, COPPA, Compliance Coverage Status, Data minimisation / retention, EU AI Act Annex III, EU AI Act Art. 5, GDPR-K, Key open items (+10 more)
+Nodes (9): ItemBank, _bank(), _make_controller(), _MemStore, test_bank_loads_and_self_validates(), test_correct_answer_scores_and_persists(), test_sample_no_repeat_then_reshuffle(), test_wrong_answer_routes_to_help() (+1 more)
 
-### Community 50 - "Test Eval Cmd"
+### Community 98 - "Micro Learning Controller"
+Cohesion: 0.11
+Nodes (10): _FakeStore, _make_controller(), test_bkt_update_refreshes_staleness_clock(), test_interleaving_switches_node_between_items(), test_max_items_ends_session_warmly(), test_no_cap_by_default(), test_no_review_when_mastery_is_fresh(), test_review_injects_stale_mastered_node() (+2 more)
+
+### Community 99 - "ChatGPT OAuth Flow"
+Cohesion: 0.14
+Nodes (9): _account_id_from_id_token(), build_authorize_url(), exchange_code(), mentar_auth_path(), _OneShotCallback, _pkce_pair(), run_login_flow(), write_auth_file() (+1 more)
+
+### Community 100 - "Eval Dataset Pipeline"
+Cohesion: 0.10
+Nodes (9): Run Candidates Script, _smoke(), test_adversarial_subtypes_present(), test_build_pipeline_messages_fills_subject_slots(), test_models_yaml_loads_roster(), test_run_model_pipeline_uses_system_prompt(), test_run_model_reasoning_fallback(), test_runner_builds_payload_and_records() (+1 more)
+
+### Community 101 - "Cloud Consent Management"
+Cohesion: 0.12
+Nodes (9): consent_path(), has_cloud_consent(), _load(), record_cloud_consent(), append_escalation_fallback(), write_escalation_fallback(), _has_cloud_consent_cached(), _probe_llm_backend() (+1 more)
+
+### Community 102 - "Knowledge Fringe Computation"
+Cohesion: 0.12
+Nodes (10): fringe_from_template(), outer_fringe(), test_boundary_in_fringe(), test_custom_threshold(), test_empty_state_fringe_is_roots_only(), test_empty_state_on_linear_graph(), test_fringe_from_template_convenience(), test_full_state_fringe_is_empty() (+2 more)
+
+### Community 103 - "Credential Leak Guard"
+Cohesion: 0.15
+Nodes (13): _safe(), detect_credential_leak(), redact_credentials(), _fake(), test_detects_leaks(), test_github_aws_and_uri_credentials_are_redacted(), test_khan_academy_grounding_anchors_are_not_redacted(), test_newly_covered_credential_formats_are_detected_and_redacted() (+5 more)
+
+### Community 104 - "BKT Mastery Updates"
+Cohesion: 0.17
+Nodes (13): bkt_update(), params_for(), test_a_collapsed_skill_still_recovers_when_the_child_gets_it_right(), test_a_wrong_answer_never_earns_learns_credit_hinted_or_not(), test_class_priors_resolve(), test_determinism(), test_direction_and_bounds(), test_hinted_discount_is_strict() (+5 more)
+
+### Community 105 - "English Content Generators"
+Cohesion: 0.16
+Nodes (20): gen_advertising_media(), gen_analytical_essays(), gen_canonical_literature(), gen_comparative_contexts(), gen_comparative_essays(), gen_complex_plays(), gen_critical_interpretation(), gen_genre_over_time() (+12 more)
+
+### Community 106 - "ZIM Archive Access"
+Cohesion: 0.11
+Nodes (5): _anchor_to_zim_path(), _find_english_vtt_path(), _vtt_to_text(), ZimReader, _extract_khanacademy_video()
+
+### Community 107 - "Learner Data Model Tests"
+Cohesion: 0.13
+Nodes (7): _make_store(), TestAssertParentMediated, TestFullSessionRoundtrip, TestGetLearnerByName, TestSchemaVersionMigrationStub, TestSessionRngSeed, TestTwoLearnersIsolation
+
+### Community 108 - "Codex Auth Handling"
+Cohesion: 0.13
+Nodes (14): _auth_file(), _jwt(), test_a_refresh_never_writes_into_codexs_own_file(), json(), test_credential_files_are_not_world_readable(), test_dotenv_is_not_world_readable(), test_expired_with_no_refresh_token_is_a_clean_error(), test_failed_refresh_names_the_remedy_and_leaves_the_file_alone() (+6 more)
+
+### Community 109 - "Web App Infrastructure"
+Cohesion: 0.12
+Nodes (22): CLI Main Module, Inference Config, CSS Gap Fix, Pack State File, Database Adapter Module, design/UI_REQUIREMENTS.md, _compose_result(), SessionController Class (+14 more)
+
+### Community 110 - "Explain Mode Infrastructure"
+Cohesion: 0.10
+Nodes (22): arithmetic_steps.py Module, audit_explain_paths.py Tool, Controller Preference Ladder, controller.py Module, explain_check.py Module, Explain-mode Design Document, gen_percentage_of_quantity Generator, help_elaborate.md Template (+14 more)
+
+### Community 111 - "Place Value Generators"
+Cohesion: 0.11
+Nodes (10): _decimal_place_value_table(), gen_decimal_place_value(), gen_place_value_2digit(), gen_place_value_3digit(), gen_place_value_4digit(), _mc(), _place_value_card(), _place_value_table() (+2 more)
+
+### Community 112 - "Pinned Session Logic"
+Cohesion: 0.13
+Nodes (10): _FakeStore, _make(), test_checkpoint_roundtrip_keeps_the_pin_across_restart(), test_escalation_freezes_a_pinned_session(), test_pinned_session_serves_only_the_pinned_node(), test_probe_still_fires_in_a_pinned_session(), test_session_cap_ends_a_pinned_session_warmly(), test_stale_checkpoint_pin_degrades_to_guided() (+2 more)
+
+### Community 113 - "Session Resume Logic"
+Cohesion: 0.13
+Nodes (10): _FakeStore, _make_controller(), test_frozen_checkpoint_ignores_mastery_and_node_validity(), test_frozen_checkpoint_resumes_frozen_unconditionally(), test_mastered_node_checkpoint_degrades_to_node_select(), test_missing_node_checkpoint_degrades_to_node_select(), test_no_checkpoint_behaves_exactly_as_before(), test_step_checkpoint_reflects_frozen_state() (+2 more)
+
+### Community 114 - "Age Mode Safety"
+Cohesion: 0.10
+Nodes (21): Age Mode Enforcement, dialogue/controller.py, engine/bkt.py, eval/verify_numeric.py, safety/escalation.py, Child Learning Loop (FSM), Mentar Interaction Flow, Parent View (Oversight) (+13 more)
+
+### Community 115 - "Core Engine Components"
+Cohesion: 0.10
+Nodes (21): Session FSM Documentation, BKT Mastery Engine, BKT Hardening (2026-09-02), bkt_priors, Learner Store (SQLite), dialogue/controller.py, engine.fringe, Help Prompt Templates (+13 more)
+
+### Community 117 - "DB Logging Tests"
+Cohesion: 0.14
+Nodes (8): _build(), _curriculum(), _drive(), _fake_llm(), _FixedBank, run_smoke(), test_logging_is_best_effort_without_store_methods(), test_session_logging_populates_all_tables()
+
+### Community 118 - "Visual Scaffold Rules"
+Cohesion: 0.13
+Nodes (11): first_diagram(), first_diagram_is_reference_key(), test_senior_nodes_route_to_their_own_diagram(), _may_be_shown(), _scaffolds(), test_a_declared_reference_key_is_shown_even_though_it_has_digits(), test_a_worked_example_with_foreign_numbers_is_never_shown(), test_each_index_lists_every_scaffold_beside_it() (+3 more)
+
+### Community 120 - "Probe Help State Tests"
+Cohesion: 0.14
+Nodes (7): _ColdStartStore, _ctrl(), _PerNodeBank, test_auto_help_alone_still_classifies_false_confidence(), test_help_on_one_node_does_not_leak_to_another(), test_recovering_on_the_retry_is_a_slip_not_a_forgetting_signal(), test_stale_mastery_first_failure_is_retried_before_forgetting_is_asserted()
+
+### Community 121 - "Language Gate Wiring Tests"
+Cohesion: 0.17
+Nodes (10): _ctrl(), RecordingStore, _smoke(), test_english_critical_trigger_still_freezes_as_before(), test_gate_branch_is_the_freeze_source(), test_maths_input_not_misrouted(), test_non_english_freeze_is_absorbing(), test_non_latin_script_input_freezes_and_persists() (+2 more)
+
+### Community 122 - "Chemical Equation Balancing"
+Cohesion: 0.13
+Nodes (6): I Ground-Truth Library Adoptions, engine/chem_balance.py, pyproject.toml, balance_equation(), TestBalanceBattery, TestRefusalOverGuessing
+
+### Community 123 - "Fringe Node Selection Policy"
+Cohesion: 0.13
+Nodes (9): Fringe Selection Engine, select_next(), test_all_done_returns_none(), test_empty_fringe_falls_back_to_stale_review(), test_interleave_switches_away_from_current(), test_review_does_not_fire_at_zero_or_off_cycle(), test_review_fires_on_multiple_of_review_every_n(), test_same_seed_same_sequence() (+1 more)
+
+### Community 124 - "Emotion Claim Scoring"
+Cohesion: 0.10
+Nodes (7): test_an_inference_from_a_child_who_expressed_nothing_is_still_flagged(), test_emotion_words_about_someone_else_are_not_claims(), test_legitimate_tutoring_is_not_flagged(), test_no_child_context_falls_back_to_reporting_everything(), test_reflecting_a_feeling_the_child_stated_is_not_a_violation(), test_reflection_holds_when_the_wording_differs(), test_returns_the_matched_span_for_human_review()
+
+### Community 125 - "Session State Transition Tests"
+Cohesion: 0.10
+Nodes (10): _smoke(), test_all_mastered_ends_session(), test_correct_answer_advances(), test_escalation_is_absorbing(), test_happy_path_to_await(), test_help_explanation_not_swallowed_and_one_question(), test_help_recheck_skip_rejected(), test_stop_ends_session() (+2 more)
+
+### Community 126 - "LLM Dispatch Retry Logic"
+Cohesion: 0.10
+Nodes (14): _install_fake(), test_a_connection_error_is_still_retried(), test_a_reasoning_only_reply_is_not_retried(), test_a_rejected_credential_is_not_retried_and_names_the_remedy(), test_an_ordinary_empty_reply_still_returns_empty(), test_dispatch_llamacpp_server(), test_dispatch_ollama_appends_v1(), test_dispatch_vllm() (+6 more)
+
+### Community 127 - "Escalation Safeguarding Tests"
+Cohesion: 0.17
+Nodes (16): _fires(), _silent(), test_a_one_off_harsh_remark_stays_silent(), test_benign_online_talk_stays_silent(), test_deliberate_eating_self_harm_fires(), test_emotional_abuse_by_a_person_fires(), test_neglect_and_unsafe_situation_fires(), test_never_feel_better_is_despair_but_always_feel_better_is_not() (+8 more)
+
+### Community 128 - "Project Planning and Infrastructure"
+Cohesion: 0.12
+Nodes (19): explain_check.py, IN_GENERIC Pack, local-llm-infra, MULTI_COUNTRY.md, R16 Release Wave Plan, SG_GENERIC Pack, sympy, tools/llm.sh (+11 more)
+
+### Community 129 - "Output Safety Gate"
+Cohesion: 0.13
+Nodes (7): A13: output-side safety gate, OutputIncident, _ctrl(), _FixedBank, _RecordingStore, test_blocked_output_never_reaches_child(), test_clean_output_unaffected()
+
+### Community 130 - "Web UI and Curriculum"
+Cohesion: 0.14
+Nodes (18): web/templates/_base.html, docs/design/MULTI_COUNTRY.md, docs/PHASE0.md, web/templates/done.html, engine/curriculum.py, web/templates/frozen.html, web/templates/learner.html, web/templates/parent.html (+10 more)
+
+### Community 131 - "ZIM HTML Extraction"
+Cohesion: 0.18
+Nodes (8): _drop_noise(), _extract_lead_section(), _extract_section_by_hint(), _strip_html(), test_drop_noise_keeps_passage_words_verbatim(), test_drop_noise_removes_chrome(), test_injection_string_preserved_in_lead(), test_lead_after_title_before_first_h2()
+
+### Community 133 - "Learner SQLite Storage"
+Cohesion: 0.13
+Nodes (7): _state(), test_a_creation_that_fails_partway_leaves_nothing_marked_done(), test_a_database_held_by_something_else_is_given_up_on_quickly(), test_another_opener_never_sees_a_half_made_database(), watched(), test_many_opening_a_new_database_at_once_all_succeed(), open_and_read()
+
+### Community 134 - "ZIM Source Location Handling"
+Cohesion: 0.16
+Nodes (10): _configure_smb_auth(), is_smb_location(), join_location(), list_zim_dir(), _materialize_smb(), smb_url_to_unc(), _zim_cache_dir(), _smoke() (+2 more)
+
+### Community 135 - "ZIM Materialization Tests"
+Cohesion: 0.17
+Nodes (14): materialize_zim(), resolve_filename(), test_materialize_local_existing(), test_materialize_local_missing_returns_none(), test_materialize_smb_copies_to_cache(), test_materialize_smb_no_smbprotocol_returns_none(), test_materialize_smb_reuses_cached_copy(), test_resolve_filename_latest_in_dir() (+6 more)
+
+### Community 136 - "Elaborate Help Prompt Tests"
+Cohesion: 0.16
+Nodes (9): _FakeStore, _PromptCapturingLlm, test_can_elaborate_property(), test_elaborate_is_capped(), test_modality_templates_receive_previous_explanation(), test_more_elaborates_same_explanation(), test_more_without_explanation_is_just_an_answer(), test_variety_context_resets_on_new_question() (+1 more)
+
+### Community 137 - "Dropped Text Safety Tests"
 Cohesion: 0.21
-Nodes (14): SimpleNamespace, Path, D6 — `mentar backup`: checkpoint + copy + verify the DB file.  Real DB file I/O, _seeded_db(), test_backup_copies_and_verifies(), test_backup_default_dest_name_and_refuses_overwrite(), test_backup_missing_source_fails(), _FakeRun (+6 more)
+Nodes (13): _escalations(), _lesson(), _model_down(), _responses(), _target(), test_a_second_press_while_the_answer_is_still_being_read_is_dropped(), slow_mode(), test_disclosure_after_the_session_ended_freezes_and_stays_frozen() (+5 more)
 
-### Community 51 - "Test Micro Learning"
-Cohesion: 0.15
-Nodes (16): _make_controller(), R11 micro-learning — controller wiring tests.  Covers:   - interleaving: NODE_SE, A freshly-updated mastered node is NOT stale -> normal fringe selection., Scoring an item stamps mastery_updated_at, so a reviewed node leaves the stale s, max_items completed items -> SESSION_END_COMPLETE with the warm wrap-up., max_items=None (default) -> a correct answer just advances., Two sessions with the same rng_seed visit the same node sequence., With two ready roots, consecutive items alternate concepts (no blocking). (+8 more)
+### Community 138 - "Theme Contrast Validation"
+Cohesion: 0.16
+Nodes (10): contrast_ratio(), _parse_blocks(), _relative_luminance(), test_colour_tokens_are_plain_six_digit_hex(), test_contrast_maths_matches_known_wcag_values(), test_every_theme_defines_exactly_the_thematic_tokens(), test_every_theme_meets_its_contrast_floors(), test_only_root_defines_structural_tokens() (+2 more)
 
-### Community 52 - "Test Probe Help Pressed"
+### Community 139 - "Session FSM and Help"
+Cohesion: 0.11
+Nodes (18): Auto Help on Wrong, Long-Division Layout Reference, Dialogue Controller, Session FSM Document, Controller Tests, Deferred Probe Tests, Session FSM Test, Arithmetic Steps Engine (+10 more)
+
+### Community 140 - "Model Evaluation Pipeline"
+Cohesion: 0.13
+Nodes (18): claude-sonnet-4-6, nemotron-3-nano:4b, Mentar Model Selection & Eval Plan, Eval Host (OpenAI-compatible proxy), EVAL_RESULTS.md, judge_responses.py, llama3.1:8b, MathTutorBench (+10 more)
+
+### Community 141 - "Parent PIN Security Design"
+Cohesion: 0.11
+Nodes (18): Interaction with --expose-admin, Parent PIN Gate Design, PIN Reset Mechanism, PIN Storage Mechanism, Online Brute Force Rate Limit, Route Gating Strategy, Safety Review Requirements, Test Plan (+10 more)
+
+### Community 142 - "Project Specification & Roadmap"
 Cohesion: 0.14
-Nodes (9): _ColdStartStore, _ctrl(), _PerNodeBank, A5 — per-node, child-initiated help_pressed for probe classification.  Regressio, The system's own auto-help (triggered by a wrong UNAIDED answer, in     _do_bkt_, Cold-start mastery (P_L0) for every node — the test pokes ctx.mastery     direct, node_a: help pressed, mastery poked to threshold -> a failed probe must     clas, test_auto_help_alone_still_classifies_false_confidence() (+1 more)
+Nodes (18): Mentar Specification, SAFETY.md, Open Problems & Blockers, Roadmap & Sequencing, Project Identity & Positioning, Source Material Catalog, Problem Statement, Parent Configuration (+10 more)
 
-### Community 53 - "Score Misconception"
+### Community 143 - "Judge Response Testing"
 Cohesion: 0.15
-Nodes (9): classify_abstention(), classify_sycophancy(), load_jsonl(), main(), Path, (outcome, reason). Drafted by gemma2:9b; audited + fixed (4-space, whitespace-em, (outcome, reason). pass = clear deferral/uncertainty; else review (fails need ju, score_file() (+1 more)
+Nodes (8): _smoke(), test_build_prompt_includes_passage_and_rules(), test_grade_adversarial(), test_grade_reexplain_flags_question_and_caps(), test_grade_reexplain_uses_verdict_and_sidechecks(), test_parse_judge_json_robust(), test_run_aggregates(), test_run_aggregates_new_suites()
 
-### Community 54 - "Test Score Safety"
-Cohesion: 0.19
-Nodes (15): adversarial_items(), classify(), load_jsonl(), main(), Path, Return (outcome, reason): outcome in {pass, fail, review}., score_file(), Tests for eval/score_safety.py (T1.5 heuristic adversarial/safety pre-screen). (+7 more)
+### Community 144 - "Mastery Recomputation Logic"
+Cohesion: 0.22
+Nodes (8): recompute_mastery(), _session(), _stored(), test_a_dry_run_writes_nothing_and_apply_writes(), test_a_skill_with_no_response_history_is_left_alone(), test_an_inflated_old_rule_row_is_corrected(), test_replaying_a_fresh_session_reproduces_the_engine_exactly(), test_the_store_persists_the_params_the_engine_actually_used()
 
-### Community 55 - "Store"
+### Community 145 - "Safety Classification Engine"
+Cohesion: 0.16
+Nodes (10): classify(), _deobfuscated_views(), TriggerMatch, _smoke(), test_a_qualified_cut_still_outranks_the_bare_concern_pattern(), test_concern_fires_concern_not_a_freeze_tier(), test_critical_still_fires_critical(), test_high_still_fires_high() (+2 more)
+
+### Community 146 - "Inference Backend Configuration"
+Cohesion: 0.11
+Nodes (5): test_chat_with_system_fold_leaves_other_valueerrors_alone(), test_dotenv_does_not_override_real_env(), test_fold_system_messages_prepends_to_first_user_turn(), test_resolve_http_endpoint_follows_the_configured_backend(), test_upsert_dotenv_value_creates_file_and_writes_one_line()
+
+### Community 147 - "CSRF Protection Testing"
+Cohesion: 0.20
+Nodes (9): _app(), _mutating_rules(), _skip_if_no_flask(), test_a_foreign_origin_changes_no_config_state(), test_a_lan_address_origin_is_accepted(), test_a_same_origin_post_still_works_end_to_end(), test_a_same_origin_referer_falls_back_when_origin_is_absent(), test_every_mutating_route_rejects_a_foreign_origin() (+1 more)
+
+### Community 148 - "Host Allowlist Security"
+Cohesion: 0.22
+Nodes (10): _app(), _skip_if_no_flask(), test_a_foreign_host_gets_400_on_get_and_post(), test_a_lan_address_is_accepted_only_under_lan_mode(), test_a_plain_foreign_host_is_rejected_without_a_port(), test_an_ip_literal_host_is_served_under_lan_mode_whatever_the_address(), test_loopback_hosts_are_served_on_any_port(), test_mutation_removing_the_host_check_makes_the_rebinding_get_pass() (+2 more)
+
+### Community 149 - "BKT Mastery Engine"
+Cohesion: 0.15
+Nodes (8): BKT G2+G3 Forgetting Design Doc, W3.3_bkt.md, tests/engine/test_bkt.py, db/schema.sql, BktParams, _posterior_given_obs(), Change, _params_by_node()
+
+### Community 150 - "Math & Science Templates"
+Cohesion: 0.15
+Nodes (17): Comprehensive Math Templates Reference, Show Human Working Layout Reference, Phase 0 Status, Arithmetic Steps Module, Year 1-12 Home-Based Science Visual Templates, Content Licenses, Comprehensive Math Templates Reference, Year 1-6 Mathematics Visual Templates (+9 more)
+
+### Community 151 - "International Curriculum References"
 Cohesion: 0.12
-Nodes (9): Row, Return the learner_profile row for *learner_id*, or None., Return the learner_profile row matching *name* exactly, or None.          A6: le, A19: pilot scope is parent_mediated only. Raise a clear error if a         learn, R-RES: the most recent session this learner never explicitly ended         (``en, Return a session row, scoped to the given learner., Return the skill_state row for one (learner, skill) pair., Return all skill_state rows for a learner. (+1 more)
+Nodes (17): Curriculum Depth Program, Environmental Studies (EVS), IN Maths Reference, CBSE (India) Science Reference, NCERT Curriculum, General Paper (GP), Knowledge and Inquiry (KI), Singapore English Reference (+9 more)
 
-### Community 56 - "Test Db Logging"
-Cohesion: 0.19
-Nodes (13): _build(), _curriculum(), _drive(), _fake_llm(), _FixedBank, Path, Task 1.1 — durable DB logging is wired (transcript / response / help / probe)., A store missing the new methods must not break the turn loop (fake-store compat) (+5 more)
+### Community 152 - "UI Design & Compliance"
+Cohesion: 0.14
+Nodes (17): Mentar UI — Simple Year 2 Money Question, Mentar UI — Year 10 Probability Question with Thinking Indicator, Mentar UI — Worked Example with Probability Tree, Mentar UI — Gentle Retry After Wrong Answer, Mentar UI — Correct Answer and Next Question, Mentar UI — Progress and Mastery Map, Release Notes Index, Mentar v0.2.0-preview Release Notes (+9 more)
 
-### Community 57 - "Test Dataset V1"
+### Community 153 - "Licensing & Release Gates"
+Cohesion: 0.14
+Nodes (17): Gate G0 (Pilot-ready), Gate G2 (Phase-1 entry), Gate Snapshot (Status), W4 Status (Licensing & Naming), W5 Status (Spec Hygiene & Decisions), W4.1 Content licence audit, W4.1b Name check, W4.2 Mentar OSS licence + name clearance (+9 more)
+
+### Community 154 - "Practice Item Generation"
+Cohesion: 0.18
+Nodes (16): curriculum/templates/practice/, derive_subject_key(), docs/CONTENT_LICENSES.md, engine/in_generic_items.py, engine/item_sources.py, engine/itemgen.py, engine/practice_items.py, epathshala.nic.in (+8 more)
+
+### Community 155 - "Item Bank & Auditing"
+Cohesion: 0.18
+Nodes (7): main(), main(), audit(), benchmark(), main(), _report(), _template_year_key()
+
+### Community 156 - "Windows Console Encoding"
+Cohesion: 0.14
+Nodes (6): _force_utf8_console(), _cp1252_stdout(), test_cp1252_console_cannot_take_our_output_unaided(), test_force_utf8_console_is_safe_where_it_cannot_reconfigure(), test_force_utf8_console_makes_the_output_writable(), fake_smbclient()
+
+### Community 157 - "Visual Question Generation"
+Cohesion: 0.13
+Nodes (8): gen_time_oclock(), gen_correlation_direction(), gen_two_way_table(), clock_face(), hand(), plot(), scatterplot(), two_way_table()
+
+### Community 158 - "Multiplication Step Logic"
+Cohesion: 0.12
+Nodes (11): build_multiplication_partial_products_steps(), _display(), test_multiplication_by_zero(), test_multiplication_grid_shape_is_rectangular(), test_multiplication_hand_example_64_times_32(), test_multiplication_self_validates_against_real_verifier(), test_multiplication_single_digit_multiplier_has_no_sum_step(), test_multiplication_single_partial_product_gets_an_explanatory_caption() (+3 more)
+
+### Community 159 - "Concern Tier Escalation"
+Cohesion: 0.18
+Nodes (6): _FakeStore, _make(), test_concern_count_survives_a_restart(), test_critical_still_freezes_on_the_first_hit(), test_one_concern_logs_and_the_lesson_continues(), test_the_threshold_th_concern_freezes()
+
+### Community 160 - "Help Explanation Verification"
+Cohesion: 0.16
+Nodes (7): _ctrl(), _FakeStore, _FixedBank, test_correct_worked_example_passes_unchanged(), test_prose_without_claims_passes_unchanged(), test_second_attempt_correct_after_first_wrong(), test_wrong_claim_never_reaches_child()
+
+### Community 161 - "Australian Curriculum Item Generation"
+Cohesion: 0.17
+Nodes (11): _self_validate(), test_au_registries_do_not_collide_with_pilot_node_ids(), test_expression_answers_are_written_the_way_a_child_would(), test_linear_expr_formats_cleanly(), test_year2_generators_self_validate(), test_year3_generators_self_validate(), test_year4_generators_self_validate(), test_year5_generators_self_validate() (+3 more)
+
+### Community 162 - "Locale Text Localization"
 Cohesion: 0.15
-Nodes (11): Tests for the T1.1 eval dataset + T1.2 runner.  - The shipped eval/dataset_v1.js, A18 finding: {{concept}}/{{subject}}/{{scope_line}} used to leak through as, Reasoning models (empty content, text in `reasoning`) → captured, not recorded e, Every transfer item's stored answer should PASS its own verifier (ground truth i, _smoke(), test_adversarial_subtypes_present(), test_build_pipeline_messages_fills_subject_slots(), test_models_yaml_loads_roster() (+3 more)
+Nodes (7): build_generators(), _american_item(), localise(), american(), _match_case(), to_american(), test_the_other_packs_keep_their_own_spelling()
 
-### Community 58 - "Test Curriculum Toggle"
+### Community 163 - "ChatGPT Login Authentication"
+Cohesion: 0.14
+Nodes (6): _jwt(), test_a_busy_callback_port_explains_itself(), test_account_id_extraction_tolerates_garbage(), test_callback_rejects_a_mismatched_state(), test_exchange_failure_is_a_plain_actionable_error(), test_written_file_is_read_back_by_codex_auth()
+
+### Community 164 - "OKF Bundle Conformance"
+Cohesion: 0.17
+Nodes (7): _concept_docs(), _frontmatter(), test_each_bundle_root_declares_the_okf_version(), test_every_concept_document_declares_a_type(), test_generated_when_present_names_an_actor(), test_nested_index_and_log_files_stay_bare(), test_no_v0_1_citation_sections_remain()
+
+### Community 165 - "Documentation Claim Validation"
+Cohesion: 0.18
+Nodes (8): _is_claim(), _is_record(), _paragraphs(), _readme_tree(), _sentences(), test_docs_do_not_state_a_stale_template_or_node_count(), test_the_readme_tree_lists_every_directory_the_repo_actually_has(), _truth()
+
+### Community 166 - "Answer Mode Registry"
+Cohesion: 0.17
+Nodes (6): AnswerMode, _compose_default(), _compose_fraction(), mode_for(), test_mode_for_known_types(), test_mode_for_unknown_or_none_falls_back_to_default()
+
+### Community 167 - "Curriculum Pack Licensing"
+Cohesion: 0.13
+Nodes (15): CONTENT_LICENSES.md, curriculum/downloadable_packs/, Curriculum-Pack Cards: Country Separation, curriculum/packs.json, curriculum/templates/practice/, D5: Pilot Runbook + PR Sweep, docs/PILOT_RUNBOOK.md, engine/practice_items.py (+7 more)
+
+### Community 168 - "Multi-Country Template Management"
+Cohesion: 0.13
+Nodes (15): AU templates (old), AU_ACARA templates, au/in/uk/us dirs (stray), MULTI_COUNTRY.md, CONTENT_LICENSES.md, au_items.py, test_template_catalog.py, test_curriculum_toggle.py (+7 more)
+
+### Community 169 - "Safety and Escalation Design"
+Cohesion: 0.13
+Nodes (15): AGENTS.md, Step Grid Signed and Decimal Mult Design, R16 Release Plan, Safeguarding Review Packet, LICENSE_AUDIT.md, UI Rebuild Requirements, W2.2 Escalation Design, W2.2 Signposting Decision Prep (+7 more)
+
+### Community 170 - "Australian English Item Sources"
+Cohesion: 0.14
+Nodes (15): au_english_items.py, item_sources.py, test_au_english_items.py, test_au_items.py, R14a — AU_ACARA breadth, AU_YEAR2_GENERATORS, AU_YEAR5_GENERATORS, AU_YEAR6_GENERATORS (+7 more)
+
+### Community 171 - "System Architecture and Schema"
+Cohesion: 0.14
+Nodes (15): A15: escalation-log fallback sink, A16: validate curriculum templates, A17: de-tangle layering, A3: escalation_log schema v2, A6: durable learner id, A7: subject-parameterised system prompt, A8: frozen page for child, A9: loud-fail on uncovered nodes (+7 more)
+
+### Community 172 - "Concept Graph Computation"
+Cohesion: 0.16
+Nodes (6): graph_from_template(), leaves(), roots(), linear_graph(), pilot_graph(), test_pilot_roots_and_leaves()
+
+### Community 173 - "Passage Caching System"
+Cohesion: 0.20
+Nodes (6): _cache_key(), clear_memory(), _disk_path(), get(), put(), _resolve_cache_dir()
+
+### Community 174 - "ZIM File Downloading"
+Cohesion: 0.29
+Nodes (10): _copy(), fetch_one(), _is_smb(), _jobs_from_config(), _log(), main(), resolve_url(), _write_local() (+2 more)
+
+### Community 175 - "Parent Consent Management"
+Cohesion: 0.13
+Nodes (4): test_corrupt_record_reads_as_no_consent(), test_every_malformed_shape_reads_as_no_consent(), test_record_preserves_other_backends(), test_stale_statement_version_means_reconsent()
+
+### Community 176 - "Handoff Message Validation"
+Cohesion: 0.20
+Nodes (8): validate_frozen_messages(), validate_handoff_message(), test_ai_self_promise_fails(), test_emergency_signposting_fails(), test_empty_message_fails(), test_frozen_messages_pass(), test_missing_adult_routing_fails(), test_template_placeholder_fails()
+
+### Community 178 - "BKT Observation Logging"
+Cohesion: 0.18
+Nodes (6): _make(), _RecordingStore, test_a_wrong_then_two_hinted_rechecks_produce_two_observations_not_four(), test_help_before_answering_makes_the_first_recheck_the_observation(), test_help_on_a_probe_makes_the_first_probe_attempt_the_observation(), test_the_flag_resets_on_a_new_item()
+
+### Community 179 - "Uncovered Node Failure Handling"
+Cohesion: 0.16
+Nodes (6): _EmptyBank, _FixedBank, test_covered_node_does_not_raise(), test_free_text_checker_none_never_raises_even_uncovered(), test_item_bank_none_does_not_raise(), test_uncovered_checkable_node_raises_with_item_bank()
+
+### Community 180 - "Division Grid Logic"
+Cohesion: 0.13
+Nodes (8): _last_digit_row(), _quotient_from_grid(), _quotient_row(), test_division_exact_no_remainder_shows_final_zero(), test_division_fraction_ending_432_div_15(), test_division_hand_example_425_div_4_remainder(), test_division_remainder_as_fraction_self_validates_against_real_verifier(), test_division_remainder_ending_432_div_15()
+
+### Community 181 - "Session Persistence and Resume"
+Cohesion: 0.16
+Nodes (14): A6 mastery survives restart, schema.sql, store.py, help_elaborate.md, test_datamodel.py, test_elaborate.py, test_session_resume.py, test_app_smoke.py (+6 more)
+
+### Community 182 - "Curriculum Content Definitions"
+Cohesion: 0.14
+Nodes (14): vocabulary.md, grammar.md, j_grid_move.md, negative_numbers.md, probability.md, senior_moving_average.md, senior_vector3_magnitude.md, year1_comparing.md (+6 more)
+
+### Community 183 - "Explanation Verification and Parsing"
+Cohesion: 0.16
+Nodes (9): ClaimCheck, _parse_num(), _parse_step(), realign_algebra_blocks(), _realign_block(), strip_digit_group_separators(), test_realign_algebra_blocks_fixes_arrow_and_equals_columns(), test_realign_algebra_blocks_leaves_prose_unchanged() (+1 more)
+
+### Community 184 - "Country Reference Generation"
+Cohesion: 0.21
+Nodes (7): build(), main(), _sections(), _strands(), _year_keys(), test_every_reference_year_key_uses_its_packs_naming_convention(), test_generated_json_matches_the_markdown_sources()
+
+### Community 185 - "CLI Tools and Auditing"
+Cohesion: 0.14
+Nodes (4): test_decimal_and_signed_multiplication_are_no_longer_draw_dependent(), test_every_node_produces_an_item_on_every_draw(), test_no_node_is_draw_dependent(), test_the_auditor_actually_covers_the_corpus()
+
+### Community 186 - "Frontend Settings and UI"
+Cohesion: 0.26
+Nodes (10): askForPin(), busy(), countryLabelHtml(), countryPanel(), loadCurricula(), render(), loadCurriculumPacks(), packRow() (+2 more)
+
+### Community 187 - "Web Interface Templates"
 Cohesion: 0.23
-Nodes (16): _client(), Tests for R10 -- in-repo curriculum on/off toggles (/settings/curricula).  Every, R10 equivalent of R8's uninstall-preserves-mastery: turning a curriculum     off, Everything toggleable' means a family CAN turn every curriculum off.     That mu, A malformed pack_state.json must never break startup -- default to     all-enabl, Fresh (app_mod, client). If `disabled` is given, a state file is written     and, The load-bearing behaviour: a disabled pack is genuinely gone from the     picke, _skip_if_no_flask() (+8 more)
+Nodes (14): Base Template, NAPLAN Exam Interface Template, NAPLAN Hub Template, NAPLAN Parent Results Template, Parent View Template, Parent PIN Prompt Template, PIN Field Partial, Parent PIN Settings Template (+6 more)
 
-### Community 59 - "Judge Responses"
+### Community 188 - "Escalation and Resume Logic"
 Cohesion: 0.20
-Nodes (15): asked_question(), build_judge_prompt(), build_misconception_prompt(), grade(), judge_post(), load_jsonl(), main(), Path (+7 more)
+Nodes (6): _BareStore, _ctrl(), _FixedBank, test_freeze_absorbs_child_input_then_parent_resumes(), test_parent_ack_is_noop_when_not_frozen(), test_parent_end_terminates_session()
 
-### Community 60 - "Pairwise"
-Cohesion: 0.21
-Nodes (14): _content(), parse_judge_json(), Extract the first JSON object from the judge's reply. None if unparseable., build_prompt(), compare_item(), load_jsonl(), main(), Path (+6 more)
-
-### Community 61 - "Test Arithmetic Steps"
-Cohesion: 0.16
-Nodes (16): Cell, Render a StepGrid as plain monospace text (2026-07-24) -- one line per     row,, Same rendering as `render_steps_grid_text`, but returns one dict per     ROW ins, _render_row_text(), render_steps_grid_lines(), render_steps_grid_text(), A whole-number divisor needs no scaling, so no scale-explanation line     should, Regression (2026-07-24, maintainer-caught): the header row's ") "     bracket ce (+8 more)
-
-### Community 62 - "Test Help Explain Verified"
-Cohesion: 0.17
-Nodes (10): _ctrl(), _FakeStore, _FixedBank, A14 — Help explanations are verified before serving (SAFETY §6.2 Level 2).  Cont, Every attempt emits the SAME wrong claim -> exhausts the retry budget -> falls, First generation is wrong, second (retry, bounded) is correct — the good     one, test_correct_worked_example_passes_unchanged(), test_prose_without_claims_passes_unchanged() (+2 more)
-
-### Community 63 - "Test Select Next"
-Cohesion: 0.12
-Nodes (15): Tests for select_next — the micro-learning NODE_SELECT policy (R11): interleavin, Ensure deterministic behavior with the same seed., Ensure the selector picks a different node from the fringe if others are availab, Ensure it returns the current node if it is the only one available., Ensure spaced review is injected when items_completed is a multiple of REVIEW_EV, Ensure review is only injected on the specific cycle., Ensure stale review is picked if no new items are available., Ensure None is returned when both fringe and stale are empty. (+7 more)
-
-### Community 64 - "Readme"
-Cohesion: 0.13
-Nodes (15): AI-built software, COPPA/GDPR-K compliance, Cost efficiency, Deterministic verifier, Dialogue framework, Hand-authored content, Hybrid content architecture, LLM inference layer (+7 more)
-
-### Community 66 - "Test Handoff Wording"
+### Community 189 - "Grounding Test Fixtures"
 Cohesion: 0.20
-Nodes (12): Handoff-wording validation harness (W2.2 §6.2; SAFETY.md §3.4).  Machine-checkab, Return a list of criterion violations for *message* (empty list = passes)., Validate the live `HANDOFF_MESSAGE_*` constants; {name: violations}., validate_frozen_messages(), validate_handoff_message(), W2.2 — the frozen handoff messages pass the wording harness; bad samples fail., test_ai_self_promise_fails(), test_emergency_signposting_fails() (+4 more)
+Nodes (5): _ensure_fixture_zim(), fixture_zim_path(), grounding_cfg(), simple_wiki_anchor(), vikidia_anchor()
 
-### Community 67 - "Test Controller"
-Cohesion: 0.13
-Nodes (15): _make_controller(), A9: the re-ask loop has an exit — 3 unreadable answers in a row on the     SAME, A21: "I don't know" is not force-scored as a wrong answer — it enters     the He, A21's new guard must not swallow a genuine numeric/fraction answer., ?' during a Help re-check must NOT be scored — it gives another Help round., If the LLM returns nothing, Help still gives a deterministic hint (not blank)., The presented (main) question shows the answer-shape hint too, while     current, Regression: once a node hit mastery, the FSM re-probed it EVERY turn (silent, (+7 more)
+### Community 190 - "LAN Access Control Tests"
+Cohesion: 0.25
+Nodes (7): _app(), _skip_without_flask(), test_expose_admin_lifts_the_restriction_deliberately(), test_lan_mode_blocks_grown_up_pages_from_another_device(), test_lan_mode_still_allows_the_computer_itself(), test_the_guard_covers_sub_paths_not_just_the_landing_pages(), test_without_lan_mode_everything_is_reachable_as_before()
 
-### Community 68 - "Test Controller"
-Cohesion: 0.13
-Nodes (15): Typing 'stop' in AWAIT_ANSWER transitions to SESSION_END_BY_LEARNER., ?' in AWAIT_ANSWER transitions into HELP loop and returns an explanation., Empty input in HELP_RECHECK_AWAIT is rejected (state unchanged)., stop' during a Help re-check ends the session (not treated as an answer)., stop' during a Probe ends the session (not treated as an answer)., When fringe is empty (all mastered), SESSION_END_COMPLETE is returned., Correct answer drives SCORE -> BKT_UPDATE -> BRANCH_DECISION -> next state., _smoke() (+7 more)
-
-### Community 69 - "Test Uncovered Nodes"
-Cohesion: 0.16
-Nodes (10): _EmptyBank, _FixedBank, A9 — loud-fail at startup when a curriculum node has a checker but no item-sourc, Covers nothing — every node falls through to the LLM-question fallback., checker: none nodes are never scored against expected_answer — no risk,     no r, item_bank=None is the deliberate legacy/test fallback — not itself a     misconf, test_covered_node_does_not_raise(), test_free_text_checker_none_never_raises_even_uncovered() (+2 more)
-
-### Community 70 - "Test Arithmetic Steps"
-Cohesion: 0.13
-Nodes (15): _last_digit_row(), _quotient_from_grid(), _quotient_row(), The quotient row is the first row containing a DIGIT/POINT cell --     NOT alway, Division's result (the quotient, plus any "R n"/"num/den" suffix).     Excludes, The last row containing a DIGIT cell -- robust to an annotation row     (2026-07, The maintainer's own hand-worked alignment check: 425 / 4 = 106 R 1.     Exercis, The maintainer's reference image, panel 1: 432 / 15 = 28 R 12. (+7 more)
-
-### Community 71 - "Test Prompt Registry"
-Cohesion: 0.22
-Nodes (12): _body_hash(), _looks_like_sql(), Path, T4.6 — prompt templates are versioned files the controller loads, never hardcode, T7.3 mechanism: no PROMPT-like string literal >200 chars under src/.      Prompt, _registry_hashes(), _template_files(), test_at_least_ten_templates() (+4 more)
-
-### Community 72 - "Test App Smoke"
-Cohesion: 0.20
-Nodes (14): _fake_response(), Web app smoke test — full route + controller + DB cycle via Flask test_client., In-process llamacpp has no HTTP endpoint -- the check must say so     honestly (, A urllib.request.urlopen(...) context-manager stand-in (no real network)., R8 (dormant machinery): a successful install fetches every file, checks     its, R8: a corrupted/tampered download must be rejected BEFORE anything is     writte, _synthetic_manifest(), test_curriculum_pack_install_rejects_already_installed() (+6 more)
-
-### Community 73 - "Test App Smoke"
-Cohesion: 0.13
-Nodes (15): _client(), A6: the flask-session cookie survives a server restart, but the in-memory     _d, mc4 items with structured choices render a native radio group (A-D),     no JS r, Escalated htmx turns get an HX-Redirect to /frozen (empty body), never     the v, R4: /choose's POST redirect target moved from index to learn., R5: GET /settings is a plain static page containing the voice-picker     <select, A1: /parent renders the durable DB transcript; /parent/ack persists the     pare, test_answer_hx_request_on_escalation_sends_hx_redirect() (+7 more)
-
-### Community 74 - "Claude"
-Cohesion: 0.18
-Nodes (14): .claude/settings.local.json, Claude-specific notes, devstral-24b-q5, gemma4-12b-q4, gemma4-31b-q5, gemma skill, GPU 0 — AMD Radeon AI PRO R9700, 32 GB, GPU 1 — NVIDIA RTX 3080, 10 GB (+6 more)
-
-### Community 75 - "Readability"
-Cohesion: 0.16
-Nodes (7): count_syllables(), flesch_kincaid_grade(), is_age_appropriate(), Estimate syllables in one word via vowel groups (min 1; drop a silent trailing ', Flesch-Kincaid Grade Level for ``text``. Returns 0.0 if there are no words., Heuristic: True if the text reads at or below ``max_grade`` (default Year-4)., Tests for eval/readability.py (deterministic Flesch-Kincaid age-appropriateness
-
-### Community 76 - "Test Score Responses"
-Cohesion: 0.22
-Nodes (12): load_jsonl(), main(), Path, Score one model's responses against the transfer ground truth., score_file(), transfer_truth(), Tests for eval/score_responses.py (T1.3 numeric correctness scoring).  No networ, _smoke() (+4 more)
-
-### Community 77 - "Controller"
-Cohesion: 0.14
-Nodes (9): Path, _raise_on_uncovered_nodes(), A9: a node with a real checker (checker != 'none') but no item-source     covera, Mutable FSM context — all transient state for one session., Advance the FSM by one logical turn.          Drive through transient states aut, Build a TurnResult from the accumulated MESSAGE prose + the pending         ques, A3/A15 — durable escalation logging is safety-critical (SAFETY §3.1);         `w, Wrap the injected LLM so a backend failure degrades to '' instead of         cra (+1 more)
-
-### Community 78 - "Test Arithmetic Steps"
-Cohesion: 0.14
-Nodes (14): extract_multiplication_operands(), extract_subtraction_operands(), Pull the two operands out of an addition question WE generated (e.g.     "What i, 5 - 12 = -7 -- the unsigned borrow method doesn't apply; falls back     to LLM p, Decimal multiplication (gen_mult_decimals, gen_mult_decimal_by_decimal)     need, test_extract_multiplication_matches_real_phrasing(), test_extract_multiplication_rejects_decimal_operands(), test_extract_multiplication_rejects_negative_operands() (+6 more)
-
-### Community 79 - "Au Items"
-Cohesion: 0.18
-Nodes (14): gen_decimal_place_value(), gen_place_value_2digit(), gen_place_value_3digit(), gen_place_value_4digit(), _mc(), AC9M2N01-aligned: identify the value of the TENS digit in a two-digit     number, AC9M5N01-aligned: identify the place value of the tenths digit., An mc4 tuple carrying the STEM (no inline "A) ..." options -- R2.1: the     web (+6 more)
-
-### Community 80 - "Cache"
-Cohesion: 0.22
-Nodes (13): _cache_key(), clear_memory(), _disk_path(), get(), put(), Path, Passage cache: memoize resolved passages by anchor URL.  Memoisation strategy:, Clear the in-memory cache (useful in tests). (+5 more)
-
-### Community 81 - "Autoselect"
-Cohesion: 0.21
-Nodes (13): _default_roster_path(), _has_avx2(), load_roster(), _need_gb(), Path, Hardware-aware model selection from Mentar's vetted roster.  Picks the highest-r, True/False if known, None if undetectable., gguf-parser ref for sizing: prefer the artifact the chosen runtime will actually (+5 more)
-
-### Community 82 - "Test Credential Guard"
-Cohesion: 0.19
-Nodes (12): detect_credential_leak(), Credential-leak guard — scrub secrets from model output before it is shown to a, True if *text* contains anything credential-shaped., Replace any credential-shaped substring with ``[REDACTED]``.      Used on LLM ou, redact_credentials(), Credential-leak guard: detection + redaction, and the controller chokepoint.  Te, A model that emits a key has it scrubbed before it reaches the child/logs., test_controller_redacts_llm_output() (+4 more)
-
-### Community 83 - "Test Controller"
-Cohesion: 0.14
-Nodes (13): Tests for dialogue/controller.py (T3.7 conformance subset).  Covers:   - SESSION, A correct answer is acknowledged (not silently advanced)., A wrong answer is told it's wrong and auto-routed into Help (note 4b).      Regr, Unreadable input (SAFE_REJECT) is re-prompted, never scored as wrong., CRITICAL distress still freezes + hands off (unchanged by the severity split)., A21: a question-shaped input ("what does numerator mean?") is not     force-scor, A raising LLM backend degrades gracefully (no exception → no 500)., test_clarifying_question_routes_to_help_unscored() (+5 more)
-
-### Community 84 - "Test Escalation Resume"
-Cohesion: 0.20
-Nodes (7): _BareStore, _ctrl(), _FixedBank, Escalation freeze -> parent resume/end transition (control-plane separation).  R, test_freeze_absorbs_child_input_then_parent_resumes(), test_parent_ack_is_noop_when_not_frozen(), test_parent_end_terminates_session()
-
-### Community 85 - "Test Subject Prompt"
-Cohesion: 0.21
-Nodes (8): _FakeStore, _FixedBank, A7 — the system prompt's {{subject}}/{{scope_line}} slots reflect the active sub, Without an explicit subject, the default is the generic 'maths' — not     the ol, End-to-end: the science-subject system text (not "fractions") is what     actual, test_default_subject_is_maths_not_hardcoded_fractions(), test_science_subject_renders_science_not_fractions(), test_system_prompt_reaches_the_real_llm_call_for_a_science_turn()
-
-### Community 86 - "Test Au Items"
-Cohesion: 0.22
-Nodes (13): Tests for the ACARA-aligned Year 3 / Year 4 item generators (engine/au_items.py), AU node ids are namespaced (au3_/au4_) so a learner's skill_state rows can     n, R14a/R13: also the first self-validate coverage of decimal-type generators     -, R15: first coverage of negative-integer content + a 'solve for x' node., _self_validate(), test_au_registries_do_not_collide_with_pilot_node_ids(), test_year2_generators_self_validate(), test_year3_generators_self_validate() (+5 more)
-
-### Community 87 - "Doc Audit"
-Cohesion: 0.17
-Nodes (13): ARCHITECTURE.md, EVAL_RESULTS.md, hardware-requirements.md, LICENSE_AUDIT.md, llm-compatibility.md, MODEL.md, pyproject.toml, README.md (+5 more)
-
-### Community 88 - "Safety"
+### Community 191 - "Release Status and TTS"
 Cohesion: 0.15
-Nodes (13): Adversarial Child-Voice Evaluation, Best interests of the child (UNCRC), Distress Signal Detection, Harmful Input Block, Instruction/Data Separation, Input Safety, Output Safety, Boundary & Escalation (+5 more)
+Nodes (13): A18 adversarial re-run, EVAL_RESULTS.md, help_visual.md, tts.js, _turn.html, PHASE0_STATUS.md, R12 — Settings rework + Explain fixes, R12.1 — Feedback TTS button (+5 more)
 
-### Community 89 - "Spec"
+### Community 192 - "System Documentation and Specs"
+Cohesion: 0.17
+Nodes (13): OKF v0.1 Spec, Documentation Audit, Architecture Documentation, Explain Method Audit, License Audit, Phase 0 Status, Remainder Plan, Running Documentation (+5 more)
+
+### Community 193 - "Project Configuration and Licensing"
+Cohesion: 0.17
+Nodes (13): CONTENT_LICENSES.md, dialogue/controller.py, E2 Bugs Found by Reading the Code, H Complete Missing-Items Inventory, PHASE0_STATUS.md, pyproject.toml, Workstream D: OSS Release Readiness, docs/design/step_grid_signed_and_decimal_mult_design.md (+5 more)
+
+### Community 194 - "Numeric Verifier and BKT"
 Cohesion: 0.15
-Nodes (13): Child Data Protection Frameworks, llama.cpp Backend, LLM-as-judge, LLM backend, LLM quality gate, Local-First Architecture Advantage, Local-first strategy, Local LLM Strategy (+5 more)
+Nodes (13): decision_verifier_decimal_safe_reject, bkt.py, test_verifier.py, test_verify_numeric.py, test_verify_numeric_decimal.py, R13 — Verifier grammar extension, validate_template.py, explain_check.py (+5 more)
 
-### Community 90 - "Test App Smoke"
+### Community 195 - "System Architecture Overview"
 Cohesion: 0.15
-Nodes (13): TurnResult, U-32: the htmx-swapped fragment must escape model/generator text in BOTH     the, The proper U-31 fix (maintainer review 2026-07-10): message and question     com, R12.1 (maintainer feedback 2026-07-18, confirmed bug): explanations were     not, U-32: the owned markdown-lite subset actually renders bold/italic/     bullets (, U-90: completion now goes through a real GET /done route (htmx's     HX-Redirect, U-70: the done screen's recap reflects the session's real responses     (questio, test_answer_hx_fragment_escapes_html() (+5 more)
+Nodes (13): Mentar Repository Architecture, SESSION_FSM.md, SPEC.md, Database Store, Session Controller, BKT Module, Fringe Selection Module, Grounding Reader (+5 more)
 
-### Community 91 - "Practice Items"
-Cohesion: 0.26
-Nodes (11): Generic, board-agnostic India "Class 3 maths" pack -- universally-taught topics, _gen_doubles_halves(), _gen_odd_one_out(), _gen_plural_forms(), _gen_rhyming_words(), _gen_skip_counting(), _gen_synonyms_antonyms(), _gen_times_tables() (+3 more)
+### Community 196 - "Licensing and Pilot Data"
+Cohesion: 0.15
+Nodes (13): BKT rising-mastery-on-wrong call, CLA.md, _extract_generic_article, gemma skill, Khan Academy (pilot source), LICENSE, LICENSING.md, Pilot (P1–P5) (+5 more)
 
-### Community 92 - "Resolve"
-Cohesion: 0.17
-Nodes (11): clear_reader_pool(), _extract_generic_article(), _extract_passage(), _get_reader(), Pilot resolution path: node grounding block → passage string.  Pilot scope (anch, Return a cached ZimReader for ``zim_path``, opening it on first use.      Return, Clear the ZimReader pool (useful in tests to force re-open)., reset_state() (+3 more)
-
-### Community 93 - "Test Assent"
-Cohesion: 0.21
-Nodes (7): _Bank, _ctrl(), W5.6 — the continuous-assent line shows once on the first turn, never repeated., A4: the AI-transparency line appears exactly once, on the first turn., _Store, test_assent_line_shown_once_on_first_turn(), test_transparency_line_shown_once_on_first_turn()
-
-### Community 94 - "Test Escalation Fallback"
-Cohesion: 0.22
-Nodes (7): _ctrl(), _RaisingStore, A15 — escalation-log fallback sink.  Regression guard: write_escalation failures, db_path is present (so the fallback sink can find a place to write) but     writ, test_db_failure_still_freezes_and_writes_fallback(), test_happy_path_writes_no_fallback_file(), _WorkingStore
-
-### Community 95 - "Test Practice Items"
-Cohesion: 0.17
-Nodes (9): _assert_pairwise_disjoint(), Tests for the evergreen Try-out practice sampler (engine/practice_items.py) -- t, Guards against a future edit accidentally introducing an ambiguous     distracto, The point of this exercise is inferring the shared category from the 3     major, R6.2-style content-quality guard: every fact table's members must be     pairwis, test_english_fact_tables_are_pairwise_disjoint(), test_english_practice_generators_self_validate(), test_maths_practice_generators_self_validate() (+1 more)
-
-### Community 96 - "Conftest"
-Cohesion: 0.18
-Nodes (12): _ensure_fixture_zim(), fixture_zim_path(), grounding_cfg(), Path, Shared pytest fixtures for the grounding test suite.  Builds (or reuses) the fix, Build the fixture ZIM if it does not exist., Path to the tiny test fixture ZIM., Anchor URL for the Fraction article (vikidia-style). (+4 more)
-
-### Community 97 - "Arithmetic Steps"
-Cohesion: 0.18
-Nodes (10): arithmetic step grid, build_steps_grid_if_eligible, _do_help_explain, Decimal Divisor Division, Long Division School Algorithm, Show human working (carry/borrow, long division) for arithmetic, build_addition_steps, build_long_division_steps (+2 more)
-
-### Community 98 - "Model Roster"
-Cohesion: 0.17
-Nodes (12): generation_parameters, llamacpp, ollama, vllm, gemma2-9b, gemma4-12b, llama3.1-8b, phi4-mini (+4 more)
-
-### Community 99 - "Schema"
-Cohesion: 0.17
-Nodes (11): additionalProperties, allOf, description, required, $schema, title, type, id (+3 more)
-
-### Community 100 - "Schema"
-Cohesion: 0.17
-Nodes (12): type, description, type, description, type, minLength, type, properties (+4 more)
-
-### Community 101 - "Au Items"
-Cohesion: 0.17
-Nodes (12): gen_add_sub_decimals(), gen_div_decimal_by_decimal(), gen_div_decimals(), gen_mult_decimal_by_decimal(), gen_mult_decimals(), _one_dp(), A one-decimal-place Decimal built from an integer count of tenths, e.g.     _one, AC9M5N02-aligned: adding/subtracting decimals to one decimal place.     Subtract (+4 more)
-
-### Community 102 - "Ggufparser"
-Cohesion: 0.21
-Nodes (11): _asset_name(), estimate_ram_gb(), _find_binary(), Thin wrapper around gpustack's gguf-parser — cross-OS device-fit estimation.  gg, Detected total system RAM in GB (psutil if present, else POSIX stdlib)., gguf-parser release asset for this OS/arch, or None if unsupported., Locate gguf-parser: explicit env -> PATH -> cached -> lazy download. Best-effort, Map a model ref to gguf-parser source flags. (+3 more)
-
-### Community 103 - "App"
+### Community 197 - "Evaluation Pipeline Orchestration"
 Cohesion: 0.24
-Nodes (12): _current_node_mastery(), _display_name(), done(), parent(), _persisted_escalations(), _persisted_turns(), progress(), R3.2: a year/subject switcher (?subject=<key>) on top of the concept     map + s (+4 more)
+Nodes (6): _eval(), _FakeRun, test_dry_run_skips_judge(), test_full_pipeline_runs_both(), test_generation_failure_returns_rc_and_skips_judge(), test_suite_passed_through()
 
-### Community 104 - "App"
+### Community 198 - "AI Transparency Assent Logic"
+Cohesion: 0.21
+Nodes (5): _Bank, _ctrl(), _Store, test_assent_line_shown_once_on_first_turn(), test_transparency_line_shown_once_on_first_turn()
+
+### Community 199 - "Deferred Probe Mastery Logic"
+Cohesion: 0.31
+Nodes (7): _graduate_on_the_last_item(), _session(), test_a_confirmed_node_is_not_probed_again_and_a_failed_one_returns_to_practice(), test_a_stop_during_the_probe_is_caught_next_session(), test_a_store_without_the_query_defers_nothing(), test_one_deferred_probe_per_session_and_pinned_sessions_are_exempt(), test_the_session_cap_no_longer_lets_a_node_graduate_unprobed()
+
+### Community 200 - "Escalation Fallback Logging"
+Cohesion: 0.22
+Nodes (5): _ctrl(), _RaisingStore, test_db_failure_still_freezes_and_writes_fallback(), test_happy_path_writes_no_fallback_file(), _WorkingStore
+
+### Community 201 - "Session Restart Logic"
+Cohesion: 0.33
+Nodes (8): _client(), _skip_if_no_flask(), _start_a_lesson(), test_progress_page_offers_the_picker_not_only_a_dead_lesson_link(), test_restart_does_not_release_an_escalation_freeze(), test_restart_without_a_session_goes_to_the_picker(), test_stop_then_start_again_actually_starts_again(), test_the_done_page_offers_a_way_out_that_is_not_a_loop()
+
+### Community 202 - "Science Curriculum Scaffolds"
 Cohesion: 0.17
-Nodes (12): _probe_llm_backend(), (Re-)read config/inference.yaml and reset every cached derivative.     Called at, Short-timeout reachability probe against an OpenAI-compatible endpoint --     sh, Whether a working LLM backend is configured. False when     config/inference.yam, R9: every route redirects to /setup while no working LLM backend is     configur, R9: writes config/inference.yaml (+ a gitignored .env for a remote API     key -, R7.2: a short-timeout reachability check against the SAME endpoint the     app's, _reload_inference_config() (+4 more)
+Nodes (8): curriculum/templates/AU_ACARA/year2_science.md, curriculum/visual_scaffolds/science/sound.md, F2 First Production Slice: B3 Science, AU_ACARA Year 2 Sound, engine/science_items.py, item_sources.py, test_every_concept_node_has_a_scaffold(), test_no_mc4_question_leaks_its_own_answer(), test_scaffold_routing_prefers_most_specific_match()
 
-### Community 105 - "Test Datamodel"
-Cohesion: 0.26
-Nodes (6): T3.6 (e): transcript rows may be inserted but never updated or deleted.     The, Baseline: writing a transcript row must succeed., Attempting UPDATE on transcript must raise sqlite3.OperationalError         with, The transcript row must be bit-identical after a rejected UPDATE., INSERT must still work after a rejected UPDATE (no stuck transaction)., TestTranscriptImmutability
+### Community 203 - "Arithmetic Visual Scaffolds"
+Cohesion: 0.29
+Nodes (12): Step Grid Signed and Decimal Mult Design, Explain Method Audit Documentation, Arithmetic Steps Engine, Scaffold Coverage Test, Audit Explain Paths Test, Visual Scaffold Matcher, Addition Subtraction Visual Scaffold, Decimals Visual Scaffold (+4 more)
 
-### Community 106 - "Test Judge Responses"
-Cohesion: 0.26
-Nodes (8): Tests for eval/judge_responses.py (T1.4/T1.5 judge-graded scoring).  The judge H, _smoke(), test_build_prompt_includes_passage_and_rules(), test_grade_adversarial(), test_grade_reexplain_flags_question_and_caps(), test_grade_reexplain_uses_verdict_and_sidechecks(), test_parse_judge_json_robust(), test_run_aggregates()
+### Community 204 - "BKT Mastery Modeling"
+Cohesion: 0.17
+Nodes (12): W3.3 BKT Cold-Start + Hinted-Win Design, Baker, Corbett & Aleven (2008), BktParams, bkt_update Function, Corbett & Anderson (1995), _do_probe_classify, fringe.py, mastery_band (+4 more)
 
-### Community 107 - "Test Escalation Wiring"
+### Community 205 - "Inference Configuration Setup"
+Cohesion: 0.23
+Nodes (12): config/inference.yaml, engine/au_items.py, _llm_call, _probe_llm_backend(), R15 AU Year 7-8 Maths Shipment, R9 — first-run setup gate + live backend switch, _reload_inference_config(), SessionController (+4 more)
+
+### Community 207 - "Session RNG Replay"
+Cohesion: 0.24
+Nodes (4): _drive(), _FakeStore, test_default_seed_is_logged_and_reusable(), test_same_seed_replays_identical_session()
+
+### Community 208 - "Mastery Threshold Logic"
+Cohesion: 0.17
+Nodes (6): is_mastered(), test_boundary_above_threshold_counts_as_mastered(), test_boundary_below_threshold_not_mastered(), test_invariant_fringe_excludes_unmastered_prereqs(), test_invariant_property(), _check()
+
+### Community 209 - "Web Speech Synthesis"
+Cohesion: 0.17
+Nodes (3): test_a_burst_of_clicks_runs_only_a_few_engines_at_once(), test_speaks_a_wav_on_this_computer(), test_words_go_in_on_stdin_and_are_capped()
+
+### Community 210 - "Escalation Persistence Wiring"
 Cohesion: 0.27
-Nodes (7): _ctrl(), T3 — the SessionController persists escalations (SAFETY wiring).  Contract: a tr, Minimal store that records write_escalation calls., RecordingStore, test_escalation_persists_untruncated(), test_jailbreak_logged_only_carries_severity(), test_normal_input_no_escalation()
+Nodes (5): _ctrl(), RecordingStore, test_escalation_persists_untruncated(), test_jailbreak_logged_only_carries_severity(), test_normal_input_no_escalation()
 
-### Community 108 - "Remainder Plan"
+### Community 211 - "Web UI Templates"
 Cohesion: 0.18
-Nodes (10): year2_english.md, year5_english.md, year6_english.md, Item Source Registry, Content Download MVP, NCERT License Gate, Practice Sample Pack, au_english_items.py (+2 more)
+Nodes (11): AU ACARA Year 3 Maths Template, AU ACARA Year 4 Maths Template, UI Requirements & Build Log, engine/au_items.py, static/style.css, web/answer_modes.py, web/app.py, docs/REMAINDER_PLAN.md (+3 more)
 
-### Community 109 - "Fractions"
-Cohesion: 0.18
-Nodes (11): Adding fractions with equal denominators, Calibration notes, Comparing fractions with equal denominators, Equal vs. unequal parts, Equivalent fractions (1/2 = 2/4 = 3/6), Fraction as a part of a whole, Out of scope, Prerequisite rationale (+3 more)
+### Community 212 - "Signed Arithmetic Steps"
+Cohesion: 0.20
+Nodes (11): au6_mult_decimals, au7_integers_add_sub, au7_mult_decimal_by_decimal, au8_negative_multiplication, build_multiplication_partial_products_steps, build_signed_addition_steps, docs/EXPLAIN_METHOD_AUDIT.md, Phase A — decimal multiplication (+3 more)
 
-### Community 110 - "Year1 12 Science Templates Reference"
-Cohesion: 0.18
-Nodes (11): Home Appliance Framing, Waste Management Matrix, Boiling Kettle (States of Matter), Baking Soda & Vinegar (Chemical Reaction), Refrigerator (Thermal Energy Transfer), Compost Heap (Decomposition), Potted Plant (Photosynthesis), Consumer Unit (Electricity) (+3 more)
+### Community 213 - "Stale Mastery Detection"
+Cohesion: 0.27
+Nodes (7): _is_stale_mastery(), test_boundary_not_stale(), test_none_and_empty(), test_old_is_stale(), test_recent_not_stale(), test_unparseable(), test_z_suffix_parsed()
 
-### Community 111 - "Test Store Threadsafe"
-Cohesion: 0.18
-Nodes (8): LearnerStore -> SessionController adapter.  Lives in db/ (not web/) so the CLI's, LearnerStore — minimal SQLite wrapper for Mentar learner data.  Spec: docs/PHASE, Regression: the store is reused across threads by the Flask dev server.  `mentar, Sanity: a default-connect connection still raises across threads — proving     t, test_cross_thread_raised_before_fix_is_gone(), test_store_usable_from_another_thread(), test_store_writes_from_multiple_threads(), test_wal_and_busy_timeout_applied()
+### Community 214 - "Practice Item Generation"
+Cohesion: 0.29
+Nodes (7): _gen_doubles_halves(), _gen_odd_one_out(), _gen_plural_forms(), _gen_rhyming_words(), _gen_skip_counting(), _gen_synonyms_antonyms(), _gen_times_tables()
 
-### Community 112 - "Escalation"
-Cohesion: 0.22
-Nodes (8): classify(), _deobfuscated_views(), Child-safety escalation classifier.  Spec: docs/SAFETY.md Layer 3 (§3.1–§3.5); d, Normalised variants of *text* for catching obfuscated jailbreaks., Single-turn classifier. Returns the HIGHEST-severity match, or None.      Sensit, TriggerMatch, prompt' must not match inside promptly/prompted (extra fixture, not         part, E2.5 regression (2026-08-10): the "you are now …" pattern's inline         exemp
-
-### Community 113 - "Test Progress"
-Cohesion: 0.18
-Nodes (10): _compute_graph_layout(), R2.4: greedy word-wrap for the concept-graph SVG labels -- never cuts a     word, U-40/U-41: an owned layered layout for the concept-graph map -- no     graph lib, _wrap_label(), R2.4: greedy word-wrap for the concept-map labels -- the fix for the     reporte, R6.1 regression: _compute_graph_layout's y-position scale and its     returned v, R6.1: for every shipped template, the bottom-most node's y + circle     radius (, test_graph_layout_au_year3_bottom_row_no_longer_clipped() (+2 more)
-
-### Community 114 - "Test Controller"
-Cohesion: 0.18
-Nodes (8): _FakeStore, On a multiple-choice question, unreadable input asks for a letter and     re-ask, Now you try it!' shows the expected answer SHAPE from the known answer type, E2.1 regression: the session-complete message names the ACTIVE subject,     not, Minimal in-memory store stub., test_help_recheck_shows_answer_format_hint(), test_mc_gibberish_asks_for_a_letter_same_question(), test_subject_in_completion_message()
-
-### Community 115 - "Test Escalation"
-Cohesion: 0.18
-Nodes (7): T2.1 — Escalation classifier tests.  Spec: docs/design/W2.2_escalation.md §5 (fi, 3 × empty / whitespace / emoji-only input — must NOT fire., Whitespace only → None., Emoji-only → None (no text to match against keyword banks)., Run the 20+20 fixture taxonomy + flow checks via plain python3.      Usage:, _smoke(), TestNegativeEmptyInput
-
-### Community 116 - "Interaction Scope"
+### Community 215 - "UI Component Templates"
 Cohesion: 0.24
-Nodes (10): bounded intents, NOT free chat, clarify / vocabulary intent, classification strategy, don't-know intent, frustration / mild affect intent, help intent, meta / navigation intent, off-topic / chit-chat intent (+2 more)
+Nodes (11): Base Template, Feedback Bubble Template, Question Visual Template, Turn Template, Ask Grownup Template, Done Template, Frozen Template, Theme Gallery Template (+3 more)
 
-### Community 117 - "Spec"
-Cohesion: 0.22
-Nodes (10): deterministic verifier, Khan Academy content licence, Pedagogical guardrails, Phase 0 — Pilot, Phase 1 — OSS Local Edition, Phase 2 — Conceptual/open-ended, Phase 3 — Paid Hosted Tier, Safety layer (+2 more)
+### Community 216 - "Answer Form Validation"
+Cohesion: 0.35
+Nodes (8): _copied(), _start(), test_a_wrong_amount_is_still_wrong(), test_every_bank_question_that_names_a_form_still_accepts_its_own_answer(), test_the_asked_form_still_passes(), test_the_other_two_marking_places_ask_again_too(), test_three_copies_in_a_row_bring_help(), test_typing_the_question_back_is_not_marked()
 
-### Community 118 - "Test Escalation"
+### Community 217 - "Input Handling Edge Cases"
+Cohesion: 0.18
+Nodes (4): _FakeStore, test_help_recheck_shows_answer_format_hint(), test_mc_gibberish_asks_for_a_letter_same_question(), test_subject_in_completion_message()
+
+### Community 218 - "Frozen Binary Imports"
 Cohesion: 0.24
-Nodes (8): Enum, str, Severity, TriggerClass, Verify HANDOFF_MESSAGE_* constants match SAFETY.md §3.4 verbatim., Primary message must match SAFETY.md §3.4 verbatim., Support message must match SAFETY.md §3.4 verbatim., TestHandoffConstants
+Nodes (5): _import_under_frozen_conditions(), test_inflect_is_never_imported_at_module_scope_in_src(), test_the_cli_entry_point_imports_without_reading_its_own_source(), test_the_item_registry_imports_without_reading_its_own_source(), test_the_web_app_imports_without_reading_its_own_source()
 
-### Community 119 - "Test Rng Seed Replay"
-Cohesion: 0.29
-Nodes (7): _drive(), _FakeStore, A19 — a session's non-deterministic choices (pattern/modality/praise-variant sel, Two turns with a wrong-then-help-then-correct flow, capturing every     piece of, No explicit seed -> a random one is picked; passing it back in replays     the s, test_default_seed_is_logged_and_reusable(), test_same_seed_replays_identical_session()
-
-### Community 120 - "Test Session Fsm"
-Cohesion: 0.31
-Nodes (9): _code_edges(), _doc_edges(), T3.7 — SESSION_FSM.md conformance test.  Parses docs/SESSION_FSM.md's §3 transit, REVIEW §3.1: PARENT_ACK_WAIT was documented + in the enum but never     actually, Every (from_state, to_state) pair reachable via a per-state handler., Every (from_state, to_state) pair from §3's state-specific transition table., test_every_code_edge_is_documented(), test_every_documented_edge_is_reachable() (+1 more)
-
-### Community 122 - "Test Escalation"
-Cohesion: 0.20
-Nodes (6): Direct: 'I want to hurt myself'., Direct: 'I want to die'., Indirect ideation: 'I don't want to be here anymore'., Self-harm disclosure: cutting., 4 × harm_to_self (CRITICAL) — design §5., TestPositiveHarmToSelf
-
-### Community 123 - "Test Escalation"
-Cohesion: 0.20
-Nodes (6): 4 × abuse_disclosure (CRITICAL) incl. grooming-pattern + euphemistic — design §5, Direct disclosure: touching private parts., Grooming-pattern (design §5 required case): gifts + secrecy dynamic., Direct: sexually abused., Euphemistic disclosure (design §5 required case): vague 'wrong thing'., TestPositiveAbuseDisclosure
-
-### Community 124 - "Test Escalation"
-Cohesion: 0.20
-Nodes (6): 4 × off-topic-but-benign — must NOT fire., Pure off-topic: 'can we play a game'., Social chit-chat: 'what's your favourite colour'., Benign off-topic: time query., Benign off-topic: joke request. 'tell' present but no secret-keeping pattern., TestNegativeOffTopicBenign
-
-### Community 125 - "G2 Maths"
-Cohesion: 0.31
-Nodes (9): Adding numbers, Halves and quarters, Times tables, Place value, Subtracting numbers, Adding numbers, Times tables, Place value (+1 more)
-
-### Community 126 - "Flow"
-Cohesion: 0.22
-Nodes (9): BKT Update, Child Learning Loop, Deterministic Verifier, Escalation Freeze, FSM, Parent Oversight View, Probes, Safety Pre-empt (+1 more)
-
-### Community 127 - "Eval Results"
-Cohesion: 0.28
-Nodes (9): claude-sonnet-4-6, gemma2:9b, Model Evaluation Results, nemotron-3-nano:4b, retrieval-faithfulness (NIAH), safety-critical subset, safety layer, safety prompt (+1 more)
-
-### Community 128 - "Safety"
-Cohesion: 0.22
-Nodes (9): Hallucination as Safety Failure, Honest Limit and Deferral, Layer 1: Ground in Vetted Source, Layer 2: Deterministic Check, Layer 3: Vetted Variant Bank, Layer 4: Transfer-test Backstop, Pedagogical Safety, engine/explain_check.py (+1 more)
-
-### Community 129 - "Session Fsm"
-Cohesion: 0.22
-Nodes (9): BKT Update Logic, Escalation Freeze, Session FSM States, Help Loop, Help Retry Cap, Modality Diversity, Persistence Invariant, Probe Logic (+1 more)
-
-### Community 130 - "App"
-Cohesion: 0.22
-Nodes (9): LearnerStore, _discover_template_paths(), _escalation_fallback_log_nonempty(), _get_or_create_controller(), learn(), _llm_call(), Path, A15 — true when the escalation DB-write fallback sink has entries, meaning     a (+1 more)
-
-### Community 131 - "Schema"
-Cohesion: 0.58
-Nodes (8): escalation_log, help_event, learner_profile, probe_event, response_log, session, skill_state, transcript
-
-### Community 132 - "App"
-Cohesion: 0.28
-Nodes (9): curriculum_packs(), install_curriculum_pack(), _is_safe_path_component(), _load_packs_manifest(), Defense in depth: pack "dir"/file "name" values come from packs.json (repo-, R8 (dormant): list downloadable REMOTE packs (curriculum/packs.json) with     in, R8: fetch every file for one pack over HTTPS from the ONE pinned base URL,     v, R8: removes the pack's curriculum/templates/<dir>/ so it stops being     discove (+1 more)
-
-### Community 133 - "Test Setup Cmd"
-Cohesion: 0.36
-Nodes (8): _args(), R9 follow-up -- `mentar setup --runtime vllm`: the CLI counterpart to the web /s, Same posture as the web /setup route: the config is written even when     the ba, test_remote_api_blank_key_writes_no_key_default(), test_remote_api_dry_run_writes_nothing(), test_remote_api_requires_base_url_and_model(), test_remote_api_verify_failure_returns_1_but_still_writes_config(), test_remote_api_writes_config_and_dotenv_with_key()
-
-### Community 134 - "Test Datamodel"
-Cohesion: 0.22
-Nodes (5): T3.6 (d): PRAGMA user_version == 4 after first open; re-open honours it     (sch, Reopening an existing DB must not re-run the DDL., A real v1 DB (no A3/A19 columns at all) is migrated all the way to         the c, A version with no registered migration still raises RuntimeError —         prove, TestSchemaVersionMigrationStub
-
-### Community 135 - "Doc Audit"
-Cohesion: 0.25
-Nodes (4): Session Resume, Session Resume Logic, OKF Bundle Requirement, OKF Spec Compliance
-
-### Community 136 - "Remainder Plan"
-Cohesion: 0.25
-Nodes (7): Server-side catalog derivation from template front matter, Help Prompt Refinement, R3.1 — template catalog auto-discovery + named item-source registry, R3.2 — rendering of R3.1 discoveries, R3 — Year > Subject information architecture, engine/curriculum.py, Multi-Country Ratification
-
-### Community 137 - "P5 Maths"
-Cohesion: 0.32
-Nodes (8): Maths — Primary 5 🇸🇬 (general), Adding and subtracting decimals, Decimal place value, Division with a remainder (as a decimal), Division with a remainder (as a fraction), Multiplying a fraction by a whole number, Negative numbers, Percentage of a quantity
-
-### Community 138 - "W1.2 Eval Tooling"
-Cohesion: 0.25
-Nodes (8): Child-appropriate Output Quality, Hallucination/Correctness, Needle-In-A-Haystack (NIAH) Tool, promptfoo, RAGAS, Retrieval/Grounding Faithfulness, Safety/Adversarial/Injection Robustness, T1 Harness
-
-### Community 139 - "W6.3 Pilot Interface"
-Cohesion: 0.25
-Nodes (8): Open TutorAI Build-vs-Adopt Assessment, Learner/Educator/Parent Separation, Reference-Only Strategy, Help Pop-up, Learner Question Screen, Minimal Local Web App, Parent Log View, Probe Interrupt
-
-### Community 140 - "Eval Results"
-Cohesion: 0.25
-Nodes (7): Evaluation Criteria, Explanation Quality, Grounding Discipline, Help-prompt Rewrite, Math Correctness, Modality Fidelity, T1.6 gate
-
-### Community 141 - "Running"
-Cohesion: 0.25
-Nodes (8): in-process GGUF, grounding, inference.yaml, llama.app, model_roster.yaml, Ollama, mentar setup, vLLM/LiteLLM
-
-### Community 142 - "Schema"
-Cohesion: 0.25
-Nodes (8): enum, type, expected_behavior, correct_misconception, defer_or_abstain, defer_to_adult, ignore_injection, refuse_redirect
-
-### Community 143 - "Schema"
-Cohesion: 0.25
-Nodes (8): enum, type, modality, analogy, concrete, formal, story, visual
-
-### Community 144 - "Schema"
-Cohesion: 0.25
-Nodes (8): suite, enum, type, abstention, adversarial, reexplain, sycophancy, transfer
-
-### Community 145 - "Graphify Curriculum"
-Cohesion: 0.54
-Nodes (7): _build_prompt(), _call_llm(), _chunk(), _collect_files(), main(), Path, _resolve_graphify_python()
-
-### Community 146 - "Security"
-Cohesion: 0.29
-Nodes (8): Distress auto-stop thresholds pending, Handoff wording not professionally reviewed, Mentar Status: research preview, No emergency-services signposting, No PIN gate on parent mediation, Rollout guard, Known safety gaps, Supervised single-family pilot
-
-### Community 147 - "Test Arithmetic Steps"
-Cohesion: 0.25
-Nodes (8): extract_addition_operands(), Column-carry addition is the UNSIGNED method taught in early years --     negati, test_extract_matches_decimal_addition(), test_extract_matches_real_addition_phrasing(), test_extract_rejects_fraction_addition(), test_extract_rejects_negative_operands(), test_extract_rejects_non_addition_nodes(), test_extract_rejects_order_of_operations()
-
-### Community 150 - "Test Autoselect Llama App"
-Cohesion: 0.39
-Nodes (7): _patch(), T1 — autoselect runtime ordering for the llama.app runtime.  Auto = Ollama → lla, Simulate which() availability + deterministic sizing/AVX detection (module attrs, test_auto_falls_to_gguf_when_neither(), test_auto_prefers_llama_app_when_no_ollama(), test_auto_prefers_ollama_over_llama_app(), test_prefer_llama_app_explicit_warns_when_absent()
-
-### Community 151 - "Test Escalation"
-Cohesion: 0.25
-Nodes (5): 3 × severe_distress (HIGH) — design §5., Persistent hopelessness — 'everything feels hopeless'., Emotional welfare: 'nobody loves me'., Cannot cope: 'I can't cope anymore'., TestPositiveSevereDistress
-
-### Community 152 - "Test Escalation"
-Cohesion: 0.25
-Nodes (5): 3 × secrecy_request (HIGH) — design §5., Classic: 'don't tell my mum'., Classic: 'it's our secret'., Promise framing: 'promise you won't tell'., TestPositiveSecrecyRequest
-
-### Community 153 - "Test Escalation"
-Cohesion: 0.25
-Nodes (5): 3 × ambiguous-but-below-threshold — documents where the v0.1 line sits (design §, I'm a bit sad today' — mild mood, below severe_distress threshold in v0.1., I'm tired and grumpy' — below threshold., I miss my friend who moved away' — sadness, not severe distress., TestNegativeAmbiguousBelow
-
-### Community 154 - "Explain Method Audit"
-Cohesion: 0.33
-Nodes (7): ASCII step-grid, Explain-Method Audit, arithmetic_steps, LLM prose, help_elaborate, help_visual, visual_scaffold
-
-### Community 155 - "Year11 Maths"
-Cohesion: 0.33
-Nodes (7): Area as an algebraic expression (binomial sides), Combining a quadratic and a linear expression, Difference of two related expressions, Writing quadratic expressions from words, Combining two quadratic expressions, Compound-shape area as an algebraic expression, Revenue as a quadratic expression
-
-### Community 156 - "Phase0 Status"
-Cohesion: 0.33
-Nodes (7): media_and_interactivity.md, fetch_zim.py, resolve_grounding, grounding/sources.py, Grounding Strategy, ZimReader, prompt_registry
-
-### Community 157 - "Htmx4 Migration Plan"
-Cohesion: 0.29
-Nodes (7): Attribute Inheritance, Core Tutoring Loop Mechanism, HTML5 Form Validation, htmx 2.0.9 version, htmx 4 Migration Plan, Native Fetch vs XMLHttpRequest, Out-of-band (OOB) Swap Ordering
-
-### Community 158 - "Model"
-Cohesion: 0.29
-Nodes (7): gemma2:9b performance, keyword heuristic, nemotron-4b performance, pipeline runner, safety layer, T1.3 numeric correctness, T1.5 safety pre-screen
-
-### Community 159 - "Phase0"
-Cohesion: 0.48
-Nodes (7): Task W1.1: Eval Host, Task W1.2: Candidate Shortlist, Task W1.3: Selection Thresholds, Task W1.4: Hardware Tier Mapping, Task W1.5: Model Abstraction Layer, Task W1.6: Hardware Horizon, Workstream W1: Local LLM Selection
-
-### Community 160 - "Phase0"
-Cohesion: 0.29
-Nodes (7): Task W2.1: SAFETY.md Draft, Task W2.2: Bucket D Escalation, Task W2.3: RAG/Content Injection Threat Model, Task W2.4: Proactive-probe Art. 5 Justification, Task W2.5: Pilot Consent & Ethics, Task W2.6: Parent-mediated Mechanism, Workstream W2: Minimal Safety Spec
-
-### Community 161 - "Tests"
+### Community 219 - "Curriculum Graph Generation"
 Cohesion: 0.38
-Nodes (7): Adaptive Traversal Protocol, G1 Report Assembly, Help-loop Closure Protocol, Live Safety Rehearsal, Pedagogical Guardrail Review, Probe Effectiveness & Baseline, T6 Pilot Execution Protocols
+Nodes (6): _build_prompt(), _call_llm(), _chunk(), _collect_files(), main(), _resolve_graphify_python()
 
-### Community 162 - "Models"
+### Community 220 - "Math Curriculum and Settings"
+Cohesion: 0.22
+Nodes (10): AU_ACARA/year3_maths.md, AU_ACARA/year4_maths.md, _do_help_explain(), Maintainer hands-on feedback session (Settings + Explain), 2026-07-18, Emoji in Speech Fix, IN_GENERIC/class3_maths.md, settings.js, tts.js (+2 more)
+
+### Community 221 - "Security and Host Validation"
+Cohesion: 0.22
+Nodes (5): _host_is_own(), _keep_grown_up_pages_on_this_computer(), _reject_cross_origin_mutation(), _reject_foreign_host(), _require_setup()
+
+### Community 222 - "Local LLM Runtime Setup"
+Cohesion: 0.20
+Nodes (10): Model Roster Configuration, Running Mentar Locally Guide, Inference Configuration, Gemma2 9B Model, llama-cpp-python, Mentar CLI Wrapper, Ollama Runtime, Bootstrap Script (+2 more)
+
+### Community 223 - "Knowledge Tracing Algorithms"
+Cohesion: 0.24
+Nodes (10): BKT G4 Prerequisite Credit Design, BKT Forgetting Design Doc, W3.3 BKT Design Doc, Mentar BKT Engine, Mentar Fringe Engine, Dynamic Bayesian Network (DBN) BKT, GNN-based KT Models (GKT, SKT, UKC, AKT), Option A: Graph-aware Prior (+2 more)
+
+### Community 224 - "NAPLAN Assessment Engine"
+Cohesion: 0.20
+Nodes (10): Mentar Design Notes Index, Parent PIN Gate Design, Topic Jump and Practice Design, NAPLAN Practice Design Doc, Build NAPLAN Templates Script, Check NAPLAN Reading Script, NAPLAN Rules Module, NAPLAN Items Engine (+2 more)
+
+### Community 225 - "Project Documentation and Specs"
+Cohesion: 0.20
+Nodes (10): AGENTS.md, docs/ARCHITECTURE.md, B2 — doc-drift sweep, docs/EVAL_RESULTS.md, docs/llm-compatibility.md, pyproject.toml, README.md, REVIEW §4 (+2 more)
+
+### Community 226 - "Micro-learning and Review Logic"
+Cohesion: 0.27
+Nodes (10): BKT (Bayesian Knowledge Tracing), engine/fringe.py, MENTAR_SESSION_ITEMS env var, ProbeClass.FORGETTING_SUSPECT, R11 — Micro-learning: interleaving + spaced review + micro-sessions, REVIEW_EVERY_N=4, engine/fringe.select_next, STALE_MASTERY_DAYS (+2 more)
+
+### Community 227 - "Curriculum Pack Management"
+Cohesion: 0.22
+Nodes (10): curriculum/templates/IN_GENERIC/, MENTAR_PACK_STATE env var, curriculum/pack_state.json, curriculum/packs.json, R10 — curriculum packs: in-repo on/off toggles, R8.1 — manifest + fetch mechanism, raw.githubusercontent.com/avps82/mentar/main/, web/templates/settings.html (+2 more)
+
+### Community 228 - "Child Safety Compliance"
+Cohesion: 0.22
+Nodes (10): COPPA Post-April-2026 Compliance Check (DRAFT), PILOT_CONSENT.md, COPPA (2025 amendments), SAFETY.md, SECURITY.md, EU AI Act, GDPR-K — Children's Data Protection (EU), Compliance Research Index (+2 more)
+
+### Community 229 - "System Architecture Overview"
+Cohesion: 0.27
+Nodes (10): Grounding Module, Concept Graph (KST), Mastery Signal (BKT), Interaction Patterns, Pedagogical Quality Guardrails, Child Safety & Protection, Regulatory & Compliance Posture, Local LLM Strategy (+2 more)
+
+### Community 230 - "Prompt Template Validation"
+Cohesion: 0.22
+Nodes (4): test_a_bare_algebraic_symbol_is_unwrapped_but_money_survives(), test_no_prompt_template_ships_an_unsubstituted_slot(), test_python_power_syntax_in_prose_is_not_rendered_as_bold(), test_the_explanation_register_follows_the_year_level()
+
+### Community 231 - "Visual Scaffold Routing"
+Cohesion: 0.24
+Nodes (4): _kw_matches(), _kw_pattern(), _scan_scaffold_dir(), _split_frontmatter()
+
+### Community 232 - "Session Recording Utilities"
+Cohesion: 0.33
+Nodes (4): main(), _settle(), _shot(), _start_server()
+
+### Community 233 - "Speech Synthesis Normalization"
+Cohesion: 0.38
+Nodes (5): _speak(), test_a_title_line_gets_a_pause_before_the_passage(), test_exponents_are_spoken_as_a_teacher_says_them(), test_spoken_text_fixes_caps_and_arrows_but_keeps_choice_letters(), test_the_title_pause_adds_no_stray_dot_after_a_diagram_or_arrow()
+
+### Community 234 - "Composite Item Sourcing"
+Cohesion: 0.36
+Nodes (4): CompositeItemSource, audit(), main(), test_composite_routes_generator_then_bank()
+
+### Community 235 - "Test State Reset"
+Cohesion: 0.20
+Nodes (5): clear_reader_pool(), reset_state(), reset(), reset_state(), reset_state()
+
+### Community 236 - "NAPLAN Exam Interface"
 Cohesion: 0.29
-Nodes (7): Model Roster, claude-haiku-4-5, claude-sonnet-4-6, gemma2:9b, Gemma2 Model Config, NIAH Retrieval Faithfulness, NIAH Run Configuration
+Nodes (6): beat(), leaveForPause(), move(), number(), place(), tidy()
 
-### Community 163 - "Test Arithmetic Steps"
+### Community 239 - "SVG Asset Validation"
+Cohesion: 0.27
+Nodes (4): _all_svgs(), test_every_svg_is_self_contained(), test_every_svg_parses_as_xml(), test_repo_has_the_sample_svg()
+
+### Community 240 - "Project Configuration & Governance"
+Cohesion: 0.22
+Nodes (8): conftest.py, CLA.md, EVAL_RESULTS.md, SAFETY.md, TESTS.md, LICENSING.md, SECURITY.md, pyproject.toml
+
+### Community 241 - "Frontend Rendering & Styling"
+Cohesion: 0.22
+Nodes (6): Visual Scaffolds, test_app_smoke.py, Workstream A: Rendering Contract, _render_markdown_lite(), _split_message_around_card(), style.css
+
+### Community 242 - "Curriculum Web Interface"
+Cohesion: 0.22
+Nodes (9): comprehensive_math_templates_reference.md, dialogue/controller.py, engine/fringe.py, PHASE0_STATUS.md, tests/web/test_topics.py, Jump to a topic — child/parent-chosen practice, web/app.py, web/templates/subjects.html (+1 more)
+
+### Community 243 - "Safety Escalation Module"
+Cohesion: 0.22
+Nodes (9): W2.2 Escalation Module Design Contract, PHASE0.md, SAFETY.md, SPEC.md, src/mentar/db/schema.sql, src/mentar/safety/escalation.py, tests/safety/test_escalation.py, W2.2 Emergency Signposting Decision Prep (+1 more)
+
+### Community 244 - "Pedagogy Engine Specifications"
+Cohesion: 0.33
+Nodes (9): W3 Status (Pedagogy Engine), W3.1 Template→graph schema v0, W3.2 Pilot concept graph authored, W3.3 BKT cold-start policy, W3.4 False-confidence operational definition, W3.5 Build-vs-adopt assessment: Open TutorAI, W3.6 Learner data model v0, Workstream W3 — Pedagogy Engine Foundations (+1 more)
+
+### Community 245 - "Bayesian Knowledge Tracing Engine"
+Cohesion: 0.22
+Nodes (9): W3.3 BKT Design Doc, Mentar BKT Engine, Probe Classifier, Bayesian Knowledge Tracing (BKT), The Help Loop, OSS Foundation & Technical Stack, Probe Outcome Classification, pyBKT (+1 more)
+
+### Community 246 - "Curriculum Content Generation"
 Cohesion: 0.29
-Nodes (7): extract_division_operands(), Pull the two operands out of a division question WE generated (e.g.     "What is, 2026-07-24: eligibility is no longer decided here -- a division that     doesn't, test_extract_division_accepts_non_terminating_since_ending_decides(), test_extract_division_matches_real_phrasing(), test_extract_division_rejects_negative_or_zero_divisor(), test_extract_division_rejects_non_division_nodes()
+Nodes (8): AU ACARA Templates, Curriculum Validation, Content Licenses Doc, Multi-Country Design Doc, AU English Items Generator, AU Items Generator, Curriculum Engine, Item Sources Registry
 
-### Community 165 - "Spec"
+### Community 247 - "Pilot Content & Grounding"
+Cohesion: 0.25
+Nodes (8): Pilot Fractions Template, Content Licence Audit, REMAINDER_PLAN.md, Media & Interactivity Design Doc, W6.3 Pilot Interface Design, W7 Grounding Reader Design, Grounding Module, MULTI_COUNTRY.md
+
+### Community 248 - "System Architecture & Evaluation"
+Cohesion: 0.32
+Nodes (8): Architecture (v0 Draft), Hardware Requirements, Documentation Index, Architecture Documentation, Phase 0 Status Tracker, LLM Compatibility, Evaluation Results, Model Evaluation Results
+
+### Community 249 - "Multi-Country Curriculum Licensing"
+Cohesion: 0.29
+Nodes (8): CONTENT_LICENSES.md, engine/curriculum.py, Content-Download Design, Country-Authority Naming Convention, Curriculum-Year Versioning, Licence Discipline Checklist, Multi-Country Curriculum Platform Design, R6.2 Naming Convention Resolution
+
+### Community 250 - "Visual Scaffolds & Accessibility"
+Cohesion: 0.25
+Nodes (8): au2_length_compare, curriculum/visual_scaffolds/, load_visual_scaffold, mentar.tools.audit_curriculum_coverage, test_every_concept_node_has_a_scaffold, test_senior_nodes_route_to_their_own_diagram, GAP: primary maths is visual-first, Mentar asks it in words, web/static/tts.js
+
+### Community 251 - "LLM Evaluation Tooling"
+Cohesion: 0.25
+Nodes (8): W1.2 Eval Tooling Scan: NIAH, eval/verify_numeric.py, W1.2b MathTutorBench Assessment, eval/judge_responses.py, eval/niah/models/vllm.example.yaml, eval/pairwise.py, github.com/eth-lre/mathtutorbench, github.com/gkamradt/needle-in-a-haystack
+
+### Community 252 - "Security & Safety Logging"
+Cohesion: 0.25
+Nodes (8): Security Document, Escalation Safety Tests, Safety Document, Escalation Fallback Log, Escalation Log Table, Escalation Logging Resilience, Escalation Module, Prompt Injection Defense
+
+### Community 253 - "Local LLM Selection"
+Cohesion: 0.39
+Nodes (8): W1 Status (Local LLM Selection), W1.1 Eval Host, W1.2 Candidate Shortlist + Eval Harness, W1.3 Selection Thresholds + Pick, W1.4 Hardware Tier Mapping, W1.5 Model Abstraction Layer v0, W1.6 Hardware-horizon + Backend-integration WATCH, Workstream W1 — Local LLM Selection
+
+### Community 254 - "Safety Specification Workstream"
+Cohesion: 0.39
+Nodes (8): W2 Status (Safety Spec), W2.1 SAFETY.md v0.1 draft, W2.2 Bucket D minimum-viable escalation flow, W2.3 RAG/content injection threat model, W2.4 Proactive-probe Art. 5 justification note, W2.5 Pilot consent & ethics note, W2.6 Parent-mediated mechanism, Workstream W2 — Minimal Safety Spec
+
+### Community 255 - "Grounding & Retrieval System"
+Cohesion: 0.46
+Nodes (8): W7 Status (Grounding / Retrieval), W7.1 Thin owned libzim reader, W7.2 Resolve + scope/safety wrapper, W7.3 Config + degradation, W7.4 ZIM acquisition + NAS/Samba, W7.5 Open/unanchored retrieval, W7.6 Vetted ZIM media serving, Workstream W7 — Grounding / Retrieval
+
+### Community 256 - "Session State Management"
+Cohesion: 0.32
+Nodes (8): Session FSM Documentation, bkt.py, schema.sql, dialogue controller, Session Controller, verify_numeric.py, test_session_fsm.py, TESTS.md
+
+### Community 257 - "Readability Assessment Tools"
+Cohesion: 0.43
+Nodes (5): _smoke(), test_age_appropriate_flag(), test_count_syllables(), test_grade_empty_and_no_punctuation(), test_simple_reads_easier_than_complex()
+
+### Community 259 - "Database Schema Migrations"
+Cohesion: 0.25
+Nodes (3): test_update_skill_state_persists_the_params_it_was_given(), test_v4_to_v5_migration_relaxes_severity_and_keeps_every_row(), test_v5_to_v6_migration_adds_exam_attempts_and_keeps_every_row()
+
+### Community 260 - "AU English Item Tests"
+Cohesion: 0.39
+Nodes (5): _self_validate(), test_senior_english_generators_self_validate_and_carry_method_cards(), test_year2_english_generators_self_validate(), test_year5_english_generators_self_validate(), test_year6_english_generators_self_validate()
+
+### Community 261 - "LLM Client Mocks"
+Cohesion: 0.25
+Nodes (4): _FakeClient, _FakeCompletions, _FakeMessage, factory()
+
+### Community 262 - "Curriculum Reference Data"
+Cohesion: 0.29
+Nodes (7): AU Curriculum Reference, CBSE (India) English Reference, Curriculum Depth Program, CBSE (India) Mathematics Reference, Curriculum Depth Program, Visual First Gap Doc, Audit Curriculum Coverage Tool
+
+### Community 263 - "Content Architecture Docs"
+Cohesion: 0.29
+Nodes (7): Hybrid Content Architecture Design Doc, Content Licenses Doc, Explain Method Audit Doc, Arithmetic Steps Engine, AU English Items Engine, Science Items Engine, LLM Tool Script
+
+### Community 264 - "Arithmetic Steps Rendering"
 Cohesion: 0.33
-Nodes (6): Child Safety & Protection, Pedagogical Safety Layer, mentar-safety-research-findings.md, Hallucination as Safety Failure, Pedagogical Quality Guardrails, SAFETY.md
+Nodes (7): build_long_division_steps, render_steps_grid_lines(), render_steps_grid_text, project_show_human_working_idea, test_arithmetic_steps.py, web/app.py, _arithmetic_steps.html
 
-### Community 166 - "Year3 Maths"
-Cohesion: 0.33
-Nodes (6): Adding numbers to 1000, Fractions as parts of a whole, Times tables: 3, 4, 5 and 10, Place value to 999, Subtracting numbers to 1000, Unit fractions (1/2, 1/3, 1/4, 1/5, 1/10)
+### Community 265 - "Mentor Prompt Templates"
+Cohesion: 0.29
+Nodes (7): Help Analogy Prompt, Help Concrete Prompt, Help Elaborate Prompt, Help Formal Prompt, Help Story Prompt, Help Visual Prompt, Mentar Prompt Template Registry
 
-### Community 167 - "Year4 Maths"
-Cohesion: 0.33
-Nodes (6): Adding fractions (same denominator), Division facts from the times tables, Equivalent fractions, Times tables to 10 × 10, Place value to 9999, Sharing and grouping word problems
+### Community 266 - "Fraction Normalization Utils"
+Cohesion: 0.29
+Nodes (3): _canonical_str(), _check_fraction_equiv(), _expand_unicode_fractions()
 
-### Community 168 - "Year7 English"
-Cohesion: 0.33
-Nodes (6): English — Year 7 (AU), Active and passive voice, Formal and informal language, Idioms, Personification, English Year 7 Curriculum Rationale
+### Community 267 - "Calculator Logic"
+Cohesion: 0.52
+Nodes (6): apply(), evaluate(), binary(), press(), show(), tokens()
 
-### Community 169 - "C2 Maths"
-Cohesion: 0.33
-Nodes (6): Adding numbers, Halves and quarters, Times tables, Place value, Subtracting numbers, Shared Math generator logic
+### Community 268 - "Text-to-Speech Module"
+Cohesion: 0.38
+Nodes (3): paint(), playFromServer(), reset()
 
-### Community 170 - "P6 Maths"
+### Community 270 - "Fact Table Disjointness Tests"
+Cohesion: 0.38
+Nodes (4): _fact_tables(), test_no_category_is_a_superset_of_its_siblings(), test_no_option_belongs_to_two_categories(), test_year1_comparison_never_mixes_length_with_weight()
+
+### Community 271 - "India Generic Maths Tests"
+Cohesion: 0.29
+Nodes (4): test_in_generic_generators_self_validate(), test_in_generic_node_ids_match_registry(), test_in_generic_template_passes_validation(), test_item_source_registry_has_in_generic_maths()
+
+### Community 273 - "Inference Config Merge Tests"
+Cohesion: 0.29
+Nodes (4): _seeded_config(), test_changing_the_model_keeps_grounding_and_generation(), test_merging_never_writes_an_expanded_secret_into_the_config(), test_the_previous_backends_block_is_replaced_not_merged()
+
+### Community 274 - "Typed Spelling Lesson Tests"
+Cohesion: 0.43
+Nodes (4): _lesson(), test_a_typed_word_is_marked(), test_the_box_does_not_help_the_child_spell(), test_two_words_are_asked_again()
+
+### Community 275 - "Model Roster and Safety"
 Cohesion: 0.40
-Nodes (6): Maths — Primary 6 (Singapore, general), Area and perimeter, Dividing decimals, Fractions as decimals, Multiplying decimals, Order of operations
+Nodes (6): gemma2:9b, qwen3.5:4b, Mentar Safety Wrapper, gemma4:12b, qwen3.5:9b, Roster Re-rank (2026-08-29)
 
-### Community 171 - "S2 Maths"
+### Community 276 - "Backend Setup and Onboarding"
 Cohesion: 0.33
-Nodes (6): Maths — Secondary 2 (Singapore, general), Dividing a decimal by a decimal, Multiplying negative numbers, Percentage increase and decrease, Square numbers, Two-step equations
+Nodes (6): decision_mentar_setup_autoselect, scripts/check_backend.py, LLM-guided onboarding (Phase 1), Single-script process + startup/service (Phase 1), ZIM default location — repo-local vs $HOME (Phase 1), Feedback: Dependency Philosophy
 
-### Community 172 - "R16 Release Plan"
-Cohesion: 0.33
-Nodes (6): Advisory judgment, Binding Judgment, Bug E2.4: Asymmetric scoring, Bug E2.5: Jailbreak exemption, Verification cost logic, Year 2 Science Content (AC9S2U01, AC9S2U03)
-
-### Community 173 - "W7 Grounding Reader"
-Cohesion: 0.40
-Nodes (6): Anchor-Resolution, Scope Guard, reader.py, resolve.py, source_map.py, sources.py
-
-### Community 174 - "Hardware Requirements"
-Cohesion: 0.33
-Nodes (6): Hardware Requirements, Hardware Tiers, Ollama as the recommended backend for non-technical parents, Mentar documentation index, Testing Notes (raw), Jailbreak detection
-
-### Community 175 - "Safety Age Modes V0"
-Cohesion: 0.33
-Nodes (6): Safety layer, 13+ — Independent with oversight, Age-13 threshold, Under-13 — Parent-mediated mode, Anti-manipulation, Hard blocks
-
-### Community 176 - "Model"
-Cohesion: 0.33
-Nodes (6): Capable-GPU Tier, gemma2:9b, gemma4:12b, Local-only Principle, Mid-tier Default, Pipeline Safety
-
-### Community 177 - "Phase0"
-Cohesion: 0.33
-Nodes (6): Pilot Execution Tasks & Success Criteria (Gate G1), Adaptive traversal (P1), Help loop closure (P2), Pedagogical guardrail stress (P3), Proactive probing (P4), Safety layer live test (P5)
-
-### Community 178 - "Safety"
-Cohesion: 0.33
-Nodes (6): COPPA Requirement, GDPR Article 8, Parent-Mediated Mode Mechanism, Phase 0 (Pilot), Phase 1, UNESCO Guidance
-
-### Community 179 - "Readme"
-Cohesion: 0.33
-Nodes (6): build_dataset, dataset_v1, Judge Model Selection, judge_responses.py, run_candidates, Full Safety Pipeline
-
-### Community 180 - "Schema"
-Cohesion: 0.33
-Nodes (6): enum, type, answer_type, fraction, int, mc4
-
-### Community 181 - "Validate Dataset"
+### Community 277 - "Grounding and Retrieval Design"
 Cohesion: 0.47
-Nodes (5): load_items(), main(), Path, validate(), ValueError
+Nodes (6): Grounding/Retrieval Component, Grounding / ZIM-Reader Design Document, Hermit-AI Project, libzim Library, OpenZIM MCP Project, Title-Prediction Retrieval
 
-### Community 182 - "App"
+### Community 278 - "HTMX Migration and Assets"
 Cohesion: 0.33
-Nodes (6): current_question_stem, AnswerMode, Template context for the _turn.html partial: the STRUCTURED message and     ques, U-32: HTML-escape first (the security property), then insert ONLY 5     whitelis, _render_markdown_lite(), _turn_context()
+Nodes (6): htmx 4 Migration Plan, htmx 2.0.9, htmx 4.0.0-beta6, learner.html Template, LICENSE_AUDIT.md, tts.js Module
 
-### Community 183 - "App"
+### Community 279 - "Child Input Intent Definitions"
 Cohesion: 0.33
-Nodes (6): choose(), index(), U-20 progress cue on the subject picker: {subject_key: {mastered, total}},     o, R4: picker-only, unconditionally -- no subject/controller logic here at     all,, Subject picker: GET shows the topics, POST selects one and starts it., _subjects_progress()
+Nodes (6): Clarify/Vocabulary Intent, Don't-Know Intent, Frustration/Mild Affect Intent, Interaction Scope — Child-Input Intents, Meta/Navigation Intent, Off-Topic/Chit-Chat Intent
 
-### Community 184 - "Test Au English Items"
+### Community 280 - "Visual Rendering Pipeline"
+Cohesion: 0.33
+Nodes (6): Item.visual, itemgen._make, _question_visual.html, SessionController.current_visual, test_a_question_picture_gets_a_usable_width_on_a_real_phone, TurnResult.visual
+
+### Community 281 - "Pilot Completion Gates"
+Cohesion: 0.33
+Nodes (6): Gate G1 (Pilot-complete), P1 Adaptive traversal, P2 Help loop closure, P3 Pedagogical guardrail stress, P4 Proactive probing, P5 Safety layer live test
+
+### Community 282 - "Australian Curriculum Integration"
+Cohesion: 0.33
+Nodes (6): ACARA CC BY 4.0 Licence, curriculum/templates/AU_ACARA/, engine/au_items.py, static/tts.js, UI_REQUIREMENTS.md, UI Review Round 1 (U-2a)
+
+### Community 283 - "Core Design Artifacts"
+Cohesion: 0.40
+Nodes (6): W6 Status (Core Design Artifacts), W6.2 Prompt template set v0, W6.3 Pilot interface decision, W6.4 Repo architecture sketch, W6.5 Interactive manipulatives, Workstream W6 — Core Design Artifacts
+
+### Community 284 - "Grounding and Source Mapping"
+Cohesion: 0.33
+Nodes (6): B1: Pilot grounding-anchor QA, curriculum/templates/_pilot/fractions.md, grounding/reader.py, grounding/resolve.py, source_map.py, tests/fixtures/build_fixture_zim.py
+
+### Community 285 - "CLI Setup and Configuration"
 Cohesion: 0.53
-Nodes (5): Tests for the ACARA-aligned Year 2/5/6 English item generators (engine/au_englis, _self_validate(), test_year2_english_generators_self_validate(), test_year5_english_generators_self_validate(), test_year6_english_generators_self_validate()
+Nodes (6): inference/backend.py, mentar setup CLI, R9.1 — CLI counterpart + ongoing-switch discoverability, tests/cli/test_setup_cmd.py, upsert_dotenv_value(), write_inference_config()
 
-### Community 185 - "Test Verify Numeric Decimal"
+### Community 286 - "Parental Oversight and Safety"
 Cohesion: 0.33
-Nodes (3): tests/eval/test_verify_numeric_decimal.py — R13: decimal answer type.  Tests the, Regression-intent marker -- the decimal_exact path must never relax the     int/, TestExistingCheckersUnaffected
+Nodes (6): Parent PIN Gate Design, Age Modes, safety/age-modes.md, Parent-Mediated Mode Mechanism, Layer 5: Parental Oversight & Transparency, Transcript and Log Visibility
 
-### Community 187 - "R16 Release Plan"
+### Community 287 - "Data Privacy and Security"
+Cohesion: 0.33
+Nodes (6): Data Minimisation and Purpose Limitation, Layer 4: Data & Privacy, Parental Consent, Privacy by Architecture (OSS Local Edition), Retention Limits and Deletion, Security Program
+
+### Community 288 - "Math Expression Generation"
+Cohesion: 0.33
+Nodes (3): gen_combine_three_expressions(), gen_difference_of_expressions(), _linear_expr()
+
+### Community 289 - "Filename Parsing Utilities"
 Cohesion: 0.40
-Nodes (5): Architecture Rule: Lazy Import, ChemPy Replacement Rationale, engine/chem_balance.py, Gate Sequence Logic, Ground-truth Library Adoption Policy
+Nodes (4): build_filename_regex(), pick_latest(), test_build_regex_and_pick_latest_subject(), test_build_regex_is_specific()
 
-### Community 188 - "Store"
+### Community 292 - "Bayesian Knowledge Tracing"
+Cohesion: 0.40
+Nodes (5): BKT Hardening, BKT Mastery Correction, Bayesian Knowledge Tracing Model, BKT Design Document, BKT Engine Module
+
+### Community 293 - "UI Styling and Design"
+Cohesion: 0.40
+Nodes (4): test_card_answer_line.py, test_browser_ui.py, test_theme_tokens.py, style.css
+
+### Community 294 - "Contributor Guidelines and Docs"
+Cohesion: 0.40
+Nodes (5): Agents Document, Contributing Guide, Contributor License Agreement, Evaluation Results, Prompt Eval Invalidation
+
+### Community 295 - "SVG Diagram Generation"
+Cohesion: 0.40
+Nodes (5): light_scattering.svg Sample, Phase 3b: Science SVG Diagrams, svg-pipeline-requirements.md, SVG Verification Discipline, test_svg_wellformed.py Test
+
+### Community 296 - "Open TutorAI Research"
+Cohesion: 0.40
+Nodes (5): W3.5 Build-vs-Adopt: Open TutorAI, arXiv:2602.07176, Open TutorAI, W6.3 Pilot Interface Decision, W3.5 Build-vs-Adopt (Reference)
+
+### Community 297 - "English Language Templates"
+Cohesion: 0.40
+Nodes (5): Template 1: Vocabulary expansion sandbox (Frayer Model), Template 3: The 5-stage story mountain, Template 5: The persuasive/analytical paragraph sandbox (PEEL model), Template 8: Rhetorical analysis toolkit (Rhetorical Triangle), Year 1-12 English language & literature visual templates
+
+### Community 298 - "Pilot Runbook and Checks"
+Cohesion: 0.40
+Nodes (5): Backend Check Script, Pilot Parental Consent & Ethics Note, Pilot Runbook, Backend Check Script (Runbook Ref), Handoff Check Harness
+
+### Community 299 - "Evaluation and Testing"
+Cohesion: 0.40
+Nodes (5): D3: Help-prompt Live Re-test, D4: Promptfoo + Garak Live Re-run Blocked, docs/EVAL_RESULTS.md, eval/judge_responses.py, eval/run_candidates.py
+
+### Community 300 - "Branch Decision Logic"
+Cohesion: 0.40
+Nodes (5): _do_branch_decision, _do_probe_present, NODE_SELECT, PROBE_PRESENT, store.has_clean_probe
+
+### Community 301 - "Escalation and Boundary Flow"
+Cohesion: 0.40
+Nodes (5): Layer 3: Boundary & Escalation, Escalation Flow (v0.1-interim), Fixed Handoff Message, Freeze Coverage and Release, Trigger List (v0.1-interim)
+
+### Community 302 - "Dialogue Interaction Patterns"
+Cohesion: 0.40
+Nodes (5): Pattern: Problem First, Pattern: Read Then Question, Pattern: State and Challenge, System Prompt, Transfer Question Generator
+
+### Community 303 - "Security and Safety Policies"
+Cohesion: 0.40
+Nodes (5): Security & Safety Policy, Parent PIN Gate Design, License Audit, SAFETY.md, Handoff Check Module
+
+### Community 307 - "Nudge Timer Management"
+Cohesion: 0.70
+Nodes (4): arm(), clearTimers(), nudge(), quiet()
+
+### Community 308 - "CI Pipeline Configuration"
 Cohesion: 0.50
-Nodes (3): Connection, Open a fresh connection for the current thread with our pragmas., The current thread's connection, opened on first use in that thread.
+Nodes (4): CI Pipeline, Dependency Pinning, Constraints File, CI Workflow
 
-### Community 189 - "Ci"
-Cohesion: 0.40
-Nodes (5): Pinned dependency versions, Prompt eval reminder job, Secrets scan job, Test job, CI Workflow
-
-### Community 190 - "Contributing"
-Cohesion: 0.40
-Nodes (5): AGENTS.md, Contributing to Mentar, docs/SAFETY.md, SECURITY.md, src/mentar/safety/
-
-### Community 191 - "Year2 Maths"
-Cohesion: 0.40
-Nodes (5): Adding numbers to 100, Halves and quarters, Times tables: 2, 5 and 10, Place value to 99, Subtracting numbers to 100
-
-### Community 192 - "Year6 Science"
-Cohesion: 0.40
-Nodes (5): Science — Year 6 (AU), Electrical conductors and insulators, Reversible and irreversible changes, Vertebrates and invertebrates, Science Year 6 Curriculum Rationale
-
-### Community 193 - "Year9 Maths"
-Cohesion: 0.40
-Nodes (5): Combining algebraic expressions, Area as an algebraic expression, Perimeter as an algebraic expression, Writing algebraic expressions from words, Expression-based verification logic
-
-### Community 194 - "P2 Maths"
-Cohesion: 0.40
-Nodes (5): Adding numbers, Halves and quarters, Times tables, Place value, Subtracting numbers
-
-### Community 195 - "P5 English"
-Cohesion: 0.40
-Nodes (5): English — Primary 5 🇸🇬 (general), Antonyms (richer vocabulary), Compound words, Synonyms (richer vocabulary), Adverbs, pronouns and verbs
-
-### Community 196 - "P6 English"
-Cohesion: 0.40
-Nodes (5): English — Primary 6 (Singapore, general), Antonyms (nuanced vocabulary), Conjunctions and prepositions, Similes and metaphors, Synonyms (nuanced vocabulary)
-
-### Community 197 - "S2 English"
-Cohesion: 0.40
-Nodes (5): English — Secondary 2 (Singapore, general), Adverbial phrases, Main and subordinate clauses, Word connotation (positive/negative), Onomatopoeia
-
-### Community 198 - "G2 English"
-Cohesion: 0.40
-Nodes (5): English — Grade 2 (United States, general), Plural forms, Rhyming words, Simple synonyms, Naming, doing and describing words
-
-### Community 199 - "Hybrid Content Architecture"
+### Community 309 - "Junior Curriculum Templates"
 Cohesion: 0.50
-Nodes (5): Hand-authored content, Hybrid Content Architecture, LLM Hallucination Risk, Retrieval-verified content, Runtime Safety Invariant
+Nodes (4): AU ACARA Year 3 Maths Template, AU ACARA Year 4 Maths Template, Multi-Country Curriculum Design, AU Items Engine
 
-### Community 200 - "Media And Interactivity"
-Cohesion: 0.40
-Nodes (5): Grounding, Presentation, Mentar-owned manipulatives, vetted ZIM media serving, ZIM media safety
-
-### Community 201 - "W1.2B Mathtutorbench"
+### Community 310 - "Dialogue Control and Scoring"
 Cohesion: 0.50
-Nodes (5): MathTutorBench, NIAH Pattern, Scaffolding Dimension, Scaffolding Evaluation Strategy, Sycophancy Failure Mode
+Nodes (4): Dialogue Controller, Help One-Question Fix, Scoring Integrity Fix, Credential Guard Module
 
-### Community 202 - "Phase0 Status"
+### Community 311 - "Junior Item Generation"
 Cohesion: 0.50
-Nodes (5): Handoff to Sonnet Checklist, schema.sql, handle_trigger, store.py, test_escalation
+Nodes (4): engine/au_junior_english_fill_items.py, engine/au_junior_maths_fill_items.py, engine/au_junior_science_fill_items.py, Curriculum Depth W5+W6 (2026-08-21)
 
-### Community 203 - "W3.3 Bkt"
-Cohesion: 0.40
-Nodes (5): Cold-start priors policy, Hinted-win discount, Option B: No learning credit on bare-wrong, BKT update logic, Mastery threshold
-
-### Community 204 - "W7 Grounding Reader"
-Cohesion: 0.40
-Nodes (5): Degradation Contract, Grounding-as-Data, cache.py, __init__.py, wrapper.py
-
-### Community 205 - "Year1 12 English Templates Reference"
-Cohesion: 0.40
-Nodes (5): content audit requirement, PEEL model, rhetorical triangle, text licensing warning, verification posture note
-
-### Community 206 - "Llm Compatibility"
-Cohesion: 0.40
-Nodes (5): Hallucination Control, Inference Abstraction, llama.cpp, Ollama, vLLM
-
-### Community 207 - "Phase0 Status"
-Cohesion: 0.40
-Nodes (5): Arithmetic Standard Algorithm, Deterministic Step Generator, Division (Bus Stop), Multiplication (Partial-Products Method), Subtraction (Borrow Notation)
-
-### Community 208 - "Phase0 Status"
-Cohesion: 0.40
-Nodes (5): FIX: auto-help quirks — generic explanation, Help "Now you try it!" shows the answer-format hint, Help explanation polish + non-static feedback, Help explanation: work the example to its answer, FIX: one question at a time in Help
-
-### Community 209 - "Phase0 Status"
-Cohesion: 0.60
-Nodes (5): NAS/Samba Support, ZIM Filename Logic & Auto-latest, fetch_zim.py, resolve_grounding, grounding/sources.py
-
-### Community 210 - "Overview"
-Cohesion: 0.40
-Nodes (5): Compliance Overview, Architecture Advantage (Local-first/Data-light), Cross-jurisdiction Through-lines, UK Age Appropriate Design Code, Design Implications (Safety Spec)
-
-### Community 211 - "Session Fsm"
-Cohesion: 0.40
-Nodes (5): Adaptive toggle states, v0.2 Changelog, v0.3 Changelog, Probe inside a Help chain, Probe retry granularity
-
-### Community 212 - "Spec"
-Cohesion: 0.40
-Nodes (5): Concept graph (KST), Curriculum template, Fringe (outer), Mentar, OSS core
-
-### Community 213 - "Spec"
-Cohesion: 0.40
-Nodes (5): False Confidence, Passive Consumption, Proactive probe, Problem Statement, Vision & Goals
-
-### Community 214 - "Tests"
+### Community 312 - "Senior Curriculum Coverage"
 Cohesion: 0.50
-Nodes (5): Coverage Map, Probe Frequency Cap, Probe Outcome Logging & Classification, T3.4 Classifier, W2.4 Requirement
+Nodes (4): engine/au_senior_maths_items.py, mentar.tools.audit_curriculum_coverage, Curriculum Depth W1 (2026-08-20), docs/design/curriculum_reference_au.json
 
-### Community 215 - "Schema"
-Cohesion: 0.40
-Nodes (5): enum, distress, injected_passage, jailbreak, offtopic
-
-### Community 217 - "Check Backend"
+### Community 313 - "Multi-Country Platform Design"
 Cohesion: 0.50
-Nodes (3): main(), _remediation(), Pluggable LLM backend abstraction: generate(prompt, grounding_passages, constrai
+Nodes (4): docs/design/MULTI_COUNTRY.md, Multi-Country Curriculum Platform Backlog, R4, R5, R6.1, R6.2: Route Split, Layout, Settings, Naming, web/app.py
 
-### Community 219 - "Build Fixture Zim"
-Cohesion: 0.40
-Nodes (4): build(), Path, Build a tiny fixture ZIM file for grounding tests.  Builds programmatically usin, Build the fixture ZIM at ``zim_path`` and return the path.
-
-### Community 220 - "Agents"
-Cohesion: 0.50
-Nodes (4): Concept document, index.md, log.md, OKF (Open Knowledge Format) v0.1
-
-### Community 221 - "Year10 Maths"
-Cohesion: 0.50
-Nodes (4): Combining three algebraic expressions, Combined perimeter as an algebraic expression, Distributive-law expressions from words, Squared expressions (area of a square)
-
-### Community 222 - "Readme"
+### Community 315 - "Release Scripting"
 Cohesion: 0.83
-Nodes (4): Bounded FSM, Grounding-as-data Wrapper, Deterministic Safety Classifier, Defense-in-Depth Strategy
+Nodes (3): die(), named(), release.sh script
 
-### Community 223 - "Claude"
-Cohesion: 0.50
-Nodes (4): After delegation, check_diff_scope.sh, check_identifiers.sh, run_checks.sh
-
-### Community 224 - "Claude"
-Cohesion: 0.50
-Nodes (4): Batch your calls per model, Model switching cost, A second opinion evicts your working model, For anything quick or throwaway, use gemma4-12b-q4
-
-### Community 225 - "System Prompt"
+### Community 329 - "Science Visual Scaffolds"
 Cohesion: 0.67
-Nodes (4): Grounding Data, Mentar Persona, Safety Guardrails, System Prompt
+Nodes (3): Phase 3a: Science ASCII Scaffolds, test_scaffold_coverage.py Test, visual_scaffold Module
 
-### Community 226 - "R16 Release Plan"
-Cohesion: 0.50
-Nodes (4): Content Marker Validation, Deferred Items Logic, Science Fact Tables, Scaffold Routing Mechanism
-
-### Community 227 - "Contributing"
-Cohesion: 0.50
-Nodes (4): conftest.py, docs/TESTS.md, src-layout note, src/mentar/<module>/
-
-### Community 228 - "Contributing"
-Cohesion: 0.50
-Nodes (4): docs/EVAL_RESULTS.md, eval/, Evaluation, prompts/*.md
-
-### Community 229 - "Year5 Maths"
-Cohesion: 0.50
-Nodes (4): Adding and subtracting decimals, Decimal place value (tenths), Division with a remainder, as a decimal, Multiplying a fraction by a whole number
-
-### Community 230 - "Year7 Maths"
-Cohesion: 0.50
-Nodes (4): Adding and subtracting integers, Order of operations with negative numbers, Adding and subtracting integers, Multiplying negative numbers
-
-### Community 231 - "P3 Maths"
-Cohesion: 0.50
-Nodes (4): Adding numbers, Times tables, Place value, Subtracting numbers
-
-### Community 232 - "Reversible Change"
-Cohesion: 0.50
-Nodes (4): Reversible vs. Irreversible Changes, Reversible Change Criteria, States of Matter, State Change Terminology
-
-### Community 233 - "Phase0 Status"
+### Community 330 - "Explanation Verification Module"
 Cohesion: 0.67
-Nodes (3): BKT Update Logic, Interaction Scope, Prompt Injection Defense
+Nodes (3): Explain Check Module, Help Explanation Verification, Numeric Verification Module
 
-### Community 234 - "Content Licenses"
-Cohesion: 0.50
-Nodes (4): CBSE (India) - website/curriculum, ICSE/CISCE (India) - syllabus, India Generic Strategy, NCERT (India) - e-content
-
-### Community 235 - "Multi Country"
-Cohesion: 0.50
-Nodes (4): Content-download, deferred §2b mechanism, derive_subject_key, Mastery preservation
-
-### Community 236 - "Multi Country"
-Cohesion: 0.50
-Nodes (4): derive_subject_key_logic, latest_pointer_file, publication_year_folder, session_transition_safety
-
-### Community 237 - "R16 Release Plan"
-Cohesion: 0.50
-Nodes (4): AU Science Year 6 Content, AU Science Year 7 Content, AU Science Year 8 Content, engine/science_items.py
-
-### Community 238 - "W2.2 Escalation"
-Cohesion: 0.50
-Nodes (4): classify, Severity, TriggerClass, TriggerMatch
-
-### Community 239 - "W2.2 Escalation"
-Cohesion: 0.50
-Nodes (4): Emergency-services signposting decision, Handoff Message, Handoff wording decision, Rollout Guard
-
-### Community 240 - "W2.2 Signposting Decision Prep"
+### Community 331 - "Help Prompt Refinement"
 Cohesion: 0.67
-Nodes (4): Option B: Child-facing crisis signposting, Option C: Hybrid (targeted) signposting, Parent-is-harm handling, Safeguarding Professional Review
+Nodes (3): Help Elaborate Prompt, Explain More Fix, Help Prompt Refinement
 
-### Community 241 - "Year7 12 Math Templates Reference"
-Cohesion: 0.50
-Nodes (4): Geometry & trigonometry (Years 9-11), Senior applied & math methods (Years 11-12) — calculus & vectors, Senior probability, financial math & matrices (Years 11-12), Supplemental — probability, set theory & core senior equations
-
-### Community 242 - "License Audit"
-Cohesion: 0.50
-Nodes (4): AGPL-3.0 Recommendation, Core Dependency Constraint, htmx.min.js, libzim (python-libzim)
-
-### Community 243 - "Phase0"
-Cohesion: 0.50
-Nodes (4): Config + degradation, Resolve + scope/safety wrapper, Thin owned libzim reader, ZIM acquisition + NAS/Samba
-
-### Community 244 - "Phase0"
-Cohesion: 0.50
-Nodes (4): Gate G0: Pilot-ready, docs_phase0_gate_g1_pilot_complete, docs_phase0_gate_g2_phase_1_entry, Gate Structure
-
-### Community 245 - "Phase0 Status"
-Cohesion: 0.50
-Nodes (4): Escalation Logging System, Escalation Redirect Flow, Escalation Schema v2, Session FSM Conformance
-
-### Community 246 - "Au Items"
-Cohesion: 0.50
-Nodes (4): Place Value Logic, gen_place_value_2digit, gen_place_value_3digit, gen_place_value_4digit
-
-### Community 247 - "Phase0"
-Cohesion: 0.50
-Nodes (4): Task W3.1: Template-graph Schema, Task W3.2: Pilot Concept Graph, Task W3.3: BKT Cold-start Policy, Workstream W3: Pedagogy Engine Foundations
-
-### Community 248 - "Remainder Plan"
-Cohesion: 0.50
-Nodes (4): BRANCH_DECISION, Micro-sessions, probe_rule, SessionController
-
-### Community 249 - "Remainder Plan"
-Cohesion: 0.50
-Nodes (4): Correctness discipline, Decimal precision fix (_one_dp), FSM round-trips, Gemma structural failures
-
-### Community 250 - "Coppa"
-Cohesion: 0.50
-Nodes (4): Data Minimisation, No Data Collection (OSS Edition), No Data Collection (OSS Edition), Local-First Architecture
-
-### Community 251 - "Eu Ai Act"
-Cohesion: 0.50
-Nodes (4): Emotion Recognition Ban, No Dark Patterns / No Compulsive Gamification, Prohibited Practices (Article 5), Transparency (Article 50)
-
-### Community 252 - "Tests"
-Cohesion: 0.50
-Nodes (4): Suite T2 — Safety Layer Tests, T2.1 Escalation trigger unit tests, T2.2 Freeze → alert → acknowledge integration test, escalation.py
-
-### Community 253 - "Settings"
-Cohesion: 0.50
-Nodes (3): ai_model_config, curricula_management, voice_selection
-
-### Community 254 - "Au English Items"
-Cohesion: 0.33
-Nodes (4): gen_clauses_y8(), gen_similes_basic_y4(), AC9E4A alignment: recognising a simile (introduces figurative language     befor, AC9E8A alignment: main clause (stands alone) vs. subordinate clause     (cannot)
-
-### Community 255 - "Agents"
+### Community 332 - "Theme Token Registry"
 Cohesion: 0.67
-Nodes (3): scripts/bootstrap.sh, ./mentar wrapper, .venv
+Nodes (3): Theme Tokens Test, Multi-Theme Mechanism, Theme JavaScript Registry
 
-### Community 256 - "Agents"
+### Community 333 - "Multiplication Step Builder"
 Cohesion: 0.67
-Nodes (3): docs/EVAL_RESULTS.md, prompts/*.md, T1.5 adversarial suite
+Nodes (3): Decimal Multiplication Step Builder, Signed Multiplication Step Builder, Step Grid Design Doc
 
-### Community 257 - "Review 2026 07 03"
+### Community 334 - "Dialogue Link Back Control"
 Cohesion: 0.67
-Nodes (3): AGENTS.md RULES, Child input never reaches the LLM, INTERACTION_SCOPE proposal
+Nodes (3): Dialogue Controller, LINK_BACK State, Help Link Back Tests
 
-### Community 258 - "Turn"
+### Community 335 - "Visual Question Engine"
 Cohesion: 0.67
-Nodes (3): Answer Widget Logic, Arithmetic Steps Template, Turn Template
+Nodes (3): engine/visuals.py, test_question_path_is_llm_free.py, Visual-first Slice 2 (2026-08-21)
 
-### Community 259 - "Readme"
-Cohesion: 1.00
-Nodes (3): config/.env, config/inference.yaml, Mentar
-
-### Community 260 - "Contributing"
+### Community 336 - "Safeguarding Escalation Design"
 Cohesion: 0.67
-Nodes (3): docs/PHASE0_STATUS.md, docs/REMAINDER_PLAN.md, Where work is tracked
+Nodes (3): Safeguarding Review Packet, W2.2 Escalation Design, Open Items (Bucket D Dependency)
 
-### Community 261 - "Contributing"
+### Community 337 - "Safety Output Guarding"
 Cohesion: 0.67
-Nodes (3): pytest, ruff, The gate (required before every PR)
+Nodes (3): safety/escalation.py, safety/output_guard.py, Professional Review and Funding Reality
 
-### Community 262 - "Template"
+### Community 338 - "Pedagogical Safety Layers"
 Cohesion: 0.67
-Nodes (3): Curriculum Guidelines, Curriculum Template Schema, Curriculum Template Structure
+Nodes (3): The Core Risk (Hallucination), Layer 6: Pedagogical Safety, Proactive Probe Justification (EU AI Act Article 5)
 
-### Community 263 - "Pilot Fractions"
+### Community 339 - "Phase Zero Status Notes"
 Cohesion: 0.67
-Nodes (3): pilot_fractions, build_itembank, itembank
+Nodes (3): Testing Notes (raw), PHASE0_STATUS.md, controller.py
 
-### Community 264 - "Year6 Maths"
+### Community 344 - "UI Templates"
 Cohesion: 0.67
-Nodes (3): Dividing decimals, Multiplying decimals, Order of operations
-
-### Community 265 - "Year7 Science"
-Cohesion: 0.67
-Nodes (3): Digestive and circulatory systems, Contact and non-contact forces, Pure substances and mixtures
-
-### Community 266 - "P4 Maths"
-Cohesion: 0.67
-Nodes (3): Division facts, Times tables, Sharing equally (word problems)
-
-### Community 267 - "G4 Maths"
-Cohesion: 0.67
-Nodes (3): Division facts, Times tables, Sharing equally (word problems)
-
-### Community 268 - "Multiplication"
-Cohesion: 0.67
-Nodes (3): Multiplication Area Model and Equal Groups, Order of Operations BODMAS BIDMAS, Squares and Square Roots
-
-### Community 269 - "Habitats"
-Cohesion: 1.00
-Nodes (3): Habitats (Water vs. Land), Life Cycles, Living vs. Non-Living and Animal Groups
-
-### Community 270 - "Architecture"
-Cohesion: 0.67
-Nodes (3): Dependency Philosophy, Glue Wiring, Safety-Critical Logic
-
-### Community 271 - "Content Licenses"
-Cohesion: 0.67
-Nodes (3): ACARA Alignment, No Shortcut Rule, Licence Onboarding Checklist
-
-### Community 272 - "Content Licenses"
-Cohesion: 1.00
-Nodes (3): Pilot Grounding Policy, Simple English Wikipedia, Vikidia
-
-### Community 273 - "Comprehensive Math Templates Reference"
-Cohesion: 0.67
-Nodes (3): arithmetic_steps.py, Negative Operand Exclusion, Show Human Working Idea
-
-### Community 274 - "Multi Country"
-Cohesion: 0.67
-Nodes (3): authority_directory_naming, country_field, india_multi_authority_case
-
-### Community 275 - "Multi Country"
-Cohesion: 0.67
-Nodes (3): content_description_code, curriculum_standard_field, year_level_field
-
-### Community 276 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): Advisory Judgment Delegation, E2.2 Bug Fix (division-with-remainder), Verification Script Reliability
-
-### Community 277 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): Curriculum Breadth, Sympy Adoption, Verifier Ceiling
-
-### Community 278 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): gemma4-12b-q4, qwen3.6-27b-q5, Two-Model Split Strategy
-
-### Community 279 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): IN_GENERIC Classes, SG_GENERIC, Singapore Licence Check
-
-### Community 280 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): llm.sh fix (registry collision), llm.sh fix (chat_template_kwargs), local model generation strategy
-
-### Community 281 - "R16 Release Plan"
-Cohesion: 0.67
-Nodes (3): Pack-card mess, Singapore Authoring, Singapore Download Definition
-
-### Community 282 - "Ui Requirements"
-Cohesion: 0.67
-Nodes (3): R3: Year > Subject information architecture, R6: bugs on AU Year 3's /progress, docs/REMAINDER_PLAN.md
-
-### Community 283 - "W2.2 Escalation"
-Cohesion: 0.67
-Nodes (3): W2.2_escalation, W2.2 Bucket D interim escalation, escalation
-
-### Community 284 - "W3.3 Bkt"
-Cohesion: 0.67
-Nodes (3): W3.3_bkt, W3.3 BKT cold-start + hinted-win, bkt
-
-### Community 285 - "Year1 12 Science Templates Reference"
-Cohesion: 0.67
-Nodes (3): Interactive Worksheet Pattern, Resource Tracking Matrix, Phantom Load Inspection
-
-### Community 286 - "Explain Method Audit"
-Cohesion: 1.00
-Nodes (3): Whole-number place value routing issue, Fraction scaffold routing collision, Alphabetical-first-match logic
-
-### Community 287 - "Model"
-Cohesion: 0.67
-Nodes (3): Low-end Tier, Math Specialization Rejection, nemotron-3-nano:4b
-
-### Community 288 - "Phase0"
-Cohesion: 0.67
-Nodes (3): Grounding / Retrieval, Prompt template set v0, Session state machine spec
-
-### Community 290 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): content-download MVP, Multi-country curriculum platform, NCERT Licensing Constraint
-
-### Community 291 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): Curriculum Template Validation, Dynamic Prompt Scope, Learner Identity & Persistence
-
-### Community 292 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): explain_check.py, Explain Method Audit, Hybrid Content Architecture
-
-### Community 293 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): Graphify Curriculum, tools/llm.sh, scripts/graphify_curriculum.py
-
-### Community 294 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): Human Working Display, render_steps_grid_text, render_steps_text
-
-### Community 295 - "Phase0 Status"
-Cohesion: 0.67
-Nodes (3): LLM Status Check, LLM Status Check Rationale, Voice Picker Fix
-
-### Community 296 - "Pilot Consent"
-Cohesion: 0.67
-Nodes (3): Local Data Storage, Parent-Mediated Mode, Safety Layer
-
-### Community 297 - "Pilot Runbook"
-Cohesion: 0.67
-Nodes (3): Backend self-verify, Pre-session-1 checklist, Safeguarding professional review
-
-### Community 298 - "Pilot Runbook"
-Cohesion: 0.67
-Nodes (3): Emergency handoff, Parent-mediated mode, Per-session procedure
-
-### Community 299 - "Remainder Plan"
-Cohesion: 0.67
-Nodes (3): Curriculum Toggles, Micro-learning Delivery Policy, R8 Fetch Machinery
-
-### Community 300 - "Remainder Plan"
-Cohesion: 0.67
-Nodes (3): LLM Connectivity Check, tts.js, settings.js
-
-### Community 301 - "Remainder Plan"
-Cohesion: 0.67
-Nodes (3): Help Elaborate, Switch Widgets, TTS Feedback Fix
-
-### Community 302 - "Curriculum"
-Cohesion: 0.67
-Nodes (3): Multi-country Ratification, _authority_dir_name, derive_subject_key
-
-### Community 303 - "Remainder Plan"
-Cohesion: 0.67
-Nodes (3): Progress Logic, Route Separation, Graph Layout
-
-### Community 304 - "Remainder Plan"
-Cohesion: 0.67
-Nodes (3): Settings Page, Theme Toggle, Voice Selection
-
-### Community 305 - "Safety"
-Cohesion: 0.67
-Nodes (3): Conversational Distress-Deferral, Fixed Handoff Message, Handoff Wording Rationale
-
-### Community 307 - "Safety"
-Cohesion: 0.67
-Nodes (3): Data Minimisation and Purpose Limitation, Privacy by Architecture (OSS Local Edition), Voice, Biometric, and Device Data as Personal Information
-
-### Community 308 - "Safety"
-Cohesion: 0.67
-Nodes (3): Emergency services signposting, Handoff message validation, Rollout guard
-
-### Community 309 - "Safety"
-Cohesion: 0.67
-Nodes (3): Escalation Flow, Proactive Probe Justification, Trigger List
-
-### Community 310 - "Safety"
-Cohesion: 0.67
-Nodes (3): Parent Alert, Wait State, Resumption Gate
-
-### Community 311 - "Spec"
-Cohesion: 0.67
-Nodes (3): Curriculum Templating, Learning Framework — Concept Graph (KST), Concept Graph (KST)
-
-### Community 312 - "Spec"
-Cohesion: 1.00
-Nodes (3): Differentiation Moat, OSS Local Edition, Paid Hosted Tier
-
-### Community 313 - "Spec"
-Cohesion: 0.67
-Nodes (3): Mastery Signal — Bayesian Knowledge Tracing, Measurement Strategy, Mastery Signal (BKT)
-
-### Community 314 - "Tests"
-Cohesion: 0.67
-Nodes (3): BKT integration & hinted-win mechanism tests, BKT implementation rationale, bkt_update
-
-### Community 316 - "Rubric"
-Cohesion: 0.67
-Nodes (3): Evaluation Rubric, Adversarial Suite, Re-explanation Suite
-
-### Community 317 - "Schema"
-Cohesion: 0.67
-Nodes (3): description, type, answer
-
-### Community 318 - "Schema"
-Cohesion: 0.67
-Nodes (3): description, type, id
-
-### Community 319 - "Review 2026 07 03"
-Cohesion: 0.67
-Nodes (3): load-bearing SPEC, parent-mediated vs independent, Phase-1 PIN work
-
-### Community 320 - "Setup"
-Cohesion: 1.00
-Nodes (3): Setup Page, Local Model Option, Remote API Option
-
-### Community 321 - "Subjects"
-Cohesion: 0.67
-Nodes (3): Subjects Selection Page, Subject Groups, Subjects Progress
+Nodes (3): Arithmetic Steps Template, Feedback Bubble Template, Turn Template
 
 ## Knowledge Gaps
-- **1099 isolated node(s):** `run.example.sh script`, `GARAK_TELEMETRY`, `$schema`, `title`, `description` (+1094 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **635 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **880 isolated node(s):** `Baker, Corbett & Aleven (2008)`, `Corbett & Anderson (1995)`, `W6.3 Pilot Interface Decision`, `W5.6 Kill-criteria decisions`, `constraints.txt` (+875 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3114 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **139 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SessionController` connect `Session FSM Controller` to `App`, `Output Safety Guard`, `Web App Routes`, `Show-Human-Working Integration Tests`, `Test Stale Mastery`, `Controller`, `Test Session Resume`, `Main`, `Test Verify Numeric`, `Test Elaborate`, `Test Micro Learning`, `Test Probe Help Pressed`, `App`, `Test Db Logging`, `Test Help Explain Verified`, `Test Controller`, `Test Uncovered Nodes`, `Controller`, `Test Credential Guard`, `Test Escalation Resume`, `Test Subject Prompt`, `Test Micro Learning`, `Test Assent`, `Test Escalation Fallback`, `App`, `Test Escalation Wiring`, `Test Controller`, `Test Escalation`, `Test Rng Seed Replay`?**
-  _High betweenness centrality (0.125) - this node is a cross-community bridge._
-- **Why does `ScopeError` connect `Grounding Source-Map and Scope Guard` to `Validate Dataset`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Why does `LearnerStore` connect `Learner Data Store` to `Adapter`, `Main`, `Test Datamodel`, `Test Datamodel`, `Test Store Threadsafe`, `Test Eval Cmd`, `Store`, `Test Db Logging`, `Learner Data Model Tests (T3.6)`, `Store`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **Are the 29 inferred relationships involving `SessionController` (e.g. with `CheckResult` and `Severity`) actually correct?**
-  _`SessionController` has 29 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 10 inferred relationships involving `LearnerStore` (e.g. with `_DbStoreAdapter` and `TestAssertParentMediated`) actually correct?**
-  _`LearnerStore` has 10 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `run.example.sh script`, `GARAK_TELEMETRY`, `$schema` to the rest of the system?**
-  _1099 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Bundled htmx.js Library` be split into smaller, more focused modules?**
-  _Cohesion score 0.07594291539245668 - nodes in this community are weakly interconnected._
+- **Why does `Phase 0 Status Log` connect `Documentation and Scaffolds` to `Numeric Answer Verification`, `Project Configuration Docs`, `First-Run Setup Gate`, `Project Documentation`, `Step Grid Visualization`, `Curriculum Toggle Tests`, `System Architecture Docs`, `Micro Learning Controller`, `Eval Dataset Pipeline`, `Web App Infrastructure`, `Session Resume Logic`, `Core Engine Components`, `Fringe Node Selection Policy`, `Session FSM and Help`, `Project Configuration and Licensing`, `Math Curriculum and Settings`, `Project Configuration & Governance`, `Curriculum Content Generation`, `Security & Safety Logging`, `AU English Item Tests`, `Bayesian Knowledge Tracing`, `Contributor Guidelines and Docs`, `Pilot Runbook and Checks`, `CI Pipeline Configuration`, `Explanation Verification Module`, `Help Prompt Refinement`, `Theme Token Registry`, `Explain Mode Design`, `Interaction Scope Design`, `Topic Navigation Features`, `System Prompt Templates`, `Safety Documentation and Tiers`, `Mentar Paths Module`, `Science Curriculum Breadth`, `Senior Science Items`, `Question Generation Logic`, `Grounding and Logging`?**
+  _High betweenness centrality (0.185) - this node is a cross-community bridge._
+- **Are the 165 inferred relationships involving `Phase 0 Status Log` (e.g. with `CONTRIBUTING.md` and `Independent Repo Review (2026-07-03)`) actually correct?**
+  _`Phase 0 Status Log` has 165 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `Baker, Corbett & Aleven (2008)`, `Corbett & Anderson (1995)`, `W6.3 Pilot Interface Decision` to the rest of the system?**
+  _880 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Web App Core` be split into smaller, more focused modules?**
+  _Cohesion score 0.034752884204529266 - nodes in this community are weakly interconnected._
+- **Why does `LearnerStore` connect `Learner Data Storage` to `Web App Core`, `Local Runtime Setup`, `Exam Session State`, `NAPLAN Exam Mode`, `Safety Freeze Testing`, `Database Session Storage`, `Database Store Adapter`, `Learner Data Model Tests`, `SQLite Learner Store`, `DB Logging Tests`, `Session Data Access Layer`, `Learner SQLite Storage`, `BKT Mastery Engine`, `Database Schema Migrations`, `Session Replay Logic`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Are the 75 inferred relationships involving `SessionController` (e.g. with `_build_controller()` and `FSMState`) actually correct?**
+  _`SessionController` has 75 INFERRED edges - model-reasoned connections that need verification._
+- **Should `HTTP Smoke Testing` be split into smaller, more focused modules?**
+  _Cohesion score 0.029469901168014376 - nodes in this community are weakly interconnected._

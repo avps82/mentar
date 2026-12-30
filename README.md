@@ -38,7 +38,7 @@ Regenerate them yourself with `python3 scripts/record_demo.py` (see the script's
 > fresh install would open on simple arithmetic — not the Year 12 algebra above. Setup now
 > asks for your child's country and year up front and turns those packs on (169 are shipped,
 > nothing to download) — see [Setting it up](#setting-it-up) below. You can change the answer
-> at any time in **⚙️ Settings → Curriculum packs**.
+> at any time in **⚙️ Settings → 📚 Curricula**.
 
 A Year 10 two-stage probability question — the child taps **Show me how**, and after the
 model's spoken-style explanation, a deterministic worked-example card lays out the branch

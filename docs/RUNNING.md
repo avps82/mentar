@@ -390,7 +390,7 @@ For Years 3, 5, 7 and 9. Written by Mentar: **not official NAPLAN material, and 
 endorsed by ACARA.**
 
 1. **Turn it on.** In the first-run year step tick *Also add NAPLAN practice for this year*, or switch
-   the NAPLAN packs on later in **⚙️ Settings → Curriculum packs**.
+   the NAPLAN packs on later in **⚙️ Settings → 📚 Curricula**.
 2. **Practise with help.** The packs appear under *NAPLAN practice (Australia)* on the home screen.
 3. **Sit a timed test.** Open **Timed practice tests** under that heading (or go to `/naplan`). A test
    is offered for each pack that is on; writing comes with the conventions pack. By default a grown-up
