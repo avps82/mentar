@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 import pytest
@@ -34,7 +35,9 @@ def test_the_box_does_not_help_the_child_spell(monkeypatch):
     assert 'spellcheck="false"' in page and 'autocorrect="off"' in page
     # a cap would cut off the rest of what a child types, unread by the safety check
     assert "maxlength" not in page.split('placeholder="Type the word')[1].split(">")[0]
-    assert ctrl._ctx.current_item.answer not in ctrl._ctx.current_item.problem
+    # whole words only: the misspelling can contain the answer ("beautifull" / "beautiful")
+    item = ctrl._ctx.current_item
+    assert not re.search(rf"\b{re.escape(item.answer)}\b", item.problem)
 
 
 @pytest.mark.parametrize("typed,scored", [("right", True), ("zzzz", False)])
