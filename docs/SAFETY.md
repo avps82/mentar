@@ -660,16 +660,18 @@ The hosted tier (Phase 3) will require a full formal written security program be
 #### Phase 1
 **Parent PIN gate.** *(Implemented — card 612, design `docs/design/PARENT_PIN_GATE.md`.)*
 
-- A parent PIN is required to start or resume a session.
-- A child cannot begin a tutoring session without the parent entering the PIN.
-- The same PIN is required to acknowledge escalation alerts (Layer 3 §3.3, Step 6).
+- A parent PIN is required to acknowledge escalation alerts and resume a frozen session
+  (Layer 3 §3.3, Step 6), to start or pause a timed test, and to change grown-up settings.
+- Starting a lesson needs no PIN (maintainer decision, 2026-12-30: a PIN for each
+  lesson was too much friction). Parent presence at the start is by parental supervision, as
+  in Phase 0; the PIN does not enforce it.
 - PIN is set during parent setup; the parent can change it at any time.
 - The PIN is stored as a salted scrypt hash locally (0600, gitignored); it is never transmitted.
 - A per-source rate limit (5 wrong attempts / 15 min window / 30 min lock) stops online brute
   force; the parent clears a lock from the terminal (`mentar clear-parent-pin-lock`).
 - `--expose-admin` (LAN parent control plane) is refused at startup with no PIN record set.
 
-**Parents of 13+ learners** may choose to keep a 13+ child in parent-mediated mode by enabling the PIN gate regardless of age-mode.
+**Parents of 13+ learners** may choose to keep a 13+ child in parent-mediated mode.
 
 ### 5.2 Age Modes
 
@@ -677,7 +679,7 @@ Per SPEC §6.2 and `safety/age-modes.md`:
 
 | Learner age | Mode | Description |
 |-------------|------|-------------|
-| Under 13 | **Parent-mediated** | Parent in the loop for all sessions. Session not accessible without parent involvement (Phase 1: PIN gate). Younger year-level templates supervised by default. |
+| Under 13 | **Parent-mediated** | Parent in the loop for all sessions. Parent presence at the start is by supervision; the Phase 1 PIN gate covers tests, freezes and settings. Younger year-level templates supervised by default. |
 | 13+ | **Independent with oversight** | Child may engage without a parent present. Parental review of transcripts and logs is always available. All safety layers remain fully active. |
 
 The age-13 threshold aligns with:
@@ -719,7 +721,7 @@ Transparency applies to the child as well as the parent:
 | Control | Options | Default |
 |---------|---------|---------|
 | Age-mode | Parent-mediated / Independent-with-oversight | By age/template |
-| Session PIN gate (Phase 1) | On / Off | On (under-13), Off (13+) |
+| Parent PIN (Phase 1) | Tests, freezes and settings; not lesson starts | On |
 | Transcript retention window | **Not built for the pilot** (retains everything; deletion = delete the `.db` file — §4.6) | Forever (pilot) |
 | Probe frequency cap (`probe_frequency_cap`) | 0 (disable) to N items per probe | 5 items |
 | Cloud backend acknowledgment | **Built** — consent step in `/setup` (checkbox + typed AGREE) and `mentar setup --runtime openai|claude` (`--accept-cloud-terms` or typed AGREE); recorded per-backend in `config/cloud_consent.yaml`, enforced at the LLM chokepoint | Off (local default) |

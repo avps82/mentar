@@ -44,8 +44,8 @@ def _subject(app_mod):
     return next(iter(app_mod.SUBJECTS))
 
 
-def _start(app_mod, c, pin=PIN):
-    c.post("/choose", data={"subject": _subject(app_mod), "parent_pin": pin})
+def _start(app_mod, c):
+    c.post("/choose", data={"subject": _subject(app_mod)})
     return c.get("/learn")
 
 
@@ -57,7 +57,7 @@ def _learner(c):
 def _restart(app_mod):
     for cache in (app_mod._controllers, app_mod._turn_logs, app_mod._stores,
                   app_mod._db_learner_ids, app_mod._learner_subject,
-                  app_mod._last_messages, app_mod._done_messages, app_mod._parent_started):
+                  app_mod._last_messages, app_mod._done_messages):
         cache.clear()
 
 
@@ -117,47 +117,32 @@ def test_a_burst_of_parallel_guesses_is_still_counted():
     assert outcomes.count("wrong") == parent_pin.RATE_LIMIT_FAILURES - 1
 
 
-# ── starting ─────────────────────────────────────────────────────────────────
+# ── lessons need no PIN ────────────────────────────────────────────────────
 
-def test_a_lesson_does_not_start_without_the_pin():
-    app_mod, c = _client()
+@pytest.mark.parametrize("pin", [PIN, None])
+def test_a_child_starts_and_restarts_a_lesson_without_a_pin(pin):
+    app_mod, c = _client(pin=pin)
     c.get("/")
-    r = c.post("/choose", data={"subject": _subject(app_mod)})
-    assert r.status_code == 200
-    assert b'name="parent_pin"' in r.data and _subject(app_mod).encode() in r.data
-    assert c.get("/learn").headers["Location"] == "/"
-    assert not app_mod._controllers
-
-
-def test_a_wrong_pin_changes_nothing_and_the_right_one_starts():
-    app_mod, c = _client()
-    c.get("/")
-    r = c.post("/choose", data={"subject": _subject(app_mod), "parent_pin": "0000"})
-    assert r.status_code == 403 and not app_mod._controllers
     assert _start(app_mod, c).status_code == 200
-
-
-def test_after_a_restart_the_old_cookie_does_not_start_a_lesson():
-    app_mod, c = _client()
-    c.get("/")
-    _start(app_mod, c)
     _restart(app_mod)
-    assert c.get("/learn").headers["Location"] == "/"
-    assert not app_mod._controllers
-    assert _start(app_mod, c).status_code == 200
+    assert c.get("/learn").status_code == 200  # the cookie is enough after a restart
+    assert c.post("/restart").headers["Location"] != "/setup/pin"
 
 
-def test_start_again_and_a_new_test_need_the_pin():
-    app_mod, c = _client()
-    c.get("/")
-    _start(app_mod, c)
-    before = app_mod._controllers[_learner(c)]
-    assert b'name="parent_pin"' in c.post("/restart").data
-    assert app_mod._controllers[_learner(c)] is before
+def test_a_new_test_needs_the_pin():
+    _app, c = _client()
     # no exam pack is on here, so past the gate is a plain "no such test"
     form = {"year": "3", "domain": "numeracy"}
     assert b'name="parent_pin"' in c.post("/naplan/new", data=form).data
     assert c.post("/naplan/new", data={**form, "parent_pin": PIN}).status_code == 404
+
+
+def test_a_lesson_start_does_not_lift_a_freeze():
+    app_mod, c = _client()
+    _freeze(app_mod, c)
+    _restart(app_mod)
+    assert _start(app_mod, c).headers["Location"].endswith("/frozen")
+    assert c.post("/restart").headers["Location"].endswith("/frozen")
 
 
 # ── releasing a freeze ───────────────────────────────────────────────────────
@@ -243,7 +228,8 @@ def test_every_post_route_is_gated_or_deliberately_open():
     """A new route that changes something must be put in one list or the other."""
     app_mod, _c = _client()
     open_to_the_child = {"answer", "speak", "pin_settings", "naplan.act", "naplan.beat",
-                         "naplan.words"}
+                         "naplan.words",
+                         "choose", "restart"}  # lessons need no PIN
     posts = {r.endpoint for r in app_mod.app.url_map.iter_rules() if "POST" in r.methods}
     gated = app_mod._PIN_PAGE_ENDPOINTS | app_mod._PIN_JSON_ENDPOINTS
     assert posts - gated == open_to_the_child
@@ -252,11 +238,10 @@ def test_every_post_route_is_gated_or_deliberately_open():
 
 # ── choosing and changing the PIN ────────────────────────────────────────────
 
-def test_with_no_pin_yet_a_start_leads_to_choosing_one():
+def test_with_no_pin_yet_a_grown_up_action_leads_to_choosing_one():
     app_mod, c = _client(pin=None)
-    c.get("/")
-    r = c.post("/choose", data={"subject": _subject(app_mod)})
-    assert r.headers["Location"] == "/setup/pin" and not app_mod._controllers
+    r = c.post("/parent/seen", data={"learner": "1", "alert_id": "1"})
+    assert r.headers["Location"] == "/setup/pin"
     assert c.get("/setup/pin").status_code == 200
     assert c.post("/setup/pin", data={"new_pin": PIN, "new_pin_again": "other"}).status_code == 200
     assert not parent_pin.has_pin()
@@ -288,9 +273,9 @@ def test_another_device_cannot_choose_the_pin():
         r = c.post("/setup/pin", data={"new_pin": PIN, "new_pin_again": PIN},
                    environ_overrides=away)
         assert r.status_code == 403 and not parent_pin.has_pin()
-        c.get("/", environ_overrides=away)
-        r = c.post("/choose", data={"subject": _subject(app_mod)}, environ_overrides=away)
-        assert r.status_code == 403 and b"grown-up" in r.data
+        app_mod._LAN_EXPOSE_ADMIN = False
+        r = c.post("/parent/seen", data={"learner": "1", "alert_id": "1"}, environ_overrides=away)
+        assert r.status_code == 403
     finally:
         app_mod.set_lan_mode(False)
 
@@ -316,49 +301,12 @@ def test_admin_pages_on_the_network_need_a_pin_first():
     assert main(["serve", "--lan", "--expose-admin"]) == 1
 
 
-# ── no lesson or test without a parent, by any other door ────────────────────
-
-ROMANISED = "mujhe nahi pata hai yaar"  # logged for the parent, freezes nothing
-
-
-def test_an_answer_from_an_old_page_is_screened_but_starts_nothing():
-    app_mod, c = _client()
-    c.get("/")
-    with c.session_transaction() as s:
-        s["subject"] = _subject(app_mod)  # yesterday's cookie
-    r = c.post("/answer", data={"answer": DISCLOSURE})
-    assert r.headers["Location"].endswith("/frozen")  # still read, still freezes
-    app_mod2, c2 = _client()
-    c2.get("/")
-    with c2.session_transaction() as s:
-        s["subject"] = _subject(app_mod2)
-    r = c2.post("/answer", data={"answer": "5"})
-    assert r.headers["Location"] == "/"
-    assert c2.get("/learn").headers["Location"] == "/"
-    r = c2.post("/answer", data={"answer": "5"}, headers={"HX-Request": "true"})
-    assert r.headers["HX-Redirect"] == "/"
-    assert _start(app_mod2, c2).status_code == 200  # the parent's PIN still starts it
-
-
-def test_text_typed_after_the_end_does_not_open_a_new_lesson():
-    app_mod, c = _client()
-    c.get("/")
-    _start(app_mod, c)
-    assert c.post("/answer", data={"answer": "stop"}).headers["Location"].endswith("/done")
-    ended = app_mod._controllers[_learner(c)]
-    r = c.post("/answer", data={"answer": ROMANISED})
-    assert app_mod._controllers[_learner(c)] is not ended  # it was screened on a session
-    assert r.headers["Location"] == "/"
-    assert c.get("/learn").headers["Location"] == "/"
-
-
 def test_every_loopback_address_shares_one_count():
     app_mod, c = _client()
-    c.get("/")
-    form = {"subject": _subject(app_mod), "parent_pin": "0000"}
+    form = {"learner": "1", "alert_id": "1", "parent_pin": "0000"}
     for n in range(parent_pin.RATE_LIMIT_FAILURES):
-        c.post("/choose", data=form, environ_overrides={"REMOTE_ADDR": f"127.0.0.{n + 1}"})
-    r = c.post("/choose", data={**form, "parent_pin": PIN},
+        c.post("/parent/seen", data=form, environ_overrides={"REMOTE_ADDR": f"127.0.0.{n + 1}"})
+    r = c.post("/parent/seen", data={**form, "parent_pin": PIN},
                environ_overrides={"REMOTE_ADDR": "::1"})
     assert r.status_code == 423
 

@@ -814,17 +814,14 @@ def set_lan_mode(enabled: bool, expose_admin: bool = False) -> None:
 
 # ── Parent PIN gate (docs/design/PARENT_PIN_GATE.md) ──────────────────────────
 #
-# Starting a lesson or a test, releasing a freeze and changing grown-up settings
-# need the parent's PIN. The child's lesson pages do not. A missing or wrong PIN
-# changes nothing. Every pilot learner is parent-mediated (A19), so there is no
+# Starting or pausing a test, releasing a freeze and changing grown-up settings
+# need the parent's PIN. Lessons do not: a PIN for each one was too much friction
+# (maintainer, 2026-12-30). A missing or wrong PIN changes nothing. Every pilot learner is parent-mediated (A19), so there is no
 # per-learner switch.
 
 _PIN_GATE_BYPASS = False  # tests set this True, like _SETUP_GATE_BYPASS
-# Browsers a parent has started a lesson for since this server came up. The
-# cookie keeps the subject for days; this is what stops /learn starting a lesson
-# from it without a parent.
-_parent_started: set[str] = set()
-# The same for practice tests, by attempt id (set when /naplan/new gets past the PIN).
+# Practice tests a parent has started since this server came up, by attempt id
+# (set when /naplan/new gets past the PIN).
 _parent_started_exams: set[str] = set()
 
 # Gated endpoints that answer with JSON.
@@ -833,7 +830,7 @@ _PIN_JSON_ENDPOINTS = frozenset({
     "install_curriculum_pack", "uninstall_curriculum_pack",
 })
 _PIN_PAGE_ENDPOINTS = frozenset({
-    "choose", "restart", "naplan.new", "parent_ack", "parent_alert_seen",
+    "naplan.new", "parent_ack", "parent_alert_seen",
     "setup_curriculum", "setup_save", "setup_chatgpt_login",
 })
 # Part of a first run, before there is a PIN to ask for.
@@ -842,11 +839,6 @@ _PIN_FIRST_RUN_ENDPOINTS = frozenset({"setup_save", "setup_chatgpt_login"})
 
 def _pin_on() -> bool:
     return not _PIN_GATE_BYPASS
-
-
-def _parent_started_lesson(learner_uuid: str) -> bool:
-    """May this browser's lesson run? Only once a parent started (or resumed) it."""
-    return not _pin_on() or learner_uuid in _parent_started
 
 
 def _pin_needed() -> bool:
@@ -1322,7 +1314,7 @@ def _may_see_grown_up_pages() -> bool:
 @app.before_request
 def _require_parent_for_an_open_test():
     """An unfinished practice test goes on only once a parent has started it since
-    this server came up, like a lesson (/learn). Otherwise the test page asks for
+    this server came up. Otherwise the test page asks for
     the PIN and sends the parent through /naplan/new, which reopens the same test.
 
     Only the page is held back: /naplan/<id>/act still takes (and screens) what the
@@ -1679,10 +1671,6 @@ def learn():
         # Again under the lock: a turn that just finished may have frozen.
         if _freeze_status(learner_uuid) == "frozen":
             return redirect(url_for("frozen"))
-        # Only a lesson a parent started. A controller alone is not enough: the
-        # safety check of text from an old page builds one too (_screen_unscored).
-        if not _parent_started_lesson(learner_uuid):
-            return redirect(url_for("index"))  # a parent starts it from the picker
         ctrl = _get_or_create_controller(learner_uuid, subject)
         is_first_turn = ctrl.state == FSMState.SESSION_START.value
         result = ctrl.step(None) if is_first_turn else None
@@ -1732,7 +1720,6 @@ def choose():
         subject = request.form.get("subject")
         if subject in SUBJECTS:
             session["subject"] = subject
-            _parent_started.add(session.get("learner_uuid", ""))
             # Jump-to-topic (docs/design/topic_jump_and_practice.md): an optional
             # `topic` field pins the session to ONE concept. An invalid/stale
             # topic degrades to a normal guided session -- never a 500.
@@ -1816,8 +1803,7 @@ def answer():
             return "", 200, {"HX-Redirect": url_for("index")}
         return redirect(url_for("index"))
     if (_freeze_status(learner_uuid) != "clear"
-            or learner_uuid not in _controllers or not _setup_is_complete()
-            or not _parent_started_lesson(learner_uuid)):
+            or learner_uuid not in _controllers or not _setup_is_complete()):
         return _answer_unscored(learner_uuid, hx)
 
     ctrl = _controllers.get(learner_uuid)
@@ -1930,8 +1916,6 @@ def _answer_unscored(learner_uuid: str, hx: bool):
     elif ctrl.is_terminal:
         _done_messages.setdefault(learner_uuid, _last_messages.get(learner_uuid) or "Session ended.")
         target = url_for("done")
-    elif not _parent_started_lesson(learner_uuid):
-        target = url_for("index")  # screened; a lesson needs a parent to start it
     else:
         target = url_for("learn" if _setup_is_complete() else "setup")
     if hx:
@@ -1946,10 +1930,6 @@ def _screen_unscored(learner_uuid: str, subject: str, typed: str) -> SessionCont
         # A freeze only lasts on an open session, so start one.
         _controllers.pop(learner_uuid, None)
     ctrl = _get_or_create_controller(learner_uuid, subject)
-    if ended is not None and ctrl is not ended:
-        # A session opened only to hold a safety check: no parent started it, so
-        # it must not go on as a lesson (the parent's PIN was for the one that ended).
-        _parent_started.discard(learner_uuid)
     if ctrl.state == FSMState.SESSION_START.value:
         opening = ctrl.step(None)
         _log_turn(learner_uuid, "Mentar", opening.text)
@@ -2711,7 +2691,6 @@ def restart():
         _turn_logs.pop(learner_uuid, None)
         _done_messages.pop(learner_uuid, None)
         _last_messages.pop(learner_uuid, None)
-    _parent_started.add(learner_uuid)
 
     # The subject may have been switched off in Settings while they were finishing.
     if session.get("subject") not in SUBJECTS:
@@ -2904,10 +2883,6 @@ def parent_ack():
                 _turn_logs.pop(learner_uuid, None)
                 _last_messages.pop(learner_uuid, None)
                 _done_messages.pop(learner_uuid, None)
-                if action == "resume":
-                    _parent_started.add(learner_uuid)  # the parent is resuming it now
-                else:
-                    _parent_started.discard(learner_uuid)
     except Exception:  # noqa: BLE001 -- nothing was released; say so
         app.logger.error("freeze release failed", exc_info=True)
         return redirect(url_for("parent", learner=db_id, failed=1))

@@ -15,8 +15,8 @@ Local LLM hosting. Curriculum-templated by country and year level. Built-in kid 
 
 > ⚠️ **Research preview — supervised pilot only.** Mentar is pre-1.0 and **not** ready for
 > unsupervised use with real children (known safety gaps: no emergency-services signposting,
-> handoff wording not yet professionally reviewed, no PIN gate). Use only with a parent/carer
-> present. See **[SECURITY.md](SECURITY.md)** before running it with a child.
+> handoff wording not yet professionally reviewed, nothing enforces that a parent is
+> present). Use only with a parent/carer present. See **[SECURITY.md](SECURITY.md)** before running it with a child.
 
 ---
 

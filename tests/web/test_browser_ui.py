@@ -1588,8 +1588,8 @@ def test_put_in_order_rows_can_be_moved_with_arrows_and_the_answer_follows():
 
 
 def test_parent_pin_from_first_choice_to_a_settings_change(monkeypatch, tmp_path):
-    """The PIN pages as a family meets them: choose a PIN, start a lesson with
-    it, then turn a curriculum off through the prompt on the settings page."""
+    """The PIN pages as a family meets them: a lesson starts with no PIN, then a
+    curriculum is turned off through the prompt on the settings page."""
     _skip_unless_browser()
     server, browser = _Server(), None
     from mentar import parent_pin
@@ -1613,20 +1613,12 @@ def test_parent_pin_from_first_choice_to_a_settings_change(monkeypatch, tmp_path
         browser = _Browser()
         card = "form[action=\"/choose\"] button"
         browser.goto(server.url + "/")
-        submit({}, card)                                   # no PIN yet: choose one
-        browser.wait_for("location.pathname === '/setup/pin'")
+        submit({}, card)
+        browser.wait_for("location.pathname === '/learn'")  # no PIN for a lesson
+
+        browser.goto(server.url + "/setup/pin")
         shot("pin-1-choose")
         submit({"new_pin": "2468", "new_pin_again": "2468"})
-
-        browser.goto(server.url + "/")
-        submit({}, card)
-        browser.wait_for("!!document.querySelector('#parent_pin')")
-        shot("pin-2-ask")
-        submit({"parent_pin": "1111"})
-        assert "not right" in browser.js("document.body.textContent")
-        shot("pin-3-wrong")
-        submit({"parent_pin": "2468"})
-        browser.wait_for("location.pathname === '/learn'")
 
         browser.goto(server.url + "/settings")
         browser.wait_for("!!document.querySelector('.curricula-master input')")
