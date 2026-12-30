@@ -31,7 +31,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def make_test_client(app_mod=None, *, bypass_setup_gate: bool = True):
+def make_test_client(app_mod=None, *, bypass_setup_gate: bool = True,
+                     bypass_pin_gate: bool = True):
     """A fresh test_client whose mutating requests carry this server's own
     Origin header, the way a real submission from a loaded Mentar page does.
 
@@ -52,6 +53,7 @@ def make_test_client(app_mod=None, *, bypass_setup_gate: bool = True):
         app_mod = importlib.reload(app_mod)
     app_mod._llm_call_cached = lambda messages: "stub tutor reply"
     app_mod._SETUP_GATE_BYPASS = bypass_setup_gate
+    app_mod._PIN_GATE_BYPASS = bypass_pin_gate  # test_parent_pin_gate.py turns it on
 
     c = app_mod.app.test_client()
     origin = app_mod.app.test_request_context("/").request.host_url.rstrip("/")

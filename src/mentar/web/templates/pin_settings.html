@@ -1,0 +1,25 @@
+{% extends "_base.html" %}
+{% block title %}Parent PIN{% endblock %}
+{% block content %}
+<h1>Parent PIN</h1>
+{% if done %}<p><b>Saved.</b></p>{% endif %}
+{% if error %}<div class="alert" style="margin-bottom:12px">{{ error }}</div>{% endif %}
+{% if damaged %}
+<div class="alert">The saved PIN cannot be read. In a terminal on this computer, run
+  <code>mentar reset-parent-pin</code>.</div>
+{% else %}
+<p class="hint">{% if exists %}Change the PIN.{% else %}This is for the grown-up. Mentar asks for this
+  PIN before a lesson or a test starts, before a paused lesson goes on, and before settings change.{% endif %}
+  Keep it from your child.</p>
+<form method="POST" action="/setup/pin">
+  {% if exists %}<label>Current PIN<br><input type="password" name="current_pin" required autocomplete="off"></label><br><br>{% endif %}
+  <label>New PIN (at least {{ min_length }} characters)<br>
+    <input type="password" name="new_pin" required minlength="{{ min_length }}" autocomplete="off"></label><br><br>
+  <label>New PIN again<br>
+    <input type="password" name="new_pin_again" required minlength="{{ min_length }}" autocomplete="off"></label><br><br>
+  <button class="btn" type="submit">Save</button>
+</form>
+<p class="hint">Forgotten it later? Run <code>mentar reset-parent-pin</code> in a terminal on this computer.</p>
+{% endif %}
+<p><a href="/">Back</a></p>
+{% endblock %}

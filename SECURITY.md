@@ -18,8 +18,14 @@ This is a children's product, so we state the **known safety gaps openly** (full
   automated wording harness (`src/mentar/safety/handoff_check.py`); a safeguarding / child-
   communication professional's sign-off is sought pro-bono (SAFETY.md §3.5.1) and gates
   unsupervised mode. (W2.2 §6.2)
-- **No PIN gate on parent mediation.** Parent-mediated mode is honour-based for the pilot; there is
-  no authentication separating the child from parent controls. (SAFETY.md L5)
+- **PIN gate on parent controls (Phase 1).** A salted-scrypt parent PIN now guards the parent
+  control plane (session start, resume out of escalation freeze, config mutations) — a child on
+  the same machine cannot lift their own freeze or start a session without the PIN. The PIN is
+  set/changed/reset from a terminal (`mentar set-parent-pin` / `change-parent-pin` /
+  `reset-parent-pin`); a per-source rate limit (5 attempts / 15 min / 30 min lock) stops online
+  brute force, and the parent clears a lock from the terminal (`mentar clear-parent-pin-lock`).
+  Read-only parent log review stays friction-free (`pin_read_review` off by default).
+  (SAFETY.md L5; design `docs/design/PARENT_PIN_GATE.md`)
 - **Distress auto-stop thresholds pending.** No automatic session-halt on distress yet; the
   present parent's judgement governs in the interim. (W5.6)
 

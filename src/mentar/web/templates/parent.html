@@ -41,6 +41,7 @@
     <input type="hidden" name="learner" value="{{ learner_id }}">
     {% for i in alert_ids %}<input type="hidden" name="alert_id" value="{{ i }}">{% endfor %}
     {% for i in session_ids %}<input type="hidden" name="session_id" value="{{ i }}">{% endfor %}
+    {% include "_pin_field.html" %}
     <label for="confirm">Type <b>RESUME</b> to continue:</label><br>
     <input type="text" id="confirm" name="confirm" required autocomplete="off"><br><br>
     <button class="btn" name="action" value="resume" type="submit">Resume the lesson</button>

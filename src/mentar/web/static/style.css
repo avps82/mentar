@@ -338,7 +338,7 @@ a { color: var(--primary-strong); }
    fully-styled .btn next to it. min-height matches .btn's own explicit
    min-height: 44px exactly, so the two are guaranteed equal, not just
    "hopefully similar" via matching padding. */
-input[type=text], input[type=number] {
+input[type=text], input[type=number], input[type=password] {
   font-size: 1.2rem;
   padding: 10px 16px;
   width: 60%;
@@ -905,7 +905,7 @@ details.settings-section[open] > summary { margin-bottom: 14px; padding-bottom: 
 
 @media (max-width: 480px) {
   body { padding: 0 12px 32px; }
-  input[type=text] { width: 100%; margin-bottom: 8px; }
+  input[type=text], input[type=password] { width: 100%; margin-bottom: 8px; }
   .btn { margin-left: 0; }
 }
 
@@ -975,3 +975,7 @@ details.settings-section[open] > summary { margin-bottom: 14px; padding-bottom: 
 .exam-calc output { display: block; border: 2px solid var(--border); border-radius: 8px; padding: 8px; font-size: 1.3rem; text-align: right; min-height: 1.4em; overflow-x: auto; }
 .calc-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; max-width: 360px; }
 .calc-keys button { min-height: 44px; border: 2px solid var(--border); border-radius: 8px; background: none; color: var(--text); font-size: 1.1rem; cursor: pointer; }
+
+/* Parent PIN prompt (settings page). */
+dialog { background: var(--bg); color: inherit; border: 2px solid var(--primary); border-radius: var(--radius); padding: 20px; max-width: min(90vw, 420px); }
+dialog .btn { margin: 8px 8px 0 0; }

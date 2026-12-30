@@ -1,0 +1,16 @@
+{% extends "_base.html" %}
+{% block title %}Parent PIN{% endblock %}
+{% block content %}
+<h1>Ask a grown-up</h1>
+{% if error %}<div class="alert" style="margin-bottom:12px">{{ error }}</div>{% endif %}
+{% if ask %}
+<p>A parent needs to type their PIN to go on.</p>
+<form method="POST" action="{{ action }}">
+  {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <label for="parent_pin">Parent PIN</label><br>
+  <input type="password" id="parent_pin" name="parent_pin" required autofocus autocomplete="off"><br><br>
+  <button class="btn" type="submit">OK</button>
+</form>
+{% endif %}
+<p><a href="/">Back</a></p>
+{% endblock %}

@@ -341,11 +341,11 @@ and, before serving, exactly what that means:
 - **Lessons go to the network; the grown-up pages do not.** The parent view,
   settings and setup stay on the computer running Mentar, so nothing else on the
   Wi-Fi can read your child's progress or change the app. Open those on the
-  computer itself. There is no password anywhere — this is a boundary, not a
-  login, so there is nothing to guess, share or forget.
+  computer itself. Changing anything there also needs the parent PIN (below).
 - `--expose-admin` lifts that if you decide your home network *is* your boundary.
   It prints a blunter warning, because then anything on the Wi-Fi can read the
-  transcripts and change the settings.
+  transcripts. It refuses to start until a parent PIN is set, and the PIN crosses
+  the network unencrypted.
 - Use it on a home network you trust, never on public or shared Wi-Fi.
 - **Windows** will ask whether to allow Python through the firewall. Allow it for
   **private** networks only.
@@ -353,6 +353,26 @@ and, before serving, exactly what that means:
 `--lan` uses waitress (installed with the `web` extra) rather than Flask's
 development server, which must never be exposed to a network. If waitress is
 missing, `--lan` refuses to start instead of quietly falling back.
+
+### The parent PIN
+
+Mentar asks a grown-up for a PIN before a lesson or a timed test starts, before a
+paused lesson goes on, and before settings change. You choose it in the browser the
+first time, and change it from **Settings → Parent PIN**. After the computer
+restarts Mentar, starting a lesson asks for it again.
+
+From a terminal on the computer running Mentar:
+
+```bash
+./mentar set-parent-pin          # first time
+./mentar change-parent-pin       # needs the current PIN
+./mentar reset-parent-pin        # forgotten it
+./mentar clear-parent-pin-lock   # five wrong tries lock it for 30 minutes
+```
+
+The PIN is stored only as a salted hash on that computer. It keeps a child out of
+grown-up controls in the app; it does not protect the files from someone who can
+use a terminal.
 
 **Terminal session** — headless, quick dev/testing (no parent UI):
 ```bash

@@ -125,11 +125,19 @@ def test_lan_mode_states_what_it_exposes_before_serving():
 
 def test_expose_admin_says_plainly_what_it_gives_away():
     """Opting out of the boundary has to be blunter than opting in, not quieter."""
-    code, out, calls = _run(_Args(lan=True, expose_admin=True))
+    from mentar import parent_pin
+
+    real = parent_pin.has_pin
+    parent_pin.has_pin = lambda: True  # without one it refuses to start at all
+    try:
+        code, out, calls = _run(_Args(lan=True, expose_admin=True))
+    finally:
+        parent_pin.has_pin = real
     assert code == 0
     assert ("set_lan_mode", {"enabled": True, "expose_admin": True}) in calls, calls
     low = out.lower()
     assert "no password" in low, out
+    assert "parent pin" in low, out
     assert "transcripts" in low, out
     assert "parent view" in low, out
 

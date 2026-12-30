@@ -655,16 +655,19 @@ The hosted tier (Phase 3) will require a full formal written security program be
 - The parent is physically present during all pilot sessions.
 - All session turns are logged locally and immediately available for parent review.
 - There is no technical enforcement mechanism preventing a child from starting a session without a parent — the enforcement is physical presence and parental discipline.
-- **Rationale:** Phase 0 is a controlled pilot with a small number of technically capable parents who can ensure physical presence. The lightest-weight mechanism allows build focus to stay on the engine (pedagogy + safety). The absence of a PIN gate is a known gap, acceptable only under controlled pilot conditions.
+- **Rationale:** Phase 0 is a controlled pilot with a small number of technically capable parents who can ensure physical presence. The lightest-weight mechanism allows build focus to stay on the engine (pedagogy + safety). The absence of a technical PIN gate in Phase 0 is a known gap, acceptable only under controlled pilot conditions; Phase 1 closes it with the parent PIN gate (below).
 
 #### Phase 1
-**Parent PIN gate.**
+**Parent PIN gate.** *(Implemented — card 612, design `docs/design/PARENT_PIN_GATE.md`.)*
 
 - A parent PIN is required to start or resume a session.
 - A child cannot begin a tutoring session without the parent entering the PIN.
 - The same PIN is required to acknowledge escalation alerts (Layer 3 §3.3, Step 6).
 - PIN is set during parent setup; the parent can change it at any time.
-- The PIN is stored as a salted hash locally; it is never transmitted.
+- The PIN is stored as a salted scrypt hash locally (0600, gitignored); it is never transmitted.
+- A per-source rate limit (5 wrong attempts / 15 min window / 30 min lock) stops online brute
+  force; the parent clears a lock from the terminal (`mentar clear-parent-pin-lock`).
+- `--expose-admin` (LAN parent control plane) is refused at startup with no PIN record set.
 
 **Parents of 13+ learners** may choose to keep a 13+ child in parent-mediated mode by enabling the PIN gate regardless of age-mode.
 

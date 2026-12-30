@@ -211,6 +211,7 @@ def test_a_lan_address_origin_is_accepted():
     # Host allowlist joins in too, so the machine's LAN address must be in
     # _LAN_ADDRESSES as well (pinned -- a test must not probe the real
     # network).
+    app_mod._PIN_GATE_BYPASS = True  # this is about the Origin header, not the PIN
     app_mod._LAN_MODE = True
     app_mod._LAN_ADDRESSES = ("192.168.1.50",)
     app_mod.app.config["SERVER_NAME"] = "192.168.1.50:8000"

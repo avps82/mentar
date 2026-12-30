@@ -21,6 +21,7 @@
     <label>Model to load<br>
       <input type="text" name="model" placeholder="gemma2:9b">
     </label><br><br>
+    {% include "_pin_field.html" %}
     <button type="submit">Save &amp; Connect (Local)</button>
   </form>
 </section>
@@ -39,6 +40,7 @@
     <label>API key (leave blank if your server doesn't need one)<br>
       <input type="password" name="api_key" placeholder="sk-...">
     </label><br><br>
+    {% include "_pin_field.html" %}
     <button type="submit">Save &amp; Connect (Remote API)</button>
   </form>
 </section>
@@ -68,6 +70,7 @@
     <label>Type <strong>AGREE</strong> to confirm<br>
       <input type="text" name="cloud_confirm" autocomplete="off">
     </label><br><br>
+    {% include "_pin_field.html" %}
     <button type="submit">Save &amp; Connect (OpenAI)</button>
   </form>
 
@@ -86,6 +89,7 @@
     <label>Type <strong>AGREE</strong> to confirm<br>
       <input type="text" name="cloud_confirm" autocomplete="off">
     </label><br><br>
+    {% include "_pin_field.html" %}
     <button type="submit">Save &amp; Connect (Claude)</button>
   </form>
 
@@ -114,6 +118,7 @@
     {% endif %}
 
     <form method="POST" action="/setup/chatgpt-login">
+      {% include "_pin_field.html" %}
       <button type="submit">Sign in with ChatGPT…</button>
       <span class="hint">(opens your browser; nothing is saved until you connect below)</span>
     </form>
@@ -129,6 +134,7 @@
       <label>Type <strong>AGREE</strong> to confirm<br>
         <input type="text" name="cloud_confirm" autocomplete="off">
       </label><br><br>
+      {% include "_pin_field.html" %}
       <button type="submit">Save &amp; Connect (ChatGPT)</button>
     </form>
   </div>
