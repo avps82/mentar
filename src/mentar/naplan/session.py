@@ -6,7 +6,7 @@ which the web layer stores as it is. Screens: intro -> section_intro -> testlet 
 
 The rules that make it a test rather than practice live here: deadlines are the server's,
 late answers are refused, a section left is locked, routing uses the answers as they were
-when the child moved on, and there is no pause button (that needs a grown-up gate).
+when the child moved on, and only a grown-up can pause (the web layer checks the PIN).
 """
 
 from __future__ import annotations
@@ -180,7 +180,8 @@ class ExamSession:
     def answer(self, uid: str, response: str, flagged: bool, now: datetime) -> None:
         self._need("testlet")
         deadline = self.section["deadline"]
-        if deadline and now > _time(deadline) + timedelta(seconds=C.GRACE_SECONDS) and not self.paused:
+        # a pause does not move the deadline until it ends, so this holds while paused too
+        if deadline and now > _time(deadline) + timedelta(seconds=C.GRACE_SECONDS):
             raise ExamError("time is up")
         # only what was already on its way when the pause began still counts
         if self.paused and now > _time(self.paused) + timedelta(seconds=C.GRACE_SECONDS):

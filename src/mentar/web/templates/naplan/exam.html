@@ -34,6 +34,7 @@
   {% if pin_problem %}<div class="alert" style="margin-bottom:12px">{{ pin_problem }}</div>{% endif %}
   <p>The clock is stopped with {{ seconds_left // 60 }}:{{ "%02d" % (seconds_left % 60) }} left. A grown-up can start it again.</p>
   <form method="POST" action="{{ action }}">
+    <input type="hidden" name="q" value="{{ resume_q }}">
     {% include "_pin_field.html" %}
     <button type="submit" class="exam-btn" name="go" value="unpause">Carry on with the test</button>
   </form>

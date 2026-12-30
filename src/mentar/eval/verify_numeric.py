@@ -947,7 +947,11 @@ def _normalise_word(text: str) -> str | None:
     """The single word typed, lower-cased, or None when it is not exactly one word.
     Quotes and end punctuation around it are ignored; nothing inside it is."""
     word = unicodedata.normalize("NFC", text).replace("\u2019", "'").strip()
-    word = word.strip(" \t\n\"'\u2018\u201c\u201d.,!?;:")
+    around = " \t\n\"\u201c\u201d.,!?;:"
+    word = word.strip(around)
+    # single quotes only as a pair: an apostrophe on one side is part of what was typed
+    if len(word) > 2 and word[0] in "'\u2018" and word[-1] == "'":
+        word = word[1:-1].strip(around)
     return word.casefold() if _WORD_RE.fullmatch(word) else None
 
 

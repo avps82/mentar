@@ -62,8 +62,9 @@
   <input type="number" inputmode="decimal" step="any" name="answer" autofocus placeholder="Type your answer…">
   <button class="btn" type="submit">Send ✓</button>
   {% elif widget == "word" %}
-  {# spelling: no spell-checker, auto-correct or suggestions #}
-  <input type="text" name="answer" autofocus placeholder="Type the word…" maxlength="40"
+  {# spelling: no spell-checker, auto-correct or suggestions. No maxlength either:
+     whatever a child types is sent whole, so all of it is safety-checked. #}
+  <input type="text" name="answer" autofocus placeholder="Type the word…"
          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   <button class="btn" type="submit">Send ✓</button>
   {% else %}

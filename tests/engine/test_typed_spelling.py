@@ -28,7 +28,8 @@ def _result(typed: str, truth: str = "beautiful") -> CheckResult:
     return check("word", "word_exact", typed, truth).result
 
 
-@pytest.mark.parametrize("typed", ["beautiful", " Beautiful. ", '"BEAUTIFUL"', "beautiful!"])
+@pytest.mark.parametrize("typed", ["beautiful", " Beautiful. ", '"BEAUTIFUL"', "beautiful!", "'beautiful'",
+                                   "‘beautiful.’"])
 def test_the_right_word_passes(typed):
     assert _result(typed) is CheckResult.PASS
 
@@ -39,7 +40,8 @@ def test_a_near_miss_is_wrong(typed):
 
 
 @pytest.mark.parametrize("typed", ["", "   ", "the beautiful one", "beautiful beutiful", "5",
-                                   "beau1iful", "?", "beautiful-", "<b>beautiful</b>"])
+                                   "beau1iful", "?", "beautiful-", "beautiful'", "beautiful’", "'beautiful",
+                                   "'", "''", "<b>beautiful</b>"])
 def test_anything_but_one_word_is_asked_again_not_marked(typed):
     assert _result(typed) is CheckResult.EXTRACT_FAIL
 
@@ -89,3 +91,49 @@ def test_help_text_that_names_the_word_is_cut():
 def test_a_word_that_only_starts_like_a_question_is_an_answer(text, question):
     assert _is_dont_know_or_question(text) is question
 
+
+
+@pytest.mark.parametrize("text", [
+    "whats a noun", "hows that work", "whos right", "cant do it", "isnt it 5", "doesnt it end in e",
+    "what’s a noun", "can’t do it",
+])
+def test_a_question_typed_without_its_apostrophe_is_still_a_question(text):
+    """A child types "whats 3/4 mean" far more often than "what's": that must not be scored."""
+    assert _is_dont_know_or_question(text) is True
+
+
+def test_help_text_that_spells_the_word_out_is_cut():
+    text = ("Say the word slowly and listen for each part of it, one at a time.\n"
+            "You write it T-H-R-O-U-G-H, with ough at the end.")
+    assert "T-H-R" not in _scrub_answer_reveal(text, "word", "through")
+    spaced = "Clap each part of the word as you say it, slowly, then write it.\nb e c a u s e"
+    assert "b e c" not in _scrub_answer_reveal(spaced, "word", "because")
+    assert _scrub_answer_reveal("Go thorough the sounds.", "word", "through") == "Go thorough the sounds."
+
+
+def test_a_spelling_sibling_holding_the_live_word_is_not_the_worked_example():
+    """The fallback hint shows the worked sibling as it is: a sibling sentence with the
+    live word spelt right in it would hand over the answer on the first Help press."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "dialogue"))
+    from test_explain_mode_cards import PROMPTS, _FakeStore
+
+    from mentar.dialogue.controller import SessionController
+    from mentar.engine.itemgen import ItemGenerator
+
+    def gen(rng):
+        if rng.random() < 0.5:
+            return ("word", "word_exact", "Type it correctly.\n\n“We caught the trian.”", "train")
+        return ("word", "word_exact", "Type it correctly.\n\n“The train went throgh.”", "through")
+
+    node = {"label": "spelling", "answer_type": "word", "checker": "word_exact",
+            "expected_answer": "", "grounding": {}, "prerequisites": []}
+    ctrl = SessionController(
+        llm_call=lambda m: "", prompt_dir=PROMPTS, grounding_cfg={},
+        curriculum={"sp": node}, db_store=_FakeStore(), learner_id="L",
+        item_bank=ItemGenerator(generators={"sp": gen}), rng_seed=3,
+    )
+    ctrl.step(None)
+    while ctrl._ctx.current_item.answer != "train":
+        ctrl._ctx.current_item = ctrl._item_bank.example("sp")
+    example = ctrl._worked_example_for("sp")
+    assert "train" not in example.replace("trian", ""), example

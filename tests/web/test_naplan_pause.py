@@ -125,3 +125,48 @@ def test_a_paused_test_shows_no_questions_and_only_the_pin_restarts_it(test_app)
     client.post(f"{url}/act", data={"go": "unpause", "parent_pin": PIN})
     assert not state()["paused"] and "exam-stem" in client.get(url).get_data(as_text=True)
     assert "Paused 1 time by a grown-up so far" in client.get("/parent/naplan").get_data(as_text=True)
+
+
+def test_a_pause_in_the_last_seconds_does_not_stretch_the_grace():
+    """A pause leaves the deadline where it is until it ends, so an answer arriving
+    after the deadline's grace is late whether or not the test was paused meanwhile."""
+    exam = _running()
+    uid = exam.items()[0].uid
+    deadline = datetime.fromisoformat(exam.section["deadline"])
+    exam.pause(deadline + timedelta(seconds=2))  # inside the grace, so nothing ended it
+    with pytest.raises(ExamError):
+        exam.answer(uid, "A", False, deadline + timedelta(seconds=4))
+    assert exam.response(uid)["response"] == ""
+
+
+def test_carrying_on_returns_to_the_question_the_child_was_on(test_app):
+    client, url, state = test_app
+    r = client.post(f"{url}/act", data={"go": "pause", "q": "2", "parent_pin": PIN})
+    page = client.get(r.headers["Location"]).get_data(as_text=True)
+    assert 'name="q" value="2"' in page
+    r = client.post(f"{url}/act", data={"go": "unpause", "q": "2", "parent_pin": PIN})
+    assert "q=2" in r.headers["Location"]
+
+
+def test_words_from_a_stale_window_into_a_paused_test_are_screened_not_kept(test_app, monkeypatch):
+    from mentar.web import naplan_routes
+
+    client, url, state = test_app
+    uid = _uid(client, url)
+    client.post(f"{url}/act", data={"go": "pause", "parent_pin": PIN})
+    later = datetime.now(UTC) + timedelta(minutes=1)
+    monkeypatch.setattr(naplan_routes, "_now", lambda: later)
+    r = client.post(f"{url}/act", data={"uid": uid, "response": "He hits me.", "go": "next"})
+    assert r.headers["Location"].endswith("/frozen"), "what was typed is still read"
+    assert state()["responses"].get(uid, {}).get("response", "") == "", \
+        "typed into a stopped test from an old window: not an answer"
+
+
+def test_the_parent_page_counts_a_pause_that_is_still_going_on(test_app):
+    client, url, _state = test_app
+    client.post(f"{url}/act", data={"go": "pause", "parent_pin": PIN})
+    page = client.get("/parent/naplan").get_data(as_text=True)
+    assert "Paused 1 time by a grown-up so far. It is paused now." in page
+    client.post(f"{url}/act", data={"go": "unpause", "parent_pin": PIN})
+    page = client.get("/parent/naplan").get_data(as_text=True)
+    assert "Paused 1 time by a grown-up so far." in page and "paused now" not in page

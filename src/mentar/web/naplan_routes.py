@@ -12,13 +12,13 @@ import random
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 from mentar.naplan import constants as C
 from mentar.naplan import screening
-from mentar.naplan.results import NOTICE, compute_result
+from mentar.naplan.results import NOTICE, compute_result, pause_summary
 from mentar.naplan.session import ExamError, ExamSession
 from mentar.naplan.special import MARKING_GUIDE
 from mentar.web import speech
@@ -156,6 +156,10 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         }
         if exam.paused and exam.screen in ("testlet", "section_end"):
             view["screen"] = "paused"  # no questions on the page while the clock is stopped
+            try:  # back to the question the child was on when it carries on
+                view["resume_q"] = max(int(request.args.get("q", 0)), 0)
+            except ValueError:
+                view["resume_q"] = 0
         elif exam.screen in ("testlet", "section_end"):
             items = exam.items()
             marks = [exam.response(i.uid) for i in items]
@@ -253,10 +257,15 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
         if frozen:
             def stop(exam: ExamSession) -> None:
                 note(exam)
-                exam.interrupt(_now())
+                now = _now()
+                # a stale window posting into a paused test: screened above, not an answer
+                paused = exam.paused
+                late = bool(paused) and now > datetime.fromisoformat(paused) + timedelta(
+                    seconds=C.GRACE_SECONDS)
+                exam.interrupt(now)
                 # Keep what was written (the clock stopped when the freeze began). It was
                 # read above; the parent sees it with the test.
-                if uid and exam.screen == "testlet" and exam.state["interrupted"]:
+                if uid and exam.screen == "testlet" and exam.state["interrupted"] and not late:
                     try:
                         exam.answer(uid, response, flagged, datetime.fromisoformat(exam.state["interrupted"]))
                     except ExamError:
@@ -358,11 +367,9 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 # Not finished (still open, closed, or stopped by a safety freeze): what is
                 # written so far is still the child's work, and may matter to the grown-up.
                 result = compute_result(json.loads(r["state_json"]))
-            if result is None:  # pauses are shown while a test is still open, too
-                result_pauses = len(json.loads(r["state_json"]).get("pauses", []))
-            else:
-                result_pauses = 0
-            rows.append({"open_pauses": result_pauses, "title": _title(r["year"], r["domain"]), "status": r["status"],
+            # pauses are shown while a test is still open, too, and so is one going on now
+            open_pauses = pause_summary(json.loads(r["state_json"])) if result is None else None
+            rows.append({"open_pauses": open_pauses, "title": _title(r["year"], r["domain"]), "status": r["status"],
                          "started": _local(r["started_at"]), "result": result})
         return render_template("naplan/parent.html", rows=rows, notice=NOTICE, guide=MARKING_GUIDE)
 

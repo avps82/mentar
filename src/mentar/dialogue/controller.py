@@ -253,7 +253,11 @@ def _is_help_request(text: str) -> bool:
 
 _DONT_KNOW_PHRASES = {"i don't know", "idk", "no idea", "dunno", "i dont know"}
 # whole words only: "island", "canoe" and "whole" are answers, not questions
-_QUESTION_STARTERS = re.compile(r"(?:what|how|why|when|where|who|can|is|does)\b")
+# ... but the way children type them still counts: "whats", "hows", "cant", "isnt"
+_QUESTION_STARTERS = re.compile(
+    r"(?:(?:what|how|why|when|where|who)(?:['’]?s)?|can(?:['’]?t)?"
+    r"|(?:is|does)(?:n['’]?t)?)\b"
+)
 
 
 def _is_dont_know_or_question(text: str, answer_type: str = "") -> bool:
@@ -271,6 +275,12 @@ def _is_dont_know_or_question(text: str, answer_type: str = "") -> bool:
     if answer_type == "word" and len(stripped.split()) == 1:
         return False  # a spelling answer: "where" is the word, not a question
     return _QUESTION_STARTERS.match(stripped) is not None
+
+
+def _names_word(text: str, word: str) -> bool:
+    """True when *text* has *word* in it as a whole word (any case)."""
+    return bool(word) and re.search(
+        r"(?<![\w])" + re.escape(word) + r"(?![\w])", text, re.IGNORECASE) is not None
 
 
 
@@ -1806,6 +1816,12 @@ class SessionController:
                     str(c).strip().lower() for c in (getattr(ex, "choices", None) or ())
                 }
                 if live_choices and ex_choices and (live_choices & ex_choices):
+                    continue
+                # A spelling sibling's sentence can hold the live word spelt right
+                # ("The train went throgh..." while the child is asked for "train"),
+                # and the fallback hint shows the sibling as it is.
+                if getattr(live, "answer_type", "") == "word" and _names_word(
+                        f"{ex_text} {ex.answer}", str(getattr(live, "answer", ""))):
                     continue
                 if getattr(ex, "method_steps", None):
                     return "\n".join(ex.method_steps)

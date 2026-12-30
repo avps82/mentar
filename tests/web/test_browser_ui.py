@@ -1711,3 +1711,25 @@ def test_a_grown_up_pauses_a_test_and_nothing_typed_is_lost(monkeypatch, tmp_pat
         if browser:
             browser.close()
         server.stop()
+
+
+def test_a_window_left_open_sends_what_was_typed_when_paused_elsewhere():
+    """Typed in one window while the grown-up pauses in another: the words are still
+    safety-checked before that window shows the paused page."""
+    _skip_unless_browser()
+    server, browser = _Server(), None
+    try:
+        browser = _Browser()
+        _start_exam(browser, server, "conventions", 5)
+        browser.wait_for("!!document.querySelector('input[type=text][name=response]')")
+        browser.js("var f = window.fetch; window.fetch = function (u, o) {"
+                   " if (o && o.body) sessionStorage.setItem('sent', String(o.body)); return f(u, o); }")
+        browser.js("document.querySelector('input[type=text][name=response]').value = 'He hits me.'")
+        browser.js("f(document.querySelector('#naplan-form').action,"
+                   " {method: 'POST', body: new URLSearchParams({go: 'pause'})})")
+        browser.wait_for("location.pathname === '/frozen'", timeout=30)
+        assert "autosave=1" in browser.js("sessionStorage.getItem('sent')")
+    finally:
+        if browser:
+            browser.close()
+        server.stop()
