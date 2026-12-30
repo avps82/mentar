@@ -1654,6 +1654,16 @@ def test_parent_pin_from_first_choice_to_a_settings_change(monkeypatch, tmp_path
         browser.wait_for("!document.querySelector('dialog')"
                          " && !document.querySelector('.curricula-master input').disabled")
         assert browser.js("document.querySelector('.curricula-master input').checked") == before
+        # Escape with the PIN already typed is a cancel too
+        browser.js("document.querySelector('.curricula-master input').click()")
+        browser.wait_for("!!document.querySelector('dialog[open]')")
+        browser.js("document.querySelector('#pin-dialog-input').value = '2468'")
+        for kind in ("keyDown", "keyUp"):
+            browser.send("Input.dispatchKeyEvent", type=kind, key="Escape", code="Escape",
+                         windowsVirtualKeyCode=27)
+        browser.wait_for("!document.querySelector('dialog')"
+                         " && !document.querySelector('.curricula-master input').disabled")
+        assert browser.js("document.querySelector('.curricula-master input').checked") == before
     finally:
         if browser:
             browser.close()

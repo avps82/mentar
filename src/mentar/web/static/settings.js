@@ -40,7 +40,7 @@
             form.appendChild(cancel);
             box.appendChild(form);
             box.addEventListener("close", function () {
-                var value = box.returnValue === "cancel" ? "" : input.value.trim();
+                var value = box.returnValue === "ok" ? input.value.trim() : "";  // Escape is a cancel
                 box.remove();
                 resolve(value);
             });

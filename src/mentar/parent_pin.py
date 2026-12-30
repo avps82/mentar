@@ -97,7 +97,7 @@ def _read_record(path: Path) -> dict:
         return {}
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (yaml.YAMLError, OSError):
+    except (yaml.YAMLError, OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -209,7 +209,7 @@ def _read_counter(path: Path) -> dict:
         return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
 

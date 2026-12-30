@@ -78,6 +78,14 @@ def test_a_damaged_record_lets_nothing_through(text):
     assert not parent_pin.verify_pin(PIN)
 
 
+def test_garbage_bytes_in_either_file_are_not_a_crash():
+    parent_pin.pin_path().write_bytes(b"\xff\xfe\x00")
+    assert not parent_pin.has_pin() and not parent_pin.verify_pin(PIN)
+    parent_pin.set_pin(PIN)
+    parent_pin.limit_path().write_bytes(b"\xff\xfe\x00")
+    assert parent_pin.attempt(PIN, "a")[0] == "ok"
+
+
 def test_impossible_stored_parameters_are_a_refusal_not_a_crash():
     parent_pin.set_pin(PIN)
     path = parent_pin.pin_path()
