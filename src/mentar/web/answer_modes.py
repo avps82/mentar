@@ -29,7 +29,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class AnswerMode:
-    widget: str              # _turn.html branch key: "radio" | "fraction" | "number" | "decimal" | "text"
+    widget: str              # _turn.html branch: "radio" | "fraction" | "number" | "decimal" | "word" | "text"
     show_format_hint: bool   # whether question_display's "(answer like ...)" hint is shown
     compose: Callable[[Mapping[str, str]], str]  # request.form -> the answer string for ctrl.step()
 
@@ -55,6 +55,8 @@ ANSWER_MODES: dict[str, AnswerMode] = {
     # decimal-point key on some mobile keyboards, which would make a decimal question
     # unanswerable on a phone/tablet.
     "decimal": AnswerMode("decimal", show_format_hint=True, compose=_compose_default),
+    # spelling: the device must not underline, correct or suggest
+    "word": AnswerMode("word", show_format_hint=True, compose=_compose_default),
     "free_text": AnswerMode("text", show_format_hint=True, compose=_compose_default),
 }
 DEFAULT_MODE = ANSWER_MODES["free_text"]

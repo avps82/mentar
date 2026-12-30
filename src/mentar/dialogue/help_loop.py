@@ -317,7 +317,8 @@ def _do_help_recheck_await(ctrl, inp: str | None) -> tuple[str, bool]:
     # another Help round instead (HELP_MODALITY_SELECT self-limits once all
     # modalities are exhausted -> LINK_BACK). A21: "I don't know" / a
     # clarifying question are treated the same way.
-    if _is_help_request(stripped) or _is_dont_know_or_question(stripped):
+    answer_type = ctrl._answer_spec(ctrl._curriculum[ctx.current_node_id])[0]
+    if _is_help_request(stripped) or _is_dont_know_or_question(stripped, answer_type):
         ctx.help_by_node[ctx.current_node_id] = True
         ctx.state = FSMState.HELP_MODALITY_SELECT
         return ("", True)

@@ -251,7 +251,7 @@ def grammar_testlet(year: int, code: str, rng: random.Random, seen: set[str], pr
     """Grammar and punctuation from the practice skills; easier sets borrow from two years below."""
     def pool(y: int) -> list[tuple[str, object]]:
         source = NAPLAN_ITEM_SOURCES.get(f"naplan_y{y}_conventions", {})
-        return [(n, fn) for n, fn in source.items() if not n.endswith(("_spelling", "_proofread"))]
+        return [(n, fn) for n, fn in source.items() if not n.endswith(("_spelling", "_proofread", "_spelltype"))]
 
     size = C.GRAMMAR_ITEMS[year]
     lower, own = pool(year - 2), pool(year)

@@ -322,7 +322,7 @@ off, and timeout/stop-button guarantees that only held on fast hardware. The 4 G
 its first full eval datapoint (`qwen3.5:4b` — viable, not the recommended minimum;
 `docs/MODEL.md` stays canonical for model choices).
 
-**What actually ships today** (2026-12-30): **1076 concept nodes across 169 curriculum
+**What actually ships today** (2026-12-30): **1080 concept nodes across 169 curriculum
 templates** — Australia (ACARA-aligned: maths Y1–12, English Y1–12, science Y1–10, with the
 senior years split into biology/chemistry/physics/earth-env, literature, and the four maths
 courses) plus three board-agnostic packs that claim no syllabus alignment (`IN_GENERIC`

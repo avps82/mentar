@@ -142,6 +142,10 @@ def _scrub_answer_reveal(text: str, answer_type: str, truth: str) -> str:
             if _REVEAL_MC_RE.search(line):
                 cut = i
                 break
+    elif answer_type == "word":
+        # the word itself anywhere gives a spelling question away
+        needle = re.compile(r"(?<![\w])" + re.escape(truth) + r"(?![\w])", re.IGNORECASE)
+        cut = next((i for i, line in enumerate(lines) if truth and needle.search(line)), None)
     elif truth:
         needle = re.compile(
             r"\b(?:final\s+answer|the\s+answer\s+is|answer)\s*(?:[:\-–—]|\bis\b)\s*"
