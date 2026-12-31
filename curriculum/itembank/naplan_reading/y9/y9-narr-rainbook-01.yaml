@@ -28,7 +28,7 @@ body: |
 
   "You wrote a diary in the rain book," he said.
 
-  "I wrote down what the rain meant," she said. "The numbers are for the Bureau. The rest is for us."
+  "I wrote down what the rain meant," she said. "The numbers are for the record. The rest is for us."
 
   Now, almost a year later, Jasper stood in the kitchen with the pen in his hand. Fourteen days of zeros ran down the page like a row of closed mouths. Outside, the paddocks were the colour of an old biscuit, and his father had started talking quietly on the phone about feed prices.
 
@@ -50,7 +50,7 @@ questions:
     skill: inference
     kind: mc
     stem: "What can the reader infer from the notes Nan wrote in the margins of the ledgers?"
-    choices: ["She saw the rain as part of the story of her family and farm.", "She did not trust the Bureau to keep its own accurate records.", "She found the daily numbers dull and wanted to give them up.", "She hoped that Jasper would publish her notes as a book one day."]
+    choices: ["She saw the rain as part of the story of her family and farm.", "She did not trust anyone else to keep accurate rainfall records.", "She found the daily numbers dull and wanted to give them up.", "She hoped that Jasper would publish her notes as a book one day."]
     answer: "A"
     evidence: "I wrote down what the rain meant"
   - id: "q3"
