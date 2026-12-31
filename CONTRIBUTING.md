@@ -10,15 +10,16 @@ the protected-path rules. This file is the contributor workflow.
 ## Dev setup
 ```bash
 git clone <repo> && cd mentar
-pip install -e ".[dev,web]"
+./scripts/bootstrap.sh          # virtualenv, pinned dependencies, git hooks
 ```
 
 ## The gate (required before every PR)
 ```bash
 python -m pytest tests/ -q     # all tests green
 ruff check .                   # lint clean
+mypy                           # types clean
 ```
-A change isn't done until both pass. New behaviour needs a test; each test file also carries an
+A change isn't done until all three pass. New behaviour needs a test; each test file also carries an
 inline `python3 tests/.../test_x.py` smoke runner (project convention).
 
 ## src-layout note
@@ -50,7 +51,7 @@ reminder; it doesn't run the eval itself.
   | Hook | Does | Cost |
   |---|---|---|
   | `pre-commit` | secret filenames + content, `ruff check .`, doc-path check, and a heads-up if the branch's last CI run went red | ~2s |
-  | `pre-push` | the full test suite, plus gitleaks over full history when your build matches CI's v8.30.1 | ~8min |
+  | `pre-push` | needs the `.gate-passed` stamp for this commit (run `./scripts/release_gate.sh`), plus gitleaks over full history when your build matches CI's v8.30.1 | seconds |
   | `commit-msg` | blocks a `Claude-Session:` trailer (see above) | instant |
   | `post-merge` | tells you when a pull moved `pyproject.toml`/`constraints.txt` so you reinstall | instant |
 

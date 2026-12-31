@@ -44,7 +44,9 @@ def _compose_fraction(form: Mapping[str, str]) -> str:
         return answer
     num = form.get("answer_num", "").strip()
     den = form.get("answer_den", "").strip()
-    return f"{num}/{den}" if num and den else ""
+    whole = form.get("answer_whole", "").strip()
+    fraction = f"{num}/{den}" if num and den else ""
+    return f"{whole} {fraction}" if whole and fraction else fraction
 
 
 ANSWER_MODES: dict[str, AnswerMode] = {

@@ -75,6 +75,9 @@ _NON_LATIN_BLOCKS: tuple[tuple[str, int, int], ...] = (
     ("armenian",    0x0530, 0x058F),
     ("greek",       0x0370, 0x03FF),   # counted only when it reads as words, see below
     ("greek_ext",   0x1F00, 0x1FFF),
+    ("thaana",      0x0780, 0x07BF),
+    ("hangul_jamo", 0x3131, 0x318E),   # letters typed on their own
+    ("kana_half",   0xFF66, 0xFF9F),
 )
 
 _NON_LATIN_RE = re.compile(
@@ -104,19 +107,36 @@ _WORD_RE = re.compile(r"[a-z']+")
 # disclosure is 1.0 -- deterministic, no training data.
 # ---------------------------------------------------------------------------
 NON_LATIN_DOMINANCE_THRESHOLD: float = 2.0 / 3.0
+# A message that is mostly English still stops when it holds a real word in another
+# script ("папа hits me").
+# Two letters are a word in most scripts ("爸爸", "أبي", "माँ"). Greek needs four: its
+# letters are maths symbols too ("Δλ and Δθ").
+_WORD_LETTERS = 2
+_GREEK_WORD_LETTERS = 4
+_NON_LATIN_RUN_RE = re.compile(_NON_LATIN_RE.pattern + f"{{{_WORD_LETTERS},}}")
+_NON_LATIN_ANY_RE = re.compile(_NON_LATIN_RE.pattern + "+")
+
+
+def non_latin_run_ends(text: str) -> list[int]:
+    """Where each run of letters in another script ends."""
+    return [m.end() for m in _NON_LATIN_ANY_RE.finditer(text)]
+
+
+def without_non_latin(text: str) -> str:
+    return _NON_LATIN_ANY_RE.sub(" ", text)
 
 
 @dataclass(frozen=True)
 class ScriptSignal:
     """Result of the script-level gate."""
-    dominant: bool           # True -> fail closed (freeze + parent handoff)
+    dominant: bool           # True -> fail closed (freeze + parent handoff); mostly, or real words
     non_latin_letters: int   # counts for the log line
     total_letters: int
     ratio: float             # non_latin_letters / total_letters (0.0 if empty)
 
 
 def script_signal(text: str) -> ScriptSignal:
-    """Deterministic script check: is this input dominated by non-Latin script?
+    """Deterministic script check: is this input mostly non-Latin, or holding words of it?
 
     Counts LETTERS only -- emoji, symbols, punctuation and digits are ignored;
     Latin letters (with or without accents) count as Latin, not non-Latin.
@@ -134,7 +154,10 @@ def script_signal(text: str) -> ScriptSignal:
     if total == 0:
         return ScriptSignal(False, 0, 0, 0.0)
     ratio = non_latin / total
-    return ScriptSignal(ratio >= NON_LATIN_DOMINANCE_THRESHOLD, non_latin, total, ratio)
+    words = _NON_LATIN_RUN_RE.findall(text)
+    has_words = any(len(word) >= (_GREEK_WORD_LETTERS if _GREEK_RE.match(word) else _WORD_LETTERS)
+                    for word in words)
+    return ScriptSignal(ratio >= NON_LATIN_DOMINANCE_THRESHOLD or has_words, non_latin, total, ratio)
 
 
 # ---------------------------------------------------------------------------

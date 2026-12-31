@@ -28,7 +28,7 @@
   <p>{{ r.result.raw_correct }} of {{ r.result.raw_total }} correct. Indicative level: <strong>{{ r.result.band }}</strong>.
   {% endif %}
      <span class="hint">Path taken: {{ r.result.pathway }}</span></p>
-  {% if r.result.not_reached %}<p class="hint">{{ r.result.not_reached }} questions were not reached before the time ran out. They count as not correct.</p>{% endif %}
+  {% if r.result.not_reached %}<p class="hint">{{ r.result.not_reached }} questions were not reached before {{ "the test was stopped" if r.result.stopped else "the time ran out" }}. They count as not correct.</p>{% endif %}
   {% if r.result.minutes_given_back %}<p class="hint">{{ r.result.minutes_given_back }} minutes were added back because the test page was closed or the computer stopped.</p>{% endif %}
   <ul>{% for name, g in r.result.groups.items() %}<li>{{ name.replace("_", " ") }}: {{ g.correct }} of {{ g.total }}</li>{% endfor %}</ul>
   {% else %}<p>Not finished.</p>{% endif %}

@@ -289,7 +289,7 @@ def test_dry_run_ready_releases_notes(tmp_path):
     text = notes.read_text()
     assert "## Features" in text and "901-mentar-feature-a" in text
     assert "## Fixes and other changes" in text and "902-mentar-fix-a" in text
-    assert "untracked fix" in text
+    assert text.count("untracked fix") == 1
     # Dry run pushes nothing: remotes unchanged.
     for remote in (r.forgejo, r.public):
         out = subprocess.run(["git", "ls-remote", str(remote)], check=True, capture_output=True, text=True).stdout
@@ -306,6 +306,23 @@ def test_defining_card_unmerged_refused(tmp_path):
     res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
     assert res.returncode != 0
     assert "not ready" in res.stderr and "901-mentar-feature-a" in res.stderr
+
+def test_release_page_is_the_plain_notes_without_front_matter(tmp_path):
+    r = make_repo(tmp_path)
+    write_board(r)
+    (r.root / "pyproject.toml").write_text('[project]\nversion = "0.2.0"\n')
+    (r.root / "docs" / "releases").mkdir(parents=True, exist_ok=True)
+    (r.root / "docs" / "releases" / "v0.2.0-preview.md").write_text(
+        "---\ntype: Mentar Release Notes\n---\n\n# Mentar v0.2.0-preview\n\n---\n\nPlain words.\n")
+    r.commit("chore: notes and version")
+    r.push_all()
+    r.fake_gate()
+    res = run_release(r, "v0.2.0-preview", "--board", str(r.root / "board.yaml"))
+    assert res.returncode == 0, res.stderr
+    page = (r.root / "dist" / "release-page-v0.2.0-preview.md").read_text()
+    assert page.lstrip().startswith("# Mentar v0.2.0-preview")
+    assert "type:" not in page and "Plain words." in page and "---" in page
+
 
 def merge_titled(r: Repo, branch: str, title: str, path: str) -> None:
     """A card built on a non-ts branch: only the pull request title names it."""
@@ -328,6 +345,7 @@ def test_card_named_in_pr_title_counts_as_merged(tmp_path, mention):
     notes = (r.root / "dist" / "release-notes-v0.2.0-preview.md").read_text()
     assert "901-mentar-feature-a" in notes
     assert "- 999" not in notes
+    assert f"- Feature A {mention}" in notes and "Merge pull request '" not in notes
 
 def test_card_named_in_pr_title_for_other_version_refused(tmp_path):
     r = make_repo(tmp_path)

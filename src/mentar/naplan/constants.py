@@ -49,5 +49,7 @@ BANDS = ((0.75, "Exceeding"), (0.50, "Strong"), (0.30, "Developing"), (0.0, "Nee
 
 GRACE_SECONDS = 3          # late answers accepted this long after the deadline
 HEARTBEAT_SECONDS = 20
-CRASH_GAP_SECONDS = 60     # silence longer than this (with a heartbeat running) is a closed window
+# Silence longer than this (with a heartbeat running) is a closed window. Browsers slow the timers
+# of a hidden tab to about one a minute, so this must be well above that.
+CRASH_GAP_SECONDS = 150
 MAX_CRASH_CREDIT_SECONDS = 20 * 60

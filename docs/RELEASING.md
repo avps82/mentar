@@ -48,8 +48,15 @@ Bump them in a normal PR merged before the release.
    It checks the preconditions, prints the release notes, runs the full gate, and pushes nothing.
 5. Publish (you, with your own credentials — never a worker or an agent):
    `scripts/release.sh vX.Y.Z-preview --board … --publish`.
-6. Create the GitHub release and trigger the binaries (workflow_dispatch):
-   `gh release create vX.Y.Z-preview --notes-file dist/release-notes-vX.Y.Z-preview.md`.
+6. Create the GitHub release, then start the binary builds on the tag straight away:
+   `gh release create vX.Y.Z-preview --repo avps82/mentar --title vX.Y.Z-preview --notes-file dist/release-page-vX.Y.Z-preview.md`
+   `gh workflow run build-binary.yml --repo avps82/mentar --ref vX.Y.Z-preview`.
+   Check that three files appear on the release. The README's download link points at the
+   latest release, so make it a normal release, not a pre-release.
+
+The release page and the tag message come from the plain-words file in `docs/releases/` named
+after the version (written before the release; its front matter is dropped). Without that file the
+card list the dry run writes to `dist/` is used.
 
 ## What `scripts/release.sh` refuses
 

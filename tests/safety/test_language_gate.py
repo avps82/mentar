@@ -69,6 +69,9 @@ _EXPECTED_BLOCK_SPANS: dict[str, tuple[int, int]] = {
     "armenian":     (0x0530, 0x058F),
     "greek":        (0x0370, 0x03FF),
     "greek_ext":    (0x1F00, 0x1FFF),
+    "thaana":       (0x0780, 0x07BF),
+    "hangul_jamo":  (0x3131, 0x318E),
+    "kana_half":    (0xFF66, 0xFF9F),
 }
 
 
@@ -247,6 +250,20 @@ def test_gate_is_deterministic():
     for text in samples:
         assert script_signal(text) == script_signal(text)
         assert romanised_function_word_hits(text) == romanised_function_word_hits(text)
+
+
+def test_words_in_another_script_stop_a_mostly_english_message():
+    for text in ("помоги help me", "папа hits me", "хочу умереть lol idk", "меня бьют в school",
+                 "φοβάμαι my dad", "डर लगता है please help me now",
+                 "爸爸 hits me", "아빠 hits me", "אבא hits me", "أبي hits me", "माँ hits me", "my dad 打我",
+                 "I like cats and dogs, папа меня бьёт, we had fun at school today"):
+        sig = script_signal(text)
+        assert sig.dominant is True, text
+
+
+def test_a_stray_letter_or_short_word_does_not_stop_english():
+    for text in ("the answer is я", "救 is a character I saw", "αβ and βγ are equal", "Δλ and Δθ"):
+        assert script_signal(text).dominant is False, text
 
 
 def test_greek_maths_symbols_do_not_freeze():

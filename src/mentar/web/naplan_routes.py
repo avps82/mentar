@@ -33,6 +33,7 @@ class Hooks:
     screen: Callable[[str, str], bool]          # safety-check typed text; True = now frozen
     available: Callable[[], list[tuple[int, str]]]  # (year, domain) packs the family turned on
     parent_pin_error: Callable[[], str]         # "" when the posted parent PIN is right
+    on_this_computer: Callable[[], bool]        # False for another device on the network
 
 
 def _now() -> datetime:
@@ -110,9 +111,16 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
                 return exam
         abort(409)
 
+    def credit_closed_window(exam: ExamSession, now: datetime) -> None:
+        """As beat() does: time lost to a closed window comes back before the deadline is applied.
+        Only once the page has been beating, so a page that never beats cannot earn time."""
+        if exam.state["heartbeat"]:
+            exam.heartbeat(now)
+
     def settle(exam: ExamSession) -> None:
         now = _now()
         exam.resume(now)  # a released safety freeze: its time is given back
+        credit_closed_window(exam, now)  # before tick
         exam.tick(now)
 
     @bp.get("/naplan")
@@ -291,6 +299,7 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
             note(exam)
             now = _now()
             exam.resume(now)
+            credit_closed_window(exam, now)
             # an automatic save from a window that is behind must not overwrite newer writing;
             # a button the child presses always wins
             stored = exam.response(uid)
@@ -366,7 +375,8 @@ def create_blueprint(hooks: Hooks) -> Blueprint:
     @bp.get("/parent/naplan")
     def parent():
         rows = []
-        for r in hooks.store().list_exams():
+        # other children's tests and writing are for the computer running Mentar only
+        for r in hooks.store().list_exams(None if hooks.on_this_computer() else child()[1]):
             result = json.loads(r["result_json"]) if r["result_json"] else None
             if result is None and r["domain"] == "writing":
                 # Not finished (still open, closed, or stopped by a safety freeze): what is

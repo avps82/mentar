@@ -33,7 +33,7 @@ import socket
 import threading
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -148,6 +148,21 @@ app.secret_key = _resolve_session_key()
 # cookie, so cross-site requests cannot ride the family's session even before
 # the Host/Origin guards kick in. (It was unset: Flask ships no SameSite.)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# The cookie is what ties a browser to its learner row. A cookie with no expiry goes when
+# the browser closes, and the child's progress seems to go with it.
+app.permanent_session_lifetime = timedelta(days=365)
+# Send the cookie only when it changes (or on the home page, to renew it): re-sending it
+# with every reply lets a slow request undo a subject chosen in another tab.
+app.config["SESSION_REFRESH_EACH_REQUEST"] = False
+
+
+@app.after_request
+def _keep_the_learner_cookie(response):
+    if "learner_uuid" in session and not session.permanent:
+        session.permanent = True
+    if request.endpoint == "index":
+        session.modified = True
+    return response
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
@@ -548,6 +563,13 @@ def _reload_curricula() -> None:
         for curriculum in _SUBJECT_CURRICULA.values()
         for nid, node in curriculum.items()
     })
+    # Packs that are turned off too: the parent view still shows their history.
+    for path in _discover_template_paths():
+        try:
+            for nid, node in load_curriculum(path).items():
+                _ALL_NODE_LABELS.setdefault(nid, node.get("label", nid))
+        except Exception:  # noqa: BLE001 -- a broken unused pack must not stop the app
+            app.logger.debug("no labels from %s", path, exc_info=True)
     SUBJECT_GROUPS[:] = _subject_groups()
 
 
@@ -597,6 +619,9 @@ def _stop_wait_seconds() -> float:
     return float(gen["timeout"]) + 5.0
 
 
+_UNREADABLE = "unreadable-config"   # backend name standing in for a file that will not load
+
+
 def _reload_inference_config() -> None:
     """(Re-)read config/inference.yaml and reset every cached derivative.
     Called at import time AND after /setup writes a new config -- no
@@ -610,7 +635,13 @@ def _reload_inference_config() -> None:
     # (_INFERENCE_CONFIG_PATH), not a second, independently-computed default
     # that only coincidentally matches it in production. An explicit path
     # that doesn't exist raises, unlike the no-arg form -- guard it here.
-    loaded = load_inference_config(_INFERENCE_CONFIG_PATH) if _INFERENCE_CONFIG_PATH.exists() else None
+    try:
+        loaded = load_inference_config(_INFERENCE_CONFIG_PATH) if _INFERENCE_CONFIG_PATH.exists() else None
+        if loaded is not None:
+            resolve_http_endpoint(loaded)
+    except Exception:  # noqa: BLE001 -- a hand-edited file must not stop the app starting
+        app.logger.error("could not read %s", _INFERENCE_CONFIG_PATH, exc_info=True)
+        loaded = {"backend": _UNREADABLE}
     _INFERENCE_CFG = loaded if loaded is not None else {
         "backend": "vllm",
         "vllm": {"base_url": LLM_BASE_URL, "api_key": LLM_CRED, "model": LLM_MODEL},
@@ -720,7 +751,9 @@ def _setup_is_complete() -> bool:
 
     ok = False
     backend = ((_INFERENCE_CFG or {}).get("backend") or "").lower()
-    if (backend in ("openai", "claude", "openai_chatgpt")
+    if backend == _UNREADABLE:
+        ok = False
+    elif (backend in ("openai", "claude", "openai_chatgpt")
             and not _has_cloud_consent_cached(backend)):
         # A cloud config with no recorded parent acknowledgment is NOT set up,
         # however reachable the provider is — make_llm_call would refuse it, so
@@ -1050,7 +1083,11 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
         # A19: pilot scope is parent_mediated only — a clear error, not a silent
         # unsupervised session, if a learner row is ever anything else.
         store.assert_parent_mediated(db_id)
-        subj = SUBJECTS[subject]
+        subj = SUBJECTS.get(subject)
+        if subj is None:  # every pack is off: only a safety check gets here
+            subj = {**_ITEM_SOURCE_REGISTRY["pilot_fractions"], "year_level": "pilot"}
+        curriculum = _SUBJECT_CURRICULA.get(subject) or load_curriculum(
+            _TEMPLATES_DIR / "_pilot" / "fractions.md")
         bank = (
             load_item_bank(subj["itembank"])
             if subj["itembank"] and Path(subj["itembank"]).exists()
@@ -1074,7 +1111,7 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
         # constructor would rightly raise on it otherwise).
         pinned_node = (
             session.get("pinned_node")
-            if session.get("pinned_node") in _SUBJECT_CURRICULA[subject]
+            if session.get("pinned_node") in curriculum
             else None
         )
         resume_session_id, resume_checkpoint = None, None
@@ -1085,7 +1122,7 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
             (
                 row for row in store.get_open_sessions(db_id)
                 if checkpoint_of(row).get("released")
-                and checkpoint_of(row).get("current_node_id") in _SUBJECT_CURRICULA[subject]
+                and checkpoint_of(row).get("current_node_id") in curriculum
             ),
             None,
         )
@@ -1113,18 +1150,18 @@ def _get_or_create_controller(learner_uuid: str, subject: str) -> SessionControl
             # same-subject re-jumps hit it. Same reasoning as /choose's terminal
             # case: tapping a topic is an explicit "start THIS" intent.
             same_topic = pinned_node is None or cp and cp.get("current_node_id") == pinned_node
-            if cp and same_topic and cp.get("current_node_id") in _SUBJECT_CURRICULA[subject]:
+            if cp and same_topic and cp.get("current_node_id") in curriculum:
                 resume_session_id, resume_checkpoint = open_session["id"], cp
         _controllers[learner_uuid] = SessionController(
             llm_call=_llm_call,
             prompt_dir=PROMPT_DIR,
             scaffold_dir=SCAFFOLD_DIR,
             grounding_cfg=_GROUNDING_CFG,
-            curriculum=_SUBJECT_CURRICULA[subject],
+            curriculum=curriculum,
             db_store=_DbStoreAdapter(store, db_id),
             learner_id=learner_uuid,
             item_bank=item_source,
-            subject=_SUBJECT_NAMES[subject],
+            subject=_SUBJECT_NAMES.get(subject, "fractions"),
             # The pack's own year_level ("Year 12", "Class 11", "pilot") picks
             # the explanation register -- without it every year got the Phase-0
             # pilot's 8-9-year-old wording.
@@ -1371,6 +1408,13 @@ def _require_parent_for_an_open_test():
 
 
 @app.after_request
+def _keep_grown_up_pages_out_of_history(response):
+    if request.path.startswith(("/parent", "/settings", "/setup")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.after_request
 def _note_a_test_the_parent_opened(response):
     """/naplan/new got past the PIN: the test it sends the browser to may run."""
     if request.endpoint == "naplan.new" and response.status_code == 302:
@@ -1383,7 +1427,11 @@ def _note_a_test_the_parent_opened(response):
 @app.route("/setup")
 def setup():
     """R9: the first-run gate's destination -- never itself gated."""
-    return render_template("setup.html", result=None, chatgpt=_chatgpt_login_status())
+    result = None
+    if _INFERENCE_CFG.get("backend") == _UNREADABLE:
+        result = {"ok": False, "error": f"The settings file {_INFERENCE_CONFIG_PATH} could not be "
+                                        "read. Fill this in again to replace it."}
+    return render_template("setup.html", result=result, chatgpt=_chatgpt_login_status())
 
 
 # Tracks the single in-flight sign-in flow (thread + last error) so a second
@@ -1436,7 +1484,7 @@ def pin_settings():
 
     def page(error="", status=200, done=False, saved=False):
         return render_template("pin_settings.html", exists=exists, error=error, done=done,
-                               saved=saved, asks={a: parent_pin.asks_for(a) for a in parent_pin.DEFAULT_ASKS},
+                               saved=saved, terminal_only=not exists and _alert_waiting(), asks={a: parent_pin.asks_for(a) for a in parent_pin.DEFAULT_ASKS},
                                damaged=exists and not parent_pin.has_pin(),
                                min_length=parent_pin.MIN_PIN_LENGTH), status
 
@@ -1660,7 +1708,12 @@ def setup_save():
     if _LLM_STATUS_ENDPOINT is None:
         ok, error = True, None  # in-process backend -- nothing to probe, trust it
     else:
-        ok, _latency, error = _probe_llm_backend(_LLM_STATUS_ENDPOINT)
+        # A local server is asked for one word: listing its models says nothing about
+        # a mistyped address or model name, and a lesson would then fail for the child.
+        ok, _latency, error = _probe_llm_backend(_LLM_STATUS_ENDPOINT, deep=backend not in _CLOUD)
+        if not ok and backend not in _CLOUD:
+            error = (f"{error}. Check the model name, and that the address ends in /v1 "
+                     "(for example http://localhost:11434/v1).")
     _SETUP_GATE_CACHE["ok"] = ok
     _SETUP_GATE_CACHE["checked_at"] = time.monotonic()
 
@@ -1895,6 +1948,8 @@ def answer():
         # the ONE string ctrl.step() accepts (e.g. fraction's num/den -> "n/d")
         # — one owned place instead of a type-specific if/elif here.
         answer_text = mode_for(ctrl.current_answer_type).compose(request.form)
+        if needs_screening(typed) and not needs_screening(answer_text):
+            answer_text = typed  # half a fraction composes to nothing: screen what was typed
         _log_turn(learner_uuid, "Child", answer_text)
 
         result = ctrl.step(answer_text)
@@ -1924,11 +1979,19 @@ def answer():
     return redirect(url_for("learn"))
 
 
+def _screening_subject() -> str:
+    """A subject to safety-check text under. With every pack turned off there is none,
+    and the text must still be checked: DEFAULT_SUBJECT then loads the pilot pack."""
+    if DEFAULT_SUBJECT in SUBJECTS:
+        return DEFAULT_SUBJECT
+    return next(iter(SUBJECTS), DEFAULT_SUBJECT)
+
+
 def _typed_text(form) -> str:
     """Everything the child typed, whichever widget it came from."""
     return "/".join(
         v for v in (form.get(k, "").strip()
-                    for k in ("answer", "answer_num", "answer_den")) if v
+                    for k in ("answer", "answer_whole", "answer_num", "answer_den")) if v
     )
 
 
@@ -1942,7 +2005,7 @@ def _answer_unscored(learner_uuid: str, hx: bool):
     subject = session.get("subject")
     if subject not in SUBJECTS:
         # Switched off since the page was loaded: screen it anyway.
-        subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
+        subject = _screening_subject()
 
     # Not composed by answer mode: the live question may want a different
     # widget from the one the child filled in, and nothing typed may be lost.
@@ -2073,8 +2136,10 @@ def _exam_parent_pin_error() -> str:
         return ""
     if not parent_pin.has_pin():
         return "A grown-up needs to choose a parent PIN first (Settings, Parent PIN)."
-    outcome, minutes = parent_pin.attempt(
-        request.form.get("parent_pin", "").strip(), _pin_source())
+    typed = request.form.get("parent_pin", "").strip()
+    if not typed:
+        return "The parent PIN is needed."  # a blank box is not a wrong guess
+    outcome, minutes = parent_pin.attempt(typed, _pin_source())
     return "" if outcome == "ok" else _pin_error_text(outcome, minutes)
 
 
@@ -2083,7 +2148,7 @@ def _exam_screen(learner_uuid: str, typed: str) -> bool:
     if needs_screening(typed):
         subject = session.get("subject")
         if subject not in SUBJECTS:
-            subject = DEFAULT_SUBJECT if DEFAULT_SUBJECT in SUBJECTS else next(iter(SUBJECTS))
+            subject = _screening_subject()
         with _turn_lock(learner_uuid):
             if _freeze_status(learner_uuid) == "frozen":  # typed in a tab left open: still told
                 _keep_text_typed_while_frozen(learner_uuid, typed)
@@ -2098,6 +2163,7 @@ app.register_blueprint(create_naplan_blueprint(NaplanHooks(
     store=_shared_store,
     screen=_exam_screen,
     parent_pin_error=_exam_parent_pin_error,
+    on_this_computer=lambda: _on_this_computer(),
     # writing has no practice pack of its own: it comes with the year's conventions pack
     available=lambda: [(y, d) for y in EXAM_YEARS for d in EXAM_DOMAINS
                        if f"au_naplan_year{y}_{'conventions' if d == 'writing' else d}" in SUBJECTS],
@@ -2840,18 +2906,18 @@ def parent():
         if frozen_ids:
             session_id = frozen_ids[0]
         elif session_id is None:
-            latest = store.get_open_session(db_id)
+            latest = store.get_open_session(db_id) or store.get_latest_session(db_id)
             session_id = latest["id"] if latest else None
         escalations = store.learner_escalations(db_id)
+        skill_states = [dict(r) for r in store.all_skill_states(db_id)]
+        for s in skill_states:
+            s["display_name"] = _display_name(s["skill_id"])
+            s["band"] = mastery_band(s["p_mastery"])
         if session_id:
             turns = [
                 {"role": _ROLE_DISPLAY.get(r["role"], r["role"]), "text": r["text"]}
                 for r in store.transcript_for_session(db_id, session_id)
             ]
-            skill_states = [dict(r) for r in store.all_skill_states(db_id)]
-            for s in skill_states:
-                s["display_name"] = _display_name(s["skill_id"])
-                s["band"] = mastery_band(s["p_mastery"])
             answers = store.session_responses(db_id, session_id)
             for r in answers:
                 r["display_name"] = _display_name(r["skill_id"])
@@ -2876,6 +2942,9 @@ def parent():
 
     return render_template(
         "parent.html",
+        pin_missing=(_pin_on() and not parent_pin.has_pin() and (
+            "parent_ack" not in _PIN_SWITCHED
+            or parent_pin.asks_for(_PIN_SWITCHED["parent_ack"]))),
         escalated=bool(alerts or frozen_ids or live_freeze),
         unsaved=live_freeze and not (alerts or frozen_ids),
         learner_id=db_id,
@@ -2982,7 +3051,8 @@ _ROLE_DISPLAY = {"learner": "Child", "tutor": "Mentar", "system": "System"}
 
 
 def _store_and_id(learner_uuid: str) -> tuple[LearnerStore | None, int | None]:
-    return _stores.get(learner_uuid), _db_learner_ids.get(learner_uuid)
+    db_id = _db_learner_id(learner_uuid)  # not the cache alone: empty after a restart
+    return (None, None) if db_id is None else (_shared_store(), db_id)
 
 
 # A coefficient is written implicitly in algebra, and these cards already do it:
@@ -3116,6 +3186,7 @@ def _turn_context(learner_uuid: str, ctrl: SessionController, is_first_turn: boo
         ),
         "is_first_turn": is_first_turn,
         "answer_type": ctrl.current_answer_type,
+        "mixed_answer": ctrl.current_answer_is_mixed,
         "widget": mode.widget,
         "choices": choices,
         "choice_letters": ["A", "B", "C", "D"][: len(choices)] if choices else [],

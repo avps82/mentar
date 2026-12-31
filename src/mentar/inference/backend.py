@@ -187,6 +187,9 @@ def upsert_dotenv_value(env_path: str | Path, key: str, value: str) -> None:
     kept = [line for line in lines if not line.strip().startswith(prefix)]
     kept.append(f'{key}="{value}"')
     env_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    # _load_dotenv never overrides a set variable, so without this a corrected key
+    # is not used until the app is restarted.
+    os.environ[key] = value
     # This file holds live API keys. The default 0644 lets any other account on
     # a shared family computer read them (measured 2026-08-28) -- 0600 it.
     # Best-effort: some filesystems (Windows/FAT/network mounts) do not support

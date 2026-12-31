@@ -172,6 +172,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: artifacts/*
+          append_body: true   # keep the release notes already on the page
           # AGPL-3.0-only: anyone receiving a binary must be able to get the source
           # it was built from. The release body states it and the tag pins it.
           body: |

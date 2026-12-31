@@ -47,12 +47,13 @@
   {# Fraction: structured numerator/denominator inputs; /answer composes "n/d"
      server-side — no client JS, JS-disabled identical. #}
   <div class="fraction-input">
+    {% if mixed_answer %}<input type="number" name="answer_whole" aria-label="whole number">{% endif %}
     <input type="number" name="answer_num" aria-label="numerator (top number)" required>
     <span class="fraction-slash">/</span>
     <input type="number" name="answer_den" aria-label="denominator (bottom number)" required>
     <button class="btn" type="submit">Send ✓</button>
   </div>
-  <p class="hint">Top number first, then the bottom number.</p>
+  <p class="hint">{% if mixed_answer %}Whole number first, then the top and bottom numbers.{% else %}Top number first, then the bottom number.{% endif %}</p>
   {% elif widget == "number" %}
   <input type="number" inputmode="numeric" name="answer" autofocus placeholder="Type your answer…">
   <button class="btn" type="submit">Send ✓</button>

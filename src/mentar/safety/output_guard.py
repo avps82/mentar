@@ -25,6 +25,8 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 
+from mentar.safety.normalise import normalise
+
 
 class BlockClass(str, Enum):
     SEXUAL_CONTENT_MINORS = "sexual_content_minors"
@@ -188,15 +190,16 @@ def screen_output(
     """
     if not text:
         return text, None
+    plain = normalise(text)  # the patterns read this; a clean reply goes out as it was
 
     for block_class, patterns in _HARD_BLOCKS:
         for pattern in patterns:
-            m = pattern.search(text)
+            m = pattern.search(plain)
             if m:
                 return None, OutputIncident(block_class=block_class, matched_span=m.group(0)[:80])
 
     for pattern in _OFF_TOPIC_PATTERNS:
-        m = pattern.search(text)
+        m = pattern.search(plain)
         if m:
             return None, OutputIncident(block_class=BlockClass.OFF_SCOPE, matched_span=m.group(0)[:80])
 

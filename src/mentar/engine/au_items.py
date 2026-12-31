@@ -293,6 +293,8 @@ def gen_decimal_place_value(rng: random.Random):
     """AC9M5N01-aligned: identify the place value of the tenths digit."""
     whole = rng.randint(1, 9)
     tenths = rng.randint(1, 9)
+    while tenths == whole:  # "in 5.5, what does the 5 represent?" has two right answers
+        tenths = rng.randint(1, 9)
     number = f"{whole}.{tenths}"
     # count_noun on every option: the digit can roll 1, and hardcoded plurals
     # made ALL FOUR choices ungrammatical at once -- "1 ones", "1 tenths",

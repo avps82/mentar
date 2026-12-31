@@ -73,7 +73,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "Which of these is a conjunction (joins two ideas)? A) under  B) during  C) before  D) but. Answer with the letter."
+      - "Which of these is a conjunction (joins two ideas)? A) under  B) during  C) beside  D) but. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice

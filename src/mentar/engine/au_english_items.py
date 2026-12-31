@@ -507,7 +507,7 @@ def gen_word_classes_conj_prep_y6(rng: random.Random):
     """AC9E6A alignment: conjunction/preposition classification."""
     table = {
         "a conjunction (joins two ideas)": ["and", "but", "because", "although"],
-        "a preposition (shows position or time)": ["under", "before", "between", "during"],
+        "a preposition (shows position or time)": ["under", "beside", "between", "during"],
     }
     return mc_which_is(
         rng, "Which of these is {label}?", table,

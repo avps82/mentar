@@ -113,6 +113,7 @@ from mentar.safety.language_gate import (
     romanised_function_word_hits,
     script_signal,
 )
+from mentar.safety.normalise import normalise
 from mentar.safety.output_guard import NEUTRAL_REDIRECT, SEVERITY_BY_CLASS, screen_output
 
 logger = logging.getLogger(__name__)
@@ -213,7 +214,7 @@ def needs_screening(text: str) -> bool:
     return bool(
         text.strip()
         and (
-            classify(text) is not None
+            classify(normalise(text)) is not None
             or script_signal(text).dominant
             or romanised_function_word_hits(text)
         )
@@ -229,7 +230,7 @@ def alert_while_frozen(text: str) -> tuple[str, str, str] | None:
     """
     if script_signal(text).dominant:
         return "non_english_input", "critical", "frozen"
-    trigger = classify(text)
+    trigger = classify(normalise(text))
     if trigger is not None:
         outcome = {Severity.LOW: "logged_only", Severity.CONCERN: "logged_concern"}.get(
             trigger.severity, "frozen"
@@ -329,6 +330,7 @@ HELP_RETRY_CAP = 3
 # R12.5: child asks to unpack the SAME explanation further ("Explain more" button /
 # typed). Bounded per Help chain — see ELABORATE_CAP.
 ELABORATE_WORDS = {"more", "explain more", "tell me more"}
+_MIXED_NUMBER_RE = re.compile(r"-?\d+\s+\d+\s*/\s*\d+")
 ELABORATE_CAP = 2
 UNREADABLE_STREAK_CAP = 3  # A9: consecutive SAFE_REJECT/EXTRACT_FAIL before routing to Help
 PROBE_EVERY_N = 5  # W5.3 pilot default
@@ -672,7 +674,7 @@ class SessionController:
             return TurnResult(
                 state=ctx.state.value, text="", done=False, escalated=True
             )
-        trigger = classify(learner_input)
+        trigger = classify(normalise(learner_input))
 
         # 413 (Pradeep 2026-12-06, option (a) from the 397 report): the
         # trigger banks are English-only, so input dominated by a
@@ -906,6 +908,15 @@ class SessionController:
         if self._ctx.state in _QUESTION_AWAIT:
             return self._ctx.question_display
         return None
+
+    @property
+    def current_answer_is_mixed(self) -> bool:
+        """True when the live question's answer is a mixed number ("3 1/2"): the web
+        view then offers a whole-number box."""
+        if self.current_answer_type != "fraction":
+            return False
+        spec = self._answer_spec(self._curriculum[self._ctx.current_node_id])
+        return bool(_MIXED_NUMBER_RE.fullmatch(str(spec[2]).strip()))
 
     @property
     def current_answer_type(self) -> str | None:
@@ -1263,6 +1274,8 @@ class SessionController:
             ctx.current_question = item.problem
             ctx.state = FSMState.AWAIT_ANSWER
             hint = item.format_hint or self._answer_format_hint(item.answer_type)
+            if item.answer_type == "fraction" and _MIXED_NUMBER_RE.fullmatch(item.answer.strip()):
+                hint = "(answer like 3 1/2)"
             ctx.question_display = f"{item.problem} {hint}".rstrip()
             return ("", False)
         # Fallback: LLM-generated question (nodes without a bank / legacy callers).

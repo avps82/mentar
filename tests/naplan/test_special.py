@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 from mentar.naplan import screening  # noqa: E402
 from mentar.naplan.items import ExamItem, score  # noqa: E402
 from mentar.naplan.special import _WORDS, order_item, word_item  # noqa: E402
+from mentar.safety.language_gate import script_signal  # noqa: E402
 
 
 @pytest.mark.parametrize("year", [3, 5, 7, 9])
@@ -74,7 +75,8 @@ def test_repeated_and_crlf_lines_and_another_script():
     english = "We played in the yard all day long and then we went home. "
     hindi = "मुझे घर जाने से डर लगता है।"
     p = screening.pending(english + hindi + " " + english, set(), set())
-    assert hindi in p.texts[1:], "the other-script line is also read on its own"
+    # A word in another script marks the whole text, so it need not be sent on its own.
+    assert any(hindi in t and script_signal(t).dominant for t in p.texts)
 
 
 if __name__ == "__main__":

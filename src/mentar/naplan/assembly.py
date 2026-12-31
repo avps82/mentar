@@ -97,6 +97,9 @@ def _draw(node: str, label: str, strand: str, fn, rng: random.Random, seen: set[
         if key not in seen:
             seen.add(key)
             mc = item.answer_type == "mc4"
+            # the format hint is dropped below, so say what form a fraction answer takes
+            if item.answer_type == "fraction" and "/" in item.answer and "fraction" not in stem.lower():
+                stem += " Give your answer as a fraction or mixed number."
             return ExamItem(
                 uid=uid, kind="mc" if mc else "text", stem=stem, answer=item.answer,
                 answer_type=item.answer_type, checker=item.checker, group=strand, node=node,
