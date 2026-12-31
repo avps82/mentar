@@ -85,12 +85,17 @@ def gen_best_buy(rng):
             "(Unit price = total price ÷ number of items)")
 
 
+def _a(number: int) -> str:
+    """"a" or "an" before a number as it is said: an eight, an eleven, an eighteen."""
+    return "an" if str(number).startswith("8") or number in (11, 18) else "a"
+
+
 def gen_wages_overtime(rng):
     rate = rng.choice([20, 22, 24, 26, 30])
     normal = rng.choice([6, 7, 8])
     extra = rng.choice([1, 2, 3])
     total = normal * rate + extra * rate * 1.5
-    p = (f"Sam earns ${rate} per hour for a {normal}-hour shift, then time-and-a-half "
+    p = (f"Sam earns ${rate} per hour for {_a(normal)} {normal}-hour shift, then time-and-a-half "
          f"for {extra} extra hour{'s' if extra > 1 else ''}. How many dollars does Sam earn in total?")
     ans = _money(total)
     card = _card("WAGES WITH OVERTIME", p, ans,
@@ -135,7 +140,7 @@ def gen_composite_area(rng):
     big_w, big_h = rng.choice([(10, 8), (12, 6), (9, 7), (11, 8)])
     cut_w, cut_h = rng.choice([(3, 2), (4, 3), (2, 2)])
     area = big_w * big_h - cut_w * cut_h
-    p = (f"An L-shaped floor is a {big_w} m by {big_h} m rectangle with a {cut_w} m by "
+    p = (f"An L-shaped floor is {_a(big_w)} {big_w} m by {big_h} m rectangle with a {cut_w} m by "
          f"{cut_h} m corner removed. What is its area, in square metres?")
     card = _card("COMPOSITE AREA (SUBTRACT THE CUT-OUT)", p, area,
                  "  Composite area = big rectangle − removed rectangle",
@@ -241,8 +246,8 @@ def gen_compound_growth(rng):
 def gen_loan_total_cost(rng):
     payment = rng.choice([250, 300, 400])
     months = rng.choice([24, 36, 48])
-    principal = rng.choice([6000, 8000, 10000])
     total = payment * months
+    principal = rng.choice([p for p in (5000, 6000, 8000, 10000) if p < total])  # a loan costs money
     extra = total - principal
     p = (f"A ${principal} loan is repaid at ${payment} per month for {months} months. "
          "How many dollars MORE than the loan amount is repaid in total?")
