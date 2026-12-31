@@ -33,7 +33,7 @@ concepts:
     prereqs: []
     grounding: {}
     transfer_seeds:
-      - "In 7.7, what does the 7 represent? A) 7 tens  B) 7 hundredths  C) 7 tenths  D) 7 ones. Answer with the letter."
+      - "In 7.1, what does the 1 represent? A) 1 one  B) 1 tenth  C) 1 ten  D) 1 hundredth. Answer with the letter."
     verifier:
       answer_type: mc4
       checker: mc_choice
