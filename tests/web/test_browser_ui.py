@@ -840,6 +840,8 @@ def test_read_aloud_never_speaks_the_diagram_ornament():
             window.SpeechSynthesisUtterance = function (t) { window.__spoken.push(t); this.text = t; };
             window.speechSynthesis.speak = function () {};
             window.speechSynthesis.cancel = function () {};
+            // A browser with no voice of its own (CI) is read to by the server instead.
+            window.speechSynthesis.getVoices = () => [{name: 'stub', lang: 'en-AU', localService: true}];
         """)
         rows = json.dumps(["Answer: 25", *ornament_rows, "5 rows of 5 = 25"])
         browser.js("""
