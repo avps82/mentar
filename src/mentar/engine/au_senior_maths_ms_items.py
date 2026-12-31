@@ -554,7 +554,7 @@ def gen_force_ma(rng):
     m = rng.choice([2, 3, 4, 5, 8, 10])
     a = rng.choice([2, 3, 4, 5])
     ans = m * a
-    p = (f"A {m} kg mass accelerates at {a} m/s². "
+    p = (f"{'An' if m == 8 else 'A'} {m} kg mass accelerates at {a} m/s². "
          "What net force, in newtons (N), acts on it?")
     card = _card("FORCE FROM MASS AND ACCELERATION", p, f"{ans} N",
                  "  Newton's second law: F = m × a",
