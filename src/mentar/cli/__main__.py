@@ -20,6 +20,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 from mentar.inference.backend import DEFAULT_MAX_TOKENS
 from mentar.paths import bundle_root, config_path, db_path, is_frozen, models_dir
@@ -45,8 +46,9 @@ def _build_controller(args):
         load_template_meta,
         load_template_subject,
     )
+    from mentar.engine.item_sources import build_registry
     from mentar.engine.itembank import load_item_bank
-    from mentar.engine.itemgen import build_item_source
+    from mentar.engine.itemgen import CompositeItemSource, ItemGenerator
     from mentar.inference import load_inference_config, make_llm_call
     from mentar.tools.validate_template import validate_or_raise
 
@@ -57,7 +59,11 @@ def _build_controller(args):
     prompt_dir = Path(args.prompt_dir) if args.prompt_dir else (repo / "prompts")
     scaffold_dir = repo / "curriculum" / "visual_scaffolds"
 
-    cfg = load_inference_config(args.config)  # None -> default config/inference.yaml
+    try:
+        cfg = load_inference_config(args.config)  # None -> default config/inference.yaml
+    except Exception as exc:  # noqa: BLE001 -- say which file, not a traceback
+        print(f"ERROR: could not read the inference config: {exc}", file=sys.stderr)
+        return None, None
     if cfg is None:
         print(
             "ERROR: no inference config found. Create config/inference.yaml "
@@ -76,12 +82,24 @@ def _build_controller(args):
 
     llm_call = make_llm_call(cfg)
     curriculum = load_curriculum(curriculum_path)
-    itembank_path = Path(args.itembank) if args.itembank else (
-        repo / "curriculum" / "itembank" / "pilot_fractions.jsonl"
-    )
-    bank = load_item_bank(itembank_path) if itembank_path.exists() else None
+    meta = load_template_meta(curriculum_path)
+    pilot_bank = repo / "curriculum" / "itembank" / "pilot_fractions.jsonl"
+    # The template names its own generators, as in the web app; a year pack run with
+    # the pilot's generators has no items at all.
+    source = build_registry(pilot_bank).get(meta.get("item_source") or "pilot_fractions")
+    if source is None:
+        print(f"ERROR: {curriculum_path} names an unknown item_source.", file=sys.stderr)
+        return None, None
+    itembank_path = Path(args.itembank) if args.itembank else source["itembank"]
+    bank = load_item_bank(itembank_path) if itembank_path and itembank_path.exists() else None
     # item_source: composite (default, generator+bank) | generator | bank
-    item_bank = build_item_source(cfg.get("item_source", "composite"), bank=bank)
+    mode = (cfg.get("item_source") or "composite").lower()
+    if mode == "bank":
+        item_bank: Any = bank
+    else:
+        generators = ItemGenerator(generators=source["generators"])
+        item_bank = (CompositeItemSource(generators, bank)
+                     if bank is not None and mode != "generator" else generators)
 
     learner_uuid = str(uuid.uuid4())
     store = LearnerStore(args.db or str(db_path()))
@@ -107,7 +125,7 @@ def _build_controller(args):
         subject=load_template_subject(curriculum_path),
         # Same register fix as the web path: without the template's year_level
         # a Year 12 terminal session also got the pilot's 8-9-year-old wording.
-        year_level=load_template_meta(curriculum_path).get("year_level"),
+        year_level=meta.get("year_level"),
     )
     return ctrl, cfg
 
@@ -123,6 +141,7 @@ def _run_session(args) -> int:
     t0 = time.monotonic()
     result = ctrl.step(None)
     _emit(result.text)
+    shown: tuple = (None, None)
 
     while not result.done:
         if result.escalated:
@@ -137,9 +156,23 @@ def _run_session(args) -> int:
         result = ctrl.step(user_in)
         dt = time.monotonic() - t1
         _emit(result.text, latency=dt)
+        shown = _emit_working(ctrl, shown)
 
     print(f"\n[session ended after {time.monotonic() - t0:.1f}s — state={ctrl.state}]")
     return 0
+
+
+def _emit_working(ctrl, shown: tuple) -> tuple:
+    """"more" answers with a worked grid or method card that the web view draws beside
+    the reply; print it here. Returns what has now been shown."""
+    from mentar.engine.arithmetic_steps import render_steps_grid_lines
+
+    grid, card = ctrl.elaborate_steps_grid, ctrl.elaborate_method_card
+    if grid is not None and grid is not shown[0]:
+        print("\n".join(line["text"] for line in render_steps_grid_lines(grid)) + "\n")
+    if card is not None and card is not shown[1]:
+        print("\n".join(card) + "\n")
+    return grid, card
 
 
 def _emit(text: str, latency: float | None = None) -> None:

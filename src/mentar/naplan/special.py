@@ -31,8 +31,10 @@ _ORDER_NODE = {3: "nap3n_place_value", 5: "nap5n_decimal_place_value", 7: "nap7n
 def order_item(year: int, rng: random.Random, uid: str) -> ExamItem:
     values = _values(year, rng)
     largest = rng.random() < 0.3
-    shown = [text for text, _ in values]
     answer = [text for text, _ in sorted(values, key=lambda v: v[1], reverse=largest)]
+    while [text for text, _ in values] == answer:  # nothing to move would be left blank
+        rng.shuffle(values)
+    shown = [text for text, _ in values]
     way = "largest to smallest" if largest else "smallest to largest"
     return ExamItem(uid=uid, kind="order", stem=f"Put these numbers in order from {way}.",
                     answer="|".join(answer), answer_type="order", checker="order",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 
 from mentar.eval.verify_numeric import CheckResult, check
@@ -56,6 +57,9 @@ def score(item: ExamItem, response: str | None) -> bool:
         return False  # writing is read by a person, never marked here
     if item.kind in ("dictation", "proofread"):  # spelling: the word, exactly (case aside)
         return r.casefold() == item.answer.casefold()
+    # A typed number: the calculator shows a real minus sign, and ".25" is how many write 0.25.
+    r = r.replace("\u2212", "-").replace("\u2013", "-")
+    r = re.sub(r"^(-?)\.(?=\d)", r"\g<1>0.", r)
     try:
         return check(item.answer_type, item.checker, r, item.answer).result is CheckResult.PASS
     except Exception:  # a marking fault must never crash a child's test

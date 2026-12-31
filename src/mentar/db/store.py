@@ -420,6 +420,14 @@ class LearnerStore:
             (learner_id,),
         ).fetchone()
 
+    def get_latest_session(self, learner_id: int) -> sqlite3.Row | None:
+        """The most recent session, ended or not."""
+        return self._conn.execute(
+            "SELECT * FROM session WHERE learner_id = ? "
+            "ORDER BY started_at DESC, rowid DESC LIMIT 1;",
+            (learner_id,),
+        ).fetchone()
+
     def end_session(self, learner_id: int, session_id: str, ended_reason: str) -> None:
         """Mark a session as ended."""
         self._end_uncommitted(learner_id, session_id, ended_reason)

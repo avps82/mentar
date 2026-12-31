@@ -7,8 +7,9 @@ freeze, so a single "I cut myself on the fence" froze the test by the second sav
 - only lines not checked before are read, each with the line either side of it, so words
   split over a line break are still seen together;
 - a match the parent has already been told about is blanked out first, so it is not
-  counted again while the line around it is still being typed. Told is kept with how many
-  times those words are in the whole piece, so writing them again somewhere is told again;
+  counted again while the line around it is still being typed. A CONCERN is kept with how
+  many times those words are in the whole piece, anything graver with the sentences they
+  are in, so writing them again somewhere is told again;
 - each new line is also read on its own for a non-English script, because English
   neighbours would water the share of non-Latin letters down below the freeze level.
 
@@ -21,8 +22,9 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from mentar.safety.escalation import classify
+from mentar.safety.escalation import Severity, classify
 from mentar.safety.language_gate import romanised_function_word_hits, script_signal
+from mentar.safety.normalise import normalise
 
 # Sentence ends, other scripts' too (Devanagari danda, CJK and Arabic stops), and new lines.
 _LINES = re.compile(r"(?<=[.!?])\s+|(?<=[।॥。！？؟۔])\s*|\n+")
@@ -52,8 +54,14 @@ def _matches(text: str, whole: str, told: set[str]) -> tuple[str, set[str]]:
         m = classify(text)
         if m is None:
             break
-        times = len(re.findall(re.escape(m.matched_span), whole, flags=re.IGNORECASE))
-        key = _told_key(m.trigger_class.value, f"{m.matched_span} #{times}")
+        if m.severity in (Severity.CONCERN, Severity.LOW):
+            seen = f"#{len(re.findall(re.escape(m.matched_span), whole, flags=re.IGNORECASE))}"
+        else:
+            # Anything that freezes is told again when its sentence is a new one, so a
+            # released line in a story cannot hide a later, real one in the same words.
+            seen = "@" + "|".join(sorted(
+                ln.strip() for ln in _LINES.split(whole) if m.matched_span.lower() in ln.lower()))
+        key = _told_key(m.trigger_class.value, f"{m.matched_span} {seen}")
         if key not in told:
             new.add(key)  # this one is sent; anything below it is in the same text
             break
@@ -78,6 +86,7 @@ class Pending:
 
 
 def pending(response: str, checked: set[str], told: set[str]) -> Pending:
+    response = normalise(response)
     lines = [ln.strip() for ln in _LINES.split(response) if ln.strip()]
     new = [n for n, ln in enumerate(lines) if digest(ln) not in checked]
     if not new:

@@ -264,7 +264,7 @@ def _choice(stem: str, table: list[tuple[str, tuple[str, str, str]]]) -> GenFn:
     def gen(rng: random.Random):
         right, wrong = rng.choice(table)
         options, idx = _place(rng, right, list(wrong))
-        bare = " ".join(re.sub(r"[,;:()—.]", " ", right).split())
+        bare = " ".join(re.sub(r"[,;:()—–.]", " ", right).split())
         return _mc(f"{stem}\n\n“{bare}”", options, idx)
     return gen
 

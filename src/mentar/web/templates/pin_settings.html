@@ -12,6 +12,10 @@
   PIN before a safety alert is cleared, before settings change, and before a practice test is started,
   paused or stopped. Once it is chosen you can switch what else asks.{% endif %}
   Keep it from your child.</p>
+{% if terminal_only %}
+<div class="alert">A safety alert is waiting, so the first PIN cannot be chosen here. In a terminal on
+  this computer, run <code>./mentar set-parent-pin</code> (or <code>mentar set-parent-pin</code>).</div>
+{% else %}
 <form method="POST" action="/setup/pin">
   {% if exists %}<label>Current PIN<br><input type="password" name="current_pin" required autocomplete="off"></label><br><br>{% endif %}
   <label>New PIN (at least {{ min_length }} characters)<br>
@@ -20,6 +24,7 @@
     <input type="password" name="new_pin_again" required minlength="{{ min_length }}" autocomplete="off"></label><br><br>
   <button class="btn" type="submit">Save</button>
 </form>
+{% endif %}
 {% if exists %}
 <h2>Also ask for the PIN to</h2>
 <form method="POST" action="/setup/pin">

@@ -101,6 +101,9 @@ jobs:
           sudo ln -sf "$bin" /usr/local/bin/chromium
           chromium --version
 
+      - name: A speech engine for the read-aloud checks
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng
+
       - name: Browser checks (must actually run)
         run: |
           # `set +e` is load-bearing: the default shell is `bash -e`, so a

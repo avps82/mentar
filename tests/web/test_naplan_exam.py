@@ -397,6 +397,25 @@ def test_the_parent_sees_time_given_back_after_a_closed_window(monkeypatch):
     assert "minutes" not in _page(c, exam).split("You finished")[1], "the child page stays plain"
 
 
+def test_reopening_after_a_crash_near_the_end_gives_the_time_back(monkeypatch):
+    """The page is loaded before any beat, so the load itself must give the time back."""
+    _skip_if_no_flask()
+    import mentar.web.naplan_routes as routes
+    from mentar.naplan.session import ExamSession
+    app_mod, c, _s = _client(enabled=[NUM5])
+    exam = _start(c, 5, "numeracy")
+    _begin(c, exam)
+    deadline = datetime.fromisoformat(_state(app_mod, exam)[0]["sections"][0]["deadline"])
+    shut = deadline - timedelta(minutes=10)
+    monkeypatch.setattr(routes, "_now", lambda: shut)
+    c.post(f"/naplan/{exam}/beat")
+    back = shut + timedelta(minutes=12)
+    monkeypatch.setattr(routes, "_now", lambda: back)
+    assert "Time is up" not in _page(c, exam)
+    state, row = _state(app_mod, exam)
+    assert row["status"] == "in_progress" and ExamSession(state).seconds_left(back) > 9 * 60
+
+
 def test_a_model_outage_does_not_end_a_test():
     _skip_if_no_flask()
     app_mod, c, _s = _client(enabled=[NUM5])

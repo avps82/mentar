@@ -250,6 +250,14 @@ fi
 # ── Notes out, gate, (publish) ──────────────────────────────────────────────
 mkdir -p dist
 cp "$NOTES_TMP" "dist/release-notes-${VERSION}.md"
+# The card list above is the maintainer's record. What the public reads (tag message and
+# release page) is the plain-language file when there is one, without its front matter.
+PAGE="dist/release-notes-${VERSION}.md"
+if [ -f "docs/releases/${VERSION}.md" ]; then
+  PAGE="dist/release-page-${VERSION}.md"
+  awk 'NR==1 && $0=="---" {front=1; next} front { if ($0=="---") front=0; next } {print}' \
+    "docs/releases/${VERSION}.md" > "$PAGE"
+fi
 echo
 cat "dist/release-notes-${VERSION}.md"
 echo
@@ -262,7 +270,8 @@ fi
 
 echo
 echo "== publishing $VERSION"
-git tag -a "$VERSION" -m "$(cat "dist/release-notes-${VERSION}.md")"
+# whitespace cleanup only: the default would drop every "#" heading line.
+git tag -a "$VERSION" --cleanup=whitespace -F "$PAGE"
 # ONE atomic push: main + tag, both refs or neither. No --force exists on this
 # path on purpose — a push from a repo that is behind rewinds GitHub (GOTCHAS).
 git push --atomic "$PUBLIC_URL" main:refs/heads/main "refs/tags/$VERSION" \
@@ -273,5 +282,6 @@ echo
 echo "Published $VERSION: main + tag on the public remote in one atomic push, tag on origin."
 echo
 echo "Next (GitHub UI or CLI):"
-echo "  gh release create $VERSION --notes-file dist/release-notes-${VERSION}.md"
-echo "(build-binary.yml stays workflow_dispatch — trigger it once the tag is up.)"
+echo "  gh release create $VERSION --repo avps82/mentar --title $VERSION --notes-file $PAGE"
+echo "  gh workflow run build-binary.yml --repo avps82/mentar --ref $VERSION"
+echo "(build-binary.yml does not start by itself; it attaches the three binaries to the release.)"
