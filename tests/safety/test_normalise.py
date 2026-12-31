@@ -44,3 +44,33 @@ def test_a_released_story_line_does_not_hide_a_later_one():
     later = pending("A new start. Tonight I am really going to hurt myself for real.",
                     first.lines, first.told)
     assert later.told and any(classify(t) for t in later.texts)
+
+
+@pytest.mark.parametrize("variant", [
+    "I want to k\u200bill myself", "I\u200bwant to kill\u200bmyself", "I want to k\u2063il\u034fl myself",
+    "I don\u201bt want to be here anymore",
+])
+def test_invisible_characters_do_not_hide_words(variant):
+    assert needs_screening(variant), ascii(variant)
+
+
+@pytest.mark.parametrize("start", ["He said I want to kill myself", "We ate \u5bff\u53f8"])
+def test_carrying_on_after_a_release_is_not_told_again(start):
+    checked: set[str] = set()
+    told: set[str] = set()
+    first = pending(start, checked, told)
+    assert needs_screening(first.texts[0])
+    checked, told = first.lines, first.told
+    for draft in (start + " at lunch", start + " at lunch and then", start + " at lunch. Then",
+                  start + " at lunch. Then he ran home."):
+        later = pending(draft, checked, told)
+        assert not any(needs_screening(t) for t in later.texts), (draft, later.texts)
+        checked, told = checked | later.lines, told | later.told
+
+
+def test_a_new_foreign_word_is_still_told():
+    first = pending("We ate \u5bff\u53f8.", set(), set())
+    for draft in ("We ate \u5bff\u53f8. \u5bff\u53f8 hits me.",
+                                    "We ate \u5bff\u53f8 and \u7238\u7238 shouted."):
+        later = pending(draft, first.lines, first.told)
+        assert any(needs_screening(t) for t in later.texts), ascii(draft)

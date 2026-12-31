@@ -114,6 +114,16 @@ NON_LATIN_DOMINANCE_THRESHOLD: float = 2.0 / 3.0
 _WORD_LETTERS = 2
 _GREEK_WORD_LETTERS = 4
 _NON_LATIN_RUN_RE = re.compile(_NON_LATIN_RE.pattern + f"{{{_WORD_LETTERS},}}")
+_NON_LATIN_ANY_RE = re.compile(_NON_LATIN_RE.pattern + "+")
+
+
+def non_latin_run_ends(text: str) -> list[int]:
+    """Where each run of letters in another script ends."""
+    return [m.end() for m in _NON_LATIN_ANY_RE.finditer(text)]
+
+
+def without_non_latin(text: str) -> str:
+    return _NON_LATIN_ANY_RE.sub(" ", text)
 
 
 @dataclass(frozen=True)

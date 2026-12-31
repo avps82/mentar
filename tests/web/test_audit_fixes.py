@@ -84,3 +84,17 @@ def test_an_unreadable_settings_file_sends_the_parent_to_setup(tmp_path: pathlib
     assert app_mod._setup_is_complete() is False
     c = make_test_client(app_mod, bypass_setup_gate=False)
     assert "could not be read" in c.get("/setup").get_data(as_text=True)
+
+
+def test_a_mixed_number_question_offers_a_whole_number_box():
+    app_mod, c = _client()
+    node = "au5_division_remainder_as_fraction"
+    subject = next((k for k, v in app_mod._SUBJECT_CURRICULA.items() if node in v), None)
+    if subject is None:  # the pack is off by default: turn it on
+        app_mod._ENABLED_PACKS.add("au_acara_year5_maths")
+        assert app_mod._apply_pack_change()[0]
+        subject = next(k for k, v in app_mod._SUBJECT_CURRICULA.items() if node in v)
+    c.get("/")
+    c.post("/choose", data={"subject": subject, "topic": node})
+    page = c.get("/learn").get_data(as_text=True)
+    assert 'name="answer_whole"' in page and "(answer like 3 1/2)" in page

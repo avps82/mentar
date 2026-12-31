@@ -151,12 +151,17 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # The cookie is what ties a browser to its learner row. A cookie with no expiry goes when
 # the browser closes, and the child's progress seems to go with it.
 app.permanent_session_lifetime = timedelta(days=365)
+# Send the cookie only when it changes (or on the home page, to renew it): re-sending it
+# with every reply lets a slow request undo a subject chosen in another tab.
+app.config["SESSION_REFRESH_EACH_REQUEST"] = False
 
 
 @app.after_request
 def _keep_the_learner_cookie(response):
     if "learner_uuid" in session and not session.permanent:
         session.permanent = True
+    if request.endpoint == "index":
+        session.modified = True
     return response
 
 # ── Config ────────────────────────────────────────────────────────────────────

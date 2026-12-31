@@ -11,13 +11,23 @@ from __future__ import annotations
 import re
 import unicodedata
 
-_TABLE: dict[int, str | None] = {ord(c): "'" for c in "\u2019\u2018\u02bc\u2032\u00b4\u0060"}
-_TABLE[0x200B] = " "
-for _invisible in "\u200c\u200d\u2060\ufeff\u00ad":
-    _TABLE[ord(_invisible)] = None
+_TABLE = {ord(c): "'" for c in "\u2019\u2018\u201b\u02bc\u2032\u00b4\u0060"}
+_ZERO_WIDTH_SPACE = "\u200b"
+_GRAPHEME_JOINER = "\u034f"
 _SPACES = re.compile(r"[^\S\n]+")
 
 
-def normalise(text: str) -> str:
+def _plain(text: str) -> str:
+    # invisible characters (format characters and the joiner) can sit inside a word
+    text = "".join(c for c in text if c != _GRAPHEME_JOINER and unicodedata.category(c) != "Cf")
     # the table first: NFKC would turn a lone acute accent into a space
-    return _SPACES.sub(" ", unicodedata.normalize("NFKC", text.translate(_TABLE)).translate(_TABLE))
+    text = unicodedata.normalize("NFKC", text.translate(_TABLE)).translate(_TABLE)
+    return _SPACES.sub(" ", text)
+
+
+def normalise(text: str) -> str:
+    if _ZERO_WIDTH_SPACE not in text:
+        return _plain(text)
+    # It may stand between two words or sit inside one, so both readings are given.
+    return _plain(text.replace(_ZERO_WIDTH_SPACE, "")) + "\n" + _plain(
+        text.replace(_ZERO_WIDTH_SPACE, " "))
