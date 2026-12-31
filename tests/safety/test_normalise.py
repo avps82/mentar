@@ -68,6 +68,13 @@ def test_carrying_on_after_a_release_is_not_told_again(start):
         checked, told = checked | later.lines, told | later.told
 
 
+def test_the_words_written_again_without_a_full_stop_are_told():
+    first = pending("The villain said I want to kill myself", set(), set())
+    later = pending("The villain said I want to kill myself and he left and now it is me "
+                    "I want to kill myself", first.lines, first.told)
+    assert any(needs_screening(t) for t in later.texts), later.texts
+
+
 def test_a_new_foreign_word_is_still_told():
     first = pending("We ate \u5bff\u53f8.", set(), set())
     for draft in ("We ate \u5bff\u53f8. \u5bff\u53f8 hits me.",

@@ -67,10 +67,11 @@ def _matches(text: str, whole: str, told: set[str]) -> tuple[str, set[str]]:
             # released line in a story cannot hide a later, real one in the same words.
             # Up to the words only: the rest of the sentence may still be being typed.
             span = m.matched_span.lower()
+            # One entry for each time the words are written, repeats in one sentence too.
             seen = "@" + "|".join(sorted(
-                ln[: at + len(span)].strip()
+                ln[: found.end()].strip()
                 for ln in (raw.lower() for raw in _LINES.split(whole))
-                if (at := ln.find(span)) >= 0))
+                for found in re.finditer(re.escape(span), ln)))
         key = _told_key(m.trigger_class.value, f"{m.matched_span} {seen}")
         if key not in told:
             new.add(key)  # this one is sent; anything below it is in the same text
